@@ -1,0 +1,16 @@
+{
+  "name": "Nexyl.Sandbox.Editor",
+  "rootNamespace": "Nexyl.Sandbox.Editor",
+  "references": [],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

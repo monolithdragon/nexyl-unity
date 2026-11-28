@@ -1,0 +1,24 @@
+{
+  "name": "Nexyl.Sandbox.Editor.Tests",
+  "rootNamespace": "Nexyl.Sandbox.Editor.Tests",
+  "references": [
+    "Nexyl.Sandbox.Editor",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
