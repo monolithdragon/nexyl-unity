@@ -42,6 +42,17 @@ internal sealed class CleanCacheCommand : INexylCommand
 
 The command line writes the result to `Logs/Nexyl/Commands/last-result.json` inside the project (or to `-nexylResult`, which must be project-relative) and exits with 0 for `Succeeded` or `PlannedOnly`, otherwise 1. `nexyl.core.list_commands` lists every command. The menu item **Tools > Nexyl > Commands > Copy Command List as JSON** copies the list to the clipboard.
 
+## Unity Pipeline (optional)
+
+When `com.unity.pipeline` 1.0.0 or newer is installed, the `Nexyl.Core.Editor.Pipeline` assembly compiles and adds two Pipeline commands. Without the package the assembly is skipped; nothing else changes and there is no package dependency.
+
+| Pipeline command | What it does |
+|---|---|
+| `unity command nexyl list` | Returns the `nexyl.core.list_commands` result |
+| `unity command nexyl run --id <id> --args "name=value;name=value"` | Runs a Nexyl command. A destructive command still only plans unless `args` contains `confirm=true` |
+
+The reply's `result` is the Nexyl result envelope as JSON text. The Pipeline server listens on localhost only; starting it is your choice and is not network traffic of Nexyl.
+
 ## Result envelope
 
 ```json

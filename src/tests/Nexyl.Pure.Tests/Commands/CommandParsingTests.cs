@@ -46,6 +46,30 @@ namespace Nexyl.Pure.Tests.Commands
         }
 
         [Test]
+        public void TryParseInline_SemicolonSeparatedPairs_IgnoresEmptyEntries()
+        {
+            Assert.That(CommandArguments.TryParseInline(" profile=Assets/P.asset ;; confirm=true;", out var args, out _), Is.True);
+
+            Assert.That(args.Names, Is.EqualTo(new[] { "confirm", "profile" }));
+            Assert.That(args.IsConfirmed, Is.True);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public void TryParseInline_NoText_GivesEmpty(string? text)
+        {
+            Assert.That(CommandArguments.TryParseInline(text, out var args, out _), Is.True);
+            Assert.That(args.Names, Is.Empty);
+        }
+
+        [Test]
+        public void TryParseInline_ItemWithoutName_Fails()
+        {
+            Assert.That(CommandArguments.TryParseInline("a=1;novalue", out _, out var invalid), Is.False);
+            Assert.That(invalid, Is.EqualTo("novalue"));
+        }
+
+        [Test]
         public void IsConfirmed_ConfirmTrueAnyCase_ReturnsTrue()
         {
             Assert.That(CommandRunnerTests.Args("confirm=TRUE").IsConfirmed, Is.True);

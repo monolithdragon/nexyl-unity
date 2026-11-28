@@ -1,0 +1,28 @@
+{
+  "name": "Nexyl.Core.Editor.Pipeline",
+  "rootNamespace": "Nexyl.Core.Editor.Pipeline",
+  "references": [
+    "Nexyl.Core",
+    "Nexyl.Core.Editor",
+    "Unity.Pipeline.Attributes"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "NEXYL_HAS_PIPELINE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.pipeline",
+      "expression": "1.0.0",
+      "define": "NEXYL_HAS_PIPELINE"
+    }
+  ],
+  "noEngineReferences": false
+}

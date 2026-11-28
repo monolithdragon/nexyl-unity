@@ -1,0 +1,35 @@
+{
+  "name": "Nexyl.Core.Editor.Pipeline.Tests",
+  "rootNamespace": "Nexyl.Core.Editor.Pipeline.Tests",
+  "references": [
+    "Nexyl.Core",
+    "Nexyl.Core.Editor",
+    "Nexyl.Core.Editor.Pipeline",
+    "Unity.Pipeline",
+    "Unity.Pipeline.Attributes",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "NEXYL_HAS_PIPELINE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.pipeline",
+      "expression": "1.0.0",
+      "define": "NEXYL_HAS_PIPELINE"
+    }
+  ],
+  "noEngineReferences": false
+}

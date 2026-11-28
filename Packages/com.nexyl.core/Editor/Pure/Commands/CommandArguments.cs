@@ -90,6 +90,32 @@ namespace Nexyl.Core.Editor.Commands
             return true;
         }
 
+        /// <summary>
+        /// Parses <c>name=value</c> pairs separated by ';' in one string, as the Pipeline adapter receives them.
+        /// Empty entries are ignored, so null or an empty string gives <see cref="Empty"/>.
+        /// </summary>
+        /// <param name="text">The text.</param>
+        /// <param name="arguments">The parsed arguments, or <see cref="Empty"/> on failure.</param>
+        /// <param name="invalidItem">The first item without a name, or null on success.</param>
+        /// <returns>True on success.</returns>
+        public static bool TryParseInline(string? text, out CommandArguments arguments, out string? invalidItem)
+        {
+            var items = new List<string>();
+            if (text != null)
+            {
+                foreach (var item in text.Split(';'))
+                {
+                    var trimmed = item.Trim();
+                    if (trimmed.Length > 0)
+                    {
+                        items.Add(trimmed);
+                    }
+                }
+            }
+
+            return TryParse(items, out arguments, out invalidItem);
+        }
+
         /// <summary>Returns a copy with one argument added or replaced.</summary>
         /// <param name="name">The name.</param>
         /// <param name="value">The value.</param>
