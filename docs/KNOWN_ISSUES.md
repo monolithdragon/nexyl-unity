@@ -72,6 +72,7 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | K-03 | A GTK vizualizációs API-ja a Unity munkatársai szerint instabil (6.7 béta) | A P08 debug-kiemelését erre nem szabad építeni, amíg nem stabil | S-20 |
 | K-04 | Az `AppDomain.GetAssemblies` CoreCLR alatt kiürítés alatt álló assemblyket is visszaadhat; az `Assembly.Location` üres | `D-012` | S-14 |
 | K-05 | A szerializációs callbackek nem feltétlenül a főszálon futnak | A Nexyl Serialization callbackjeiben nincs Unity API-hívás (`ARCHITECTURE.md` 7.2) | Unity-szerializációs dokumentáció **[ELLENŐRIZENDŐ: P10]** |
+| K-06 | Unity 6.5+: a Lifecycle Management attribútummal (`[OnCodeUnloading]` stb.) jelölt metódus típusának `partial`-nak kell lennie, különben UAC0031 fordítási hiba keletkezik (2026-11-28, 6000.6.11f1) | A `Nexyl.Core` `LifecycleHooks` osztálya `partial`; minden jövőbeli lifecycle-attribútumos típusra érvényes (`CODING_STANDARDS.md` 7.) | Saját mérés (P02-T06) |
 
 ## 5. Felülvizsgálati napló
 | Dátum | Fázis | Változás |

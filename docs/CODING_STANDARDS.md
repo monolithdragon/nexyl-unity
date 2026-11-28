@@ -108,6 +108,7 @@ UnityEngine.Debug.Log(message);
 - A statikus konstruktornak nem lehet mellékhatása. Konstans és `static readonly` érték megengedett, ha immutábilis.
 - A `Type`-, `MemberInfo`- és `UnityEngine.Object`-hivatkozást tartó cache-t kódkiürítés előtt üríteni kell.
 - **Kötelező tesztminta:** két egymást követő play mode-belépés után nincs maradék állapot.
+- A Unity 6.5+ Lifecycle Management attribútumait (`[OnCodeUnloading]` stb.) csak `partial` típusban szabad használni (UAC0031, `KNOWN_ISSUES.md` K-06). Ezek a `Compat/` mappába kerülnek.
 
 ```csharp
 // ✅

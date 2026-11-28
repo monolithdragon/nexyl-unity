@@ -10,6 +10,8 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <DefineConstants>$(DefineConstants);NEXYL_PURE;NEXYL_LOG_VERBOSE</DefineConstants>
     <IsPackable>false</IsPackable>
+    <!-- Public API must be documented (ARCHITECTURE.md 8.10): a missing XML comment is CS1591, an error here. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(NexylRepoRoot)/Packages/**/Pure/**/*.cs" LinkBase="Packages" />

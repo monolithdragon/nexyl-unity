@@ -9,3 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - Package skeleton: runtime, editor and test assemblies.
+- `StableHash`: deterministic 64-bit FNV-1a hash over UTF-8, with `ToHex` in the persisted form (16 lowercase hex characters).
+- `Diagnostic`, `DiagnosticLocation`, `Severity` and `DiagnosticCodes`: `NXL####` diagnostics with code ranges. Core codes NXL0101, NXL0102, NXL0201 and NXL0301.
+- `NexylLog`: levels, hierarchical category levels and an allocation-free disabled path. `ILogSink`, `LogEntry`, `LogLevel`, `RingBufferLogSink` (2,000 entries) and `RotatingFileLogSink` (5 MB x 5 files). The Console sink receives only Warning and Error. In the editor, the file log goes to `Logs/Nexyl/`.
+- `NexylLifecycle`: registered static state resets on every Play mode entry, and code-unloading callbacks (Unity 6.5+ Lifecycle Management API, `AssemblyReloadEvents` on 6.3–6.4).
+- `NexylPackagePaths` (editor): package root resolution for `Packages/` and `Assets/` installs.
+- `NexylCoreInfo.PackageName`.

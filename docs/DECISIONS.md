@@ -52,6 +52,8 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-036 | 2026-11-28 | P02 eszközkörnyezet: a telepített Unity 6000.6.11f1 és Windows PowerShell 5.1; a Sandbox a `Sandbox/UnityLatest` | Elfogadva (tulajdonos) |
 | D-037 | 2026-11-28 | A `tools/` szkriptek Windows PowerShell 5.1 és PowerShell 7 alatt is futnak | Javasolt |
 | D-038 | 2026-11-28 | A repó: privát `monolithdragon/nexyl-unity` | Elfogadva (tulajdonos) |
+| D-039 | 2026-11-28 | Stabil hash: FNV-1a 64 bit UTF-8-on, fagyasztva | Javasolt |
+| D-040 | 2026-11-28 | Naplózás: a sinkek a kódtartomány élettartamáig élnek, play mode-belépéskor csak a szintbeállítás resetelődik | Javasolt |
 
 ## 2. Részletek
 
@@ -230,6 +232,25 @@ Jelölések: lásd `PROJECT_STATE.md`.
 - **Döntés:** privát GitHub-repó: `monolithdragon/nexyl-unity`, alapág: `main`. Push csak a tulajdonos kérésére történik.
 - **Indoklás:** a `monolithdragon/nexyl` egy másik, nyilvános projekt. A névütközés kizárja az `A-03` szerinti alapértelmezett nevet.
 - **Következmény:** a UPM git URL-je `https://github.com/monolithdragon/nexyl-unity.git?path=/Packages/<csomag>#<tag>` (`A-14`).
+
+### D-039 – Stabil hash: FNV-1a 64 bit, fagyasztva
+- **Státusz:** Javasolt (P02-T06).
+- **Döntés:**
+  - A `StableHash.Fnv1a64` a string UTF-8 bájtjain számol: offset basis `0xcbf29ce484222325`, prime `0x100000001b3`. A párosítatlan surrogate U+FFFD-ként számít, ahogy az `Encoding.UTF8`-nál.
+  - A perzisztált forma 16 kisbetűs hexadecimális karakter (DATA_DICTIONARY 5.).
+  - **Az algoritmus fagyasztva van:** golden-értékes tesztek őrzik (`StableHashTests`). Változtatni csak új algoritmusnévvel és migrációval szabad, mert a perzisztált adatok és a cache-kulcsok függnek tőle.
+- **Indoklás:** determinisztikus, platformfüggetlen és allokációmentes, implementálása triviális (nincs függőség). Kriptográfiai erősség nem cél; ütközésállóság kell cache-kulcsokra és azonosítókra, amire a 64 bit elég.
+- **Elvetett opció:** az xxHash64 gyorsabb, de bonyolultabb, és a Nexyl bemenetei (rövid stringek) mellett a különbség elhanyagolható.
+
+### D-040 – Naplózás: sink-élettartam és reset
+- **Státusz:** Javasolt (P02-T06).
+- **Döntés:**
+  - A `NexylLog` sinkjei a kódtartomány élettartamáig élnek, és túlélik a play mode-váltást. Stabil azonosítóval, idempotensen kell őket hozzáadni (`AddSink(id, sink)`).
+  - Play mode-belépéskor csak a szintbeállítás resetelődik (`ResetConfiguration`, a lifecycle-ban regisztrálva). Kódkiürítés előtt minden sink ürül (`Flush`).
+  - A kivételes Error-túlterhelés aláírása `Error(category, exception, message)`, mert a `(category, message, exception)` sorrendet a generikus `Error<T0>` formázó túlterhelés elnyelte volna (L1-teszt fogta meg).
+  - A Console-sink Warning, a fájlsink és a memória-sink Info alapszinten fut.
+- **Indoklás:** a sinkek eltávolítása minden play mode-belépéskor elveszítené az editor-időben telepített fájl- és memória-sinket, és bonyolult újratelepítési sorrendet igényelne.
+- **Halasztva (P04, a beállítás-szkópokkal és a parancsréteggel):** a kategóriánkénti szintek mentése a `UserSettings/` mappába, és az ambiens `runId` beállítása.
 
 ## 3. Feltételezések
 

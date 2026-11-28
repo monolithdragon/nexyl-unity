@@ -132,7 +132,7 @@ function Get-NexylUnityLogIssues {
     }
     if (-not (Test-Path $LogFile)) { return $result }
     $seen = @{}
-    foreach ($line in [System.IO.File]::ReadAllLines($LogFile)) {
+    foreach ($line in (Read-NexylSharedLines -Path $LogFile)) {
         if ($line -match '^(?<file>[^(]+)\((?<line>\d+),(?<col>\d+)\): (?<kind>error|warning) (?<code>[A-Z]+\d+): (?<msg>.*)$') {
             $entry = "$($Matches.file)($($Matches.line),$($Matches.col)): $($Matches.code): $($Matches.msg)"
             if ($seen.ContainsKey($entry)) { continue }
@@ -147,6 +147,23 @@ function Get-NexylUnityLogIssues {
     return $result
 }
 
+function Read-NexylSharedLines {
+    # Reads a text file that another process (for example a Unity helper process) may still hold open.
+    param([Parameter(Mandatory = $true)][string]$Path)
+    $lines = New-Object System.Collections.Generic.List[string]
+    $stream = New-Object System.IO.FileStream($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read,
+        ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
+    try {
+        $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+        while ($null -ne ($line = $reader.ReadLine())) { $lines.Add($line) }
+        $reader.Dispose()
+    }
+    finally {
+        $stream.Dispose()
+    }
+    return , $lines.ToArray()
+}
+
 function Test-NexylIssueIsNexyl {
     param([string]$Entry)
     return ($Entry -match 'com\.nexyl\.' -or $Entry -match 'Nexyl\.')
@@ -154,4 +171,4 @@ function Test-NexylIssueIsNexyl {
 
 Export-ModuleMember -Function Get-NexylRepoRoot, Test-NexylIsWindows, Resolve-NexylPath, Write-NexylUtf8File, Write-NexylJson, `
     Get-NexylProjectUnityVersion, Resolve-NexylUnityPath, Assert-NexylProjectNotOpen, Invoke-NexylUnity, `
-    Get-NexylUnityLogIssues, Test-NexylIssueIsNexyl, ConvertTo-NexylArgumentString
+    Get-NexylUnityLogIssues, Test-NexylIssueIsNexyl, ConvertTo-NexylArgumentString, Read-NexylSharedLines

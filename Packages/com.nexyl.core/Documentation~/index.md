@@ -24,3 +24,10 @@ Add the package to `Packages/manifest.json` with a git URL:
 | Lifecycle | `Nexyl.Core.Lifecycle.NexylLifecycle` | `Nexyl.Core` |
 | Stable hashing | `Nexyl.Core.Hashing.StableHash` | `Nexyl.Core` |
 | Package paths | `Nexyl.Core.Editor.Paths.NexylPackagePaths` | `Nexyl.Core.Editor` |
+
+## Pages
+
+- [Logging](logging.md)
+- [Diagnostics](diagnostics.md)
+- [Lifecycle](lifecycle.md)
+- [Package paths](paths.md), including the manual check for the Assets/ install

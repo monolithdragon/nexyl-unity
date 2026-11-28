@@ -4,6 +4,8 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>Nexyl.Pure.Tests</RootNamespace>
+    <!-- Trace/Debug are [Conditional] at the call site; keep them in the tests. -->
+    <DefineConstants>$(DefineConstants);NEXYL_LOG_VERBOSE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <!-- Development-only test tooling (D-003): permissive licences, pinned versions. -->
