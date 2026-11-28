@@ -1,0 +1,62 @@
+# dotnet CI (L0-L2, ARCHITECTURE.md 9. and 12.). Unity tests run locally (D-026 option A).
+name: ci-dotnet
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-dotnet-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet:
+    name: dotnet build and test (L0-L2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+    steps:
+      # Actions are pinned to full commit SHAs (ARCHITECTURE.md 8.6, T7).
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET (global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore (locked)
+        run: dotnet restore src/Nexyl.sln --locked-mode
+
+      - name: Build (warnings as errors)
+        run: dotnet build src/Nexyl.sln -c Release --no-restore -warnaserror
+
+      - name: Test
+        run: dotnet test src/Nexyl.sln -c Release --no-build --logger trx --results-directory artifacts/test-results
+
+      - name: Pure isolation probe (D-014)
+        shell: pwsh
+        run: ./tools/verify-pure-isolation.ps1
+
+      - name: Generator DLL reproducibility (informational)
+        shell: pwsh
+        continue-on-error: true
+        run: ./tools/build-generators.ps1 -Verify
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-dotnet-artifacts
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
