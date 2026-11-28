@@ -25,3 +25,7 @@ The Packages/ install is covered by automated tests. Until the Assets/ install i
 ### NXL0301
 
 The root folder of a package was not found. The package is neither registered with the Package Manager, nor could its marker asset and `package.json` be found. Reimport the package so that its files and `.meta` files are complete.
+
+### NXL0302
+
+A path that a Nexyl command wanted to write was rejected: it is empty or absolute, contains `..` or an invalid character, leaves the project folder, or passes through a symbolic link or junction. Use a project-relative path such as `Assets/Settings/file.asset`.

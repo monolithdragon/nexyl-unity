@@ -18,6 +18,21 @@ namespace Nexyl.Core.Diagnostics
         /// <summary>The root folder of a package could not be resolved.</summary>
         public const string PackageRootNotFound = "NXL0301";
 
+        /// <summary>A path given to a Nexyl write is not a safe project-relative path (D-019).</summary>
+        public const string PathOutsideProject = "NXL0302";
+
+        /// <summary>No command with the requested identifier exists.</summary>
+        public const string CommandNotFound = "NXL0401";
+
+        /// <summary>A command argument is missing or has an invalid value.</summary>
+        public const string InvalidCommandArgument = "NXL0402";
+
+        /// <summary>A command threw an exception instead of reporting a diagnostic.</summary>
+        public const string CommandThrew = "NXL0403";
+
+        /// <summary>A command type has an invalid or duplicate identifier.</summary>
+        public const string InvalidCommandDefinition = "NXL0404";
+
         /// <summary>Returns true if <paramref name="code"/> is <c>NXL</c> followed by exactly four digits, 0001-9999.</summary>
         /// <param name="code">The code to check.</param>
         /// <returns>True for a valid code.</returns>
