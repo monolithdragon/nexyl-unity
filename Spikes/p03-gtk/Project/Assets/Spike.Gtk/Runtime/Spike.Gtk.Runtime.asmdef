@@ -1,0 +1,6 @@
+{
+  "name": "Spike.Gtk.Runtime",
+  "rootNamespace": "Spike.Gtk",
+  "references": [],
+  "autoReferenced": true
+}

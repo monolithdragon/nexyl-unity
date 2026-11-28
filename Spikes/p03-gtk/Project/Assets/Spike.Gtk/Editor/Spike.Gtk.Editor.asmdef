@@ -1,0 +1,7 @@
+{
+  "name": "Spike.Gtk.Editor",
+  "rootNamespace": "Spike.Gtk.Editor",
+  "references": [ "Spike.Gtk.Runtime" ],
+  "includePlatforms": [ "Editor" ],
+  "autoReferenced": false
+}
