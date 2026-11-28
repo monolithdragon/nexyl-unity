@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28
+
 ### Added
 - `SetupProfile` asset (**Assets > Create > Nexyl > Setup Profile**): versioned profile with folders, files (create if missing or overwrite), assembly definitions, supported settings and a package list. A new asset starts as a copy of the built-in default profile.
 - Built-in profile `builtin:default`: `Assets/_Project` folders, a runtime and an editor assembly definition, `.gitignore`, `.gitattributes`, `.editorconfig`, Enter Play Mode Options without domain reload, text serialization, Unix line endings.

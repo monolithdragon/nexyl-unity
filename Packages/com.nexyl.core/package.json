@@ -1,9 +1,9 @@
 {
   "name": "com.nexyl.core",
   "displayName": "Nexyl Core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "unity": "6000.6",
-  "description": "Foundation of the Nexyl framework: logging, diagnostics, lifecycle management for code without domain reload, stable hashing and package path resolution. No third-party dependencies, works fully offline.",
+  "description": "Foundation of the Nexyl framework: logging, diagnostics, lifecycle management for code without domain reload, stable hashing, package path resolution, a command layer with dry-run and JSON results (optional Unity Pipeline adapter) and rename-safe scene references. No third-party dependencies, works fully offline.",
   "keywords": [
     "nexyl",
     "framework",

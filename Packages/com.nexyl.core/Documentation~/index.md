@@ -12,7 +12,7 @@ Nexyl Core is the foundation package of the Nexyl framework. Every other Nexyl p
 Add the package to `Packages/manifest.json` with a git URL:
 
 ```json
-"com.nexyl.core": "https://github.com/<owner>/<repo>.git?path=/Packages/com.nexyl.core#com.nexyl.core/v0.1.0"
+"com.nexyl.core": "https://github.com/<owner>/<repo>.git?path=/Packages/com.nexyl.core#com.nexyl.core/v0.2.0"
 ```
 
 ## Contents

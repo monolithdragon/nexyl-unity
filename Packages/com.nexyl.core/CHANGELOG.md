@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
 ### Added
 - Command layer (editor, `Nexyl.Core.Editor.Commands`): `INexylCommand`, `CommandKind`, `CommandArguments`, `CommandContext`, `CommandRunner`, `CommandCatalog`, `CommandResult` (JSON envelope `nexyl.command-result/1`), `CommandStatus`, `JsonWriter`, `IJsonWritable`, `IPlanSummary` and `CommandLineRequest`. Destructive commands only plan unless `confirm=true` is given. `NexylCommands` discovers commands with `TypeCache` and runs them from code (`Run`) or for a person (`RunInteractive`: dry-run, confirmation, confirmed run). Batchmode entry point `CommandLineEntry.Run`; built-in command `nexyl.core.list_commands`; menu **Tools > Nexyl > Commands > Copy Command List as JSON**.
 - Optional Unity Pipeline adapter `Nexyl.Core.Editor.Pipeline`: compiles only when `com.unity.pipeline` 1.0.0 or newer is installed (Version Defines, `NEXYL_HAS_PIPELINE`) and adds `unity command nexyl list` and `unity command nexyl run`. `CommandArguments.TryParseInline` parses `name=value;name=value`.
