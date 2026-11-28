@@ -65,9 +65,11 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-049 | 2026-11-28 | Első nyilvános kiadás: a P09 fizetős terméke az Asset Store-on (UPM, ha a fizetős UPM elérhető, különben `.unitypackage`) | Javasolt (P03 kapu; lezárja a `D-025`-öt) |
 | D-050 | 2026-11-28 | Első vertikális modul: dialógus- és narratívagráf (FR-GR-04), feltételesen | Javasolt (P03 kapu; a P08 elején megerősítendő) |
 | D-051 | 2026-11-28 | Fázissorrend a P03 után: P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12 | Javasolt (P03 kapu) |
-| D-052 | 2026-11-28 | A Nexyl saját statikus állapota a Unity statikus analyzereivel (UAL) összhangban: `[NoAutoStaticsCleanup]` | Javasolt (P03 kapu; megvalósítás a P05 elején) |
+| D-052 | 2026-11-28 | A Nexyl saját statikus állapota a Unity statikus analyzereivel (UAL) összhangban: `[NoAutoStaticsCleanup]` | Javasolt (P03 kapu; megvalósítva P05-T01, típusszinten) |
 | D-053 | 2026-11-28 | P05 indítás: az indítókérdések alapértelmezései, FR-CORE-09 nélkül, batchmode-os parancsfuttatás | Javasolt **[FELTÉTELEZÉS]** (a tulajdonos a tervet jóváhagyta, a kérdésekre nem válaszolt) |
 | D-054 | 2026-11-28 | Setup: ScriptableObject-profil és beépített alapprofil; az FR-SET-04 és a `Merge` fájlmód nem készül el a P05-ben | Javasolt |
+| D-055 | 2026-11-28 | `Sandbox/Unity7`: az `Assets/` másolata egyezőség-teszttel (nem közös csomag) | Javasolt (eltérés a P05 tervétől) |
+| D-056 | 2026-11-28 | `SceneReference`: GUID és tárolt útvonal; frissítés paranccsal, build előtti figyelmeztetés, nincs szerializációs callback | Javasolt |
 
 ## 2. Részletek
 
@@ -454,6 +456,24 @@ Jelölések: lásd `PROJECT_STATE.md`.
   4. A `Merge` fájlmód sem készül el (`CreateIfMissing` és `Overwrite` van). A script templatek egyszerű fájlbejegyzések.
   5. Minden létrehozott asmdef mellé `AssemblyInfo.cs` horgony kerül. A Unity különben figyelmeztet („will not be compiled, because it has no scripts”), és a konzol nem lenne tiszta (`D-015`).
 - **Következmény:** az FR-SET-04 és a `Merge` a ROADMAP 3. fejezetébe kerül opcionális tételként.
+
+### D-055 – `Sandbox/Unity7`: az `Assets/` másolata
+- **Státusz:** Javasolt (P05-T02, 2026-11-28). Eltér a jóváhagyott tervtől, amely közös `file:` csomagot írt.
+- **Kontextus:** a két Sandboxnak ugyanazt a kódot kell tesztelnie. A `SandboxSetup.MainScenePath` és a `Main.unity` az `Assets/` alatt van; egy csomagba tett jelenet csak olvasható, és a build-beállítás csomagútvonallal törékeny.
+- **Döntés:** a `Sandbox/Unity7` a `UnityLatest` követett fájljainak másolata, saját `ProjectSettings`-szel és manifesttel (Rider nélkül, K-10). A `SandboxParityTests` (dotnet) bájtra azonosnak várja a két `Assets/` mappát. A verzióeltérés a közös fájlokban `#if UNITY_7000_0_OR_NEWER` mögött van (`SandboxSetup.ExpectedApiCompatibility`, K-11). Új Sandbox-fájlhoz kézzel írt, mindkét helyen azonos `.meta` kell (rögzített GUID).
+- **Következmény:** két manifest karbantartása (új csomagnál mindkettő). Ha a Unity 7 kiadása után a 7 lesz a fő Sandbox, a döntést felül kell vizsgálni.
+
+### D-056 – `SceneReference`: GUID és tárolt útvonal
+- **Státusz:** Javasolt (P05-T08, 2026-11-28).
+- **Kontextus:** FR-CORE-08: az átnevezett jelenetre is működjön, és build-biztos legyen. A szerializációs callbackben nem hívunk Unity API-t (`ARCHITECTURE.md` 7.2, K-05). Az `IProcessSceneWithReport` a Unity 7-en elavult, az utódja a 6.6-ban nincs meg (K-15).
+- **Opciók:**
+  | | A: csak útvonal | **B: GUID + tárolt útvonal, frissítő parancs (ajánlott)** | C: GUID + build-idejű GUID→útvonal tábla |
+  |---|---|---|---|
+  | Előny | Egyszerű | Az editorban a GUID-ból old fel (átnevezés-biztos); a player a tárolt útvonalat használja; nincs új runtime-asset | A player is GUID-alapú |
+  | Hátrány | Átnevezéskor eltörik | A tárolt útvonalat frissíteni kell (parancs, build-figyelmeztetés) | Generált asset vagy preloaded asset kell, projektbeállítás-módosítás |
+  | Kockázat | Magas | Alacsony | Közepes |
+- **Döntés:** B. A frissítés: a drawer beállításkor ír; a `nexyl.core.refresh_scene_references` (dry-run, Undo) a ScriptableObject- és prefab-assetekben és a jelenetekben frissít (a jelenetet additívan nyitja meg, a mentetlen nyitott jelenetet kihagyja); a build előtti hook csak figyelmeztet, nem ír.
+- **Következmény:** ha a felhasználó átnevezés után nem futtatja a parancsot, a build figyelmeztet (Warning a Console-on). A C opció a P08 előtt újragondolható, ha a Graph runtime-nak GUID-alapú jelenetbetöltés kell.
 
 ## 3. Feltételezések
 

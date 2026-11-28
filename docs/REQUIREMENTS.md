@@ -70,10 +70,10 @@ Prioritás: **MVP** = Belső vagy Nyilvános MVP része · **Később** = üteme
 | FR-CORE-03 | Életciklus-szolgáltatás: statikus állapot regisztrált resetje domain reload nélkül, 6.6+-on (`D-045`; a 6.3-as ág tárgytalan) | MVP | P02 | EditMode-teszt: két play mode belépés között nincs maradék állapot |
 | FR-CORE-04 | Determinisztikus hash és azonosító-segédek | MVP | P02 | Folyamatok között azonos érték (nem `string.GetHashCode`) |
 | FR-CORE-05 | Csomag-útvonal feloldása (a `Packages/` és az `Assets/` alól is) | MVP | P02 | Mindkét telepítési móddal teszt zöld |
-| FR-CORE-06 | Parancsréteg: parancs, argumentumok, dry-run, eredmény, JSON-szerializált eredményboríték | MVP | P04 | Ugyanaz a parancsobjektum fut menüből és tesztből |
-| FR-CORE-07 | Opcionális Unity Pipeline-adapter (`[CliCommand]`), amely csak akkor fordul, ha a `com.unity.pipeline` telepítve van | MVP | P04 | Pipeline nélkül is 0 hiba; Pipeline-nal a parancs CLI-ből fut |
+| FR-CORE-06 | Parancsréteg: parancs, argumentumok, dry-run, eredmény, JSON-szerializált eredményboríték | MVP | P05 ✅ (`D-046`) | Ugyanaz a parancsobjektum fut menüből és tesztből |
+| FR-CORE-07 | Opcionális Unity Pipeline-adapter (`[CliCommand]`), amely csak akkor fordul, ha a `com.unity.pipeline` telepítve van | MVP | P05 ✅ | Pipeline nélkül is 0 hiba; Pipeline-nal a parancs CLI-ből fut |
 | FR-CORE-08 | `SceneReference` típus (jelenet-asset hivatkozás, build-biztos) | MVP | P05 | Átnevezett jelenetre is működik |
-| FR-CORE-09 | Beállítás-szkópok: Project, User, Session | MVP | P04 | Lásd `ARCHITECTURE.md` 8.4 |
+| FR-CORE-09 | Beállítás-szkópok: Project, User, Session | MVP | Halasztva (`D-053` 7.) | Lásd `ARCHITECTURE.md` 8.4 |
 
 ### 5.2 Reload Doctor (`com.nexyl.reload-doctor`, ingyenes termék)
 > **P03 kapu: no-go (`D-046`).** Az FR-RD-követelmények nem kerülnek fázisba; csak referenciaként maradnak meg.

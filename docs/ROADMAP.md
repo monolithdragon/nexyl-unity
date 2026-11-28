@@ -1,6 +1,6 @@
 # Nexyl – Roadmap
 
-Állapot: P03 zárás, 2026-11-28 (a kapu döntései: `docs/phases/phase-03-spikes-gate.md`). A becslések 1 FTE-re vonatkoznak **[FELTÉTELEZÉS]** `A-01`; részmunkaidőnél arányosan nőnek. Jelölések: lásd `PROJECT_STATE.md`.
+Állapot: P05 zárás, 2026-11-28 (bizonyítékok: `docs/phases/phase-05-setup-workflow.md`; a 4. befejezési feltétel nyitott). A becslések 1 FTE-re vonatkoznak **[FELTÉTELEZÉS]** `A-01`; részmunkaidőnél arányosan nőnek. Jelölések: lásd `PROJECT_STATE.md`.
 
 ## 1. Áttekintés
 
@@ -10,7 +10,7 @@
 | P02 | Fejlesztői alapok és toolchain | Repo, Sandbox, Core-primitívek, generátor-toolchain, tesztek, CI | 1–2 hét | P01 | Zöld CI, működő generátor-váz ✅ |
 | P03 | Technikai spike-ok és döntési kapu | A legnagyobb ismeretlenek felszámolása | 1–2 hét munka (+ várakozás a Unity 7 Preview-ra) | P02 | Kapu-memó, döntések ✅ |
 | P04 | ~~Reload Doctor MVP és első nyilvános kiadás~~ | **Kimarad** (P03 kapu: no-go, `D-046`) | – | – | – |
-| P05 | Setup és Workflow alapcsomag | A saját játékfejlesztés első mérhető gyorsítása; előtte a Unity 7-megfelelés (`D-052`) és a minimum 6000.6 (`D-045`) | 3–4 hét (a parancsréteggel együtt) | P02, P03 | Belső 0.x kiadás |
+| P05 | Setup és Workflow alapcsomag | A saját játékfejlesztés első mérhető gyorsítása; előtte a Unity 7-megfelelés (`D-052`) és a minimum 6000.6 (`D-045`) | 3–4 hét (a parancsréteggel együtt) | P02, P03 | Belső 0.x kiadás ✅ (a 2 hetes saját használat nyitott) |
 | P06 | Inspector C1 | Property tree, Unity-forrás, drawer-lánc, 1. hullám | 3–5 hét | P02 | Belső 0.x kiadás |
 | P07 | Inspector C2 és 2. hullám | Property-k, metódusok, kifejezések, 2. hullám attribútumai | 3–4 hét | P06 | Belső 0.x kiadás |
 | P08 | Graph Runtime MVP | GTK-gráf → runtime executor → debug | 5–8 hét | P03 (GTK go), P02 | Előzetes kiadás |
@@ -39,7 +39,7 @@ A folytonos nyíl technikai függőség, a szaggatott csak a kapacitás miatti s
 | P02 | 2026-12-01 – 12-12 |
 | P03 | ✅ 2026-11-28 (a vártnál korábban zárult) |
 | P04 | kimarad (`D-046`) |
-| P05 | 2026-12-01 – 2027-01-08 (az ünnepekkel) |
+| P05 | ✅ kód: 2026-11-28; a 2 hetes saját használat a P06 alatt |
 | P06 | 2027-01-11 – 02-12 |
 | P07 | 2027-02-15 – 03-12 |
 | P08 | 2027-03-15 – 05-07 |
@@ -145,7 +145,9 @@ A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS 
 - **Kockázatok:** `R-11` (időablak), `R-04`, `R-05`.
 - **Becslés:** 3–4 hét. **Időkritikus:** a Unity 7 teljes kiadása előtt **[SZOLGÁLTATÓFÜGGŐ]**.
 
-## P05 – Setup és Workflow alapcsomag
+## P05 – Setup és Workflow alapcsomag ✅ (a 4. feltétel nyitott)
+> **Kódja lezárva 2026-11-28.** Bizonyítékok: `docs/phases/phase-05-setup-workflow.md`. Az 1–3. befejezési feltétel teljesül. A 4. (2 hét saját használat) naptári idő: a P06 alatt fut, és a P06 handoffjában zárul. Döntések: `D-053`…`D-056`. Az FR-SET-04 és a `Merge` fájlmód nem készült el (`D-054`).
+
 - **Cél:** az első mérhető gyorsítás a saját játékfejlesztésben (S1).
 - **Benne:**
   - **0. lépés (P03 kapu):** a `Nexyl.Core` UAL-megfelelése (`D-052`, K-09), bukó teszttel a Unity 7-en; `Sandbox/Unity7` tájékoztató sandboxként (K-10, K-11); a `package.json`-ok `"unity": "6000.6"` értékre állítása (`D-045`); FR-CORE-06 (parancsréteg) és FR-CORE-07 (Pipeline-adapter, `A-16` igazolva), mert a P04 kimaradt.
@@ -205,3 +207,9 @@ A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS 
 
 ## 3. Ütemezés nélküli, opcionális tételek
 FR-WF-04…06, FR-AGT-02, további vertikális modulok, automatizált játékmenet-tesztelés. Csak validált igény esetén kerülnek fázisba (`D-004`).
+
+A P05-ből halasztva (`D-054`, `D-056`):
+- FR-SET-04 (csomag hozzáadása profilból, csak belső build) és a `Merge` fájlmód.
+- FR-CORE-09 (beállítás-szkópok), amíg egy funkció nem igényli (`D-053` 7.).
+- A `SceneReference` automatikus frissítése jelenet-importkor, amikor a minimum eléri az `AssetPostprocessor.OnProcessScene`-t (K-15).
+- A pillanatkép-diff tesztminta a `CODING_STANDARDS.md`-ben (`D-046`).

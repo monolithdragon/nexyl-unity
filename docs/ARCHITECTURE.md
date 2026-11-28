@@ -92,7 +92,7 @@ A csomag csak akkor jön létre, amikor a fázisa elindul (YAGNI). A P02-ben csa
 |---|---|---|---|---|
 | `Nexyl.Core` | core | Minden | – | Unity-független rész a `Pure/` mappában (`D-014`) |
 | `Nexyl.Core.Editor` | core | Editor | Nexyl.Core | Parancsréteg, útvonal-feloldás, beállítások, `TypeCache`-burkoló |
-| `Nexyl.Core.Editor.Pipeline` | core | Editor | Nexyl.Core.Editor, a Pipeline assemblyje | Csak ha a `com.unity.pipeline` telepítve van (`NEXYL_HAS_PIPELINE`) **[ELLENŐRIZENDŐ: P03]** `A-16` |
+| `Nexyl.Core.Editor.Pipeline` | core | Editor | Nexyl.Core.Editor, `Unity.Pipeline.Attributes` | Csak ha a `com.unity.pipeline` ≥ 1.0.0 telepítve van (`NEXYL_HAS_PIPELINE`); igazolva a P05-ben (`tools/verify-pipeline-adapter.ps1`) |
 | `Nexyl.Serialization` | serialization | Minden | Nexyl.Core | A generátor DLL ennek a mappájában van, ezért csak a rá hivatkozó assemblykre fut |
 | `Nexyl.Serialization.Editor` | serialization | Editor | Nexyl.Serialization, Nexyl.Core.Editor | – |
 | `Nexyl.Serialization.Editor.Inspector` | serialization | Editor | + Nexyl.Inspector.Editor | `NexylSerializedSource`; csak ha az inspector telepítve van (`NEXYL_HAS_INSPECTOR`) |
@@ -100,7 +100,7 @@ A csomag csak akkor jön létre, amikor a fázisa elindul (YAGNI). A P02-ben csa
 | `Nexyl.Inspector.Editor` | inspector | Editor | Nexyl.Inspector, Nexyl.Core.Editor | Property tree, drawerek |
 | ~~`Nexyl.ReloadDoctor.Editor`~~ | reload-doctor (nem készül, `D-046`) | Editor | Nexyl.Core.Editor | – |
 | `Nexyl.Setup.Editor` | setup | Editor | Nexyl.Core.Editor | – |
-| `Nexyl.Workflow` / `.Editor` | workflow | Minden / Editor | Nexyl.Core / + Nexyl.Core.Editor | – |
+| `Nexyl.Workflow.Editor` | workflow | Editor | Nexyl.Core, Nexyl.Core.Editor | A P05-ben csak editor assembly kellett; a runtime `Nexyl.Workflow` akkor jön létre, ha runtime-kódja lesz |
 | `Nexyl.Graph` / `.Editor` | graph | Minden / Editor | Nexyl.Core / + Unity.GraphToolkit.Editor | A GTK-függés csak az Editor assemblyben van |
 | `Nexyl.Hierarchy.Editor` (+ új-API-s backend külön assemblyben) | hierarchy | Editor | Nexyl.Core.Editor | Backend-választás: P11 |
 | `*.Tests`, `*.Editor.Tests` | mind | – | a saját csomag + core | UTF |
@@ -191,6 +191,7 @@ flowchart LR
 ```
 
 ### 7.4 Setup
+Megvalósítva a P05-ben (`com.nexyl.setup`, `D-054`). A parancsok: `nexyl.setup.plan`, `nexyl.setup.apply`.
 Profil betöltése → séma-ellenőrzés és migráció → a projekt aktuális állapotának felmérése → diff → terv (műveletlista) → megjelenítés → megerősítés → napló indítása és mentés a `Library/Nexyl/Setup/Backups/` mappába → atomikus írások → `AssetDatabase.Refresh` → napló lezárása → jelentés. Hiba esetén rollback a mentésből.
 
 ### 7.5 Reload Doctor
@@ -233,12 +234,12 @@ Szabályok: a cache soha nem igazságforrás, bármikor törölhető, és nem ke
 | Adat | Hely | Verziókezelt | Megjegyzés |
 |---|---|---|---|
 | Projektszintű Nexyl-beállítások | `ProjectSettings/Nexyl/` | Igen | `ScriptableSingleton` és `FilePath` **[ELLENŐRIZENDŐ: P04]**; a UI a `SettingsProvider`-ben |
-| Felhasználói beállítások | `UserSettings/Nexyl/` | Nem | Az `EditorPrefs` gépszintű, ezért projekt-specifikus adatra nem használjuk |
+| Felhasználói beállítások | `UserSettings/Nexyl/` (P05: `Workflow.json`) | Nem | Az `EditorPrefs` gépszintű, ezért projekt-specifikus adatra nem használjuk |
 | Munkamenet-állapot | `SessionState` | Nem | – |
 | Cache | `Library/Nexyl/Cache/` | Nem | 8.3 |
 | Naplók | `Logs/Nexyl/` | Nem | 8.1 |
 | Setup-mentések | `Library/Nexyl/Setup/Backups/` | Nem | Rollbackhez |
-| Projektprofil | A felhasználó választja (alap: `Assets/Settings/Nexyl/`) | Igen | Formátum: P05 döntés (`U-05`) |
+| Projektprofil | A felhasználó választja (alap: `Assets/Settings/Nexyl/`) | Igen | `SetupProfile` ScriptableObject (`D-054`) |
 | Generált kód | A felhasználó adja meg (alap: `Assets/Generated/Nexyl/`) | Igen | Atomikus írás, csak tényleges változáskor |
 
 ### 8.5 Offline működés (`D-018`)

@@ -1,6 +1,6 @@
 # Nexyl – Kódolási szabványok
 
-Állapot: P02, 2026-11-28. Kötelező minden Nexyl-kódra (`Packages/`, `src/`, `tools/`), emberre és AI-ügynökre egyaránt. Ellentmondás esetén a `DECISIONS.md` és az `ARCHITECTURE.md` az irányadó; ilyenkor ezt a fájlt javítani kell.
+Állapot: P05, 2026-11-28. Kötelező minden Nexyl-kódra (`Packages/`, `src/`, `tools/`), emberre és AI-ügynökre egyaránt. Ellentmondás esetén a `DECISIONS.md` és az `ARCHITECTURE.md` az irányadó; ilyenkor ezt a fájlt javítani kell.
 A szabályok mellett zárójelben a forrásuk áll. A ✅ a helyes, a ❌ a tiltott mintát jelöli.
 
 ---
@@ -27,6 +27,7 @@ public sealed class Options
 }
 ```
 
+- **A Unity BCL-je nem nullable-annotált** (K-16): a `string.IsNullOrEmpty` után a Unity-fordító nem tudja, hogy a változó nem null. Ha az érték saját, annotált paraméterbe kerül, explicit `x == null || x.Length == 0` ellenőrzés kell. A dotnet-build ezt nem fogja meg.
 - **Nullable** minden Nexyl-assemblyben be van kapcsolva (dotnet: `<Nullable>enable</Nullable>`; Unity: `-nullable:enable` a `csc.rsp`-ben). A `!` (null-forgiving) csak indoklással, egy sorban kommentelve használható.
 - **Kódolás:** UTF-8 BOM nélkül, LF sorvég (`.editorconfig`, `.gitattributes`).
 
@@ -189,6 +190,8 @@ public void Fnv1a64_EmptyString_ReturnsOffsetBasis() { … }
 - Arrange, Act, Assert szerkezet; tesztenként egy viselkedés. A teszt nem függ a futási sorrendtől, és nem hagy maga után fájlt.
 - **Hibajavításnál** előbb egy bukó teszt készül, utána a javítás.
 - A lassú tesztek `[Category("Performance")]` jelölést kapnak, és alapból kimaradnak.
+- **Unity-tesztcsapdák:** jelenetbe tett tesztkomponens a runtime tesztassemblyben legyen, publikus típusként, saját fájlban (K-18). `EditorWindow` UI-ját egy `Build()` metódusban kell felépíteni, és a teszt `CreateInstance` és `Build()` hívással, megjelenítés nélkül fut (batchmode, K-17). A teszt csak a `Temp/` alá vagy egy saját, a `TearDown`-ban törölt `Assets/` almappába írhat.
+- **Parancsok** (`INexylCommand`): azonosító `<namespace>.<csoport>.<ige>`; minden projektmódosító parancs `Destructive`, és `context.IsDryRun` esetén nem ír; a várható hiba diagnosztika (`context.Report`), nem kivétel; a terv adatai `IPlanSummary`-t valósítanak meg, ha embernek is szólnak.
 
 ## 12. Git és commitok (`CLAUDE.md` 10.)
 

@@ -11,7 +11,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.nexyl.core": "0.1.0"
+        "com.nexyl.core": "0.2.0"
       }
     },
     "com.nexyl.setup": {
@@ -19,7 +19,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.nexyl.core": "0.1.0"
+        "com.nexyl.core": "0.2.0"
       }
     },
     "com.nexyl.workflow": {
@@ -27,7 +27,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "com.nexyl.core": "0.1.0"
+        "com.nexyl.core": "0.2.0"
       }
     },
     "com.unity.ext.nunit": {

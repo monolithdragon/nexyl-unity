@@ -66,9 +66,9 @@
 ## 7. Repó-struktúra (a P02-ben létrejött)
 ```
 docs/        tervek, állapot, döntések, fázisleírások, handoffok
-Packages/    com.nexyl.* (Runtime/ Editor/ Tests/ Documentation~/; Pure/ = Unity-független)
+Packages/    com.nexyl.core, .serialization, .setup, .workflow (Runtime/ Editor/ Tests/ Documentation~/; Pure/ = Unity-független)
 src/         csak dotnet: source generator, Nexyl.Pure, tests/
-Sandbox/     UnityLatest/ (6000.6.11f1, P02); Unity7/ (P05, tájékoztató); Unity63LTS nem készül (D-045); domain reload mindig KI
+Sandbox/     UnityLatest/ (6000.6.11f1, P02); Unity7/ (7000.0.0a22, P05, tájékoztató; Assets/ = a UnityLatest másolata, D-055); Unity63LTS nem készül (D-045); domain reload mindig KI
 Spikes/      eldobható kísérletek (P03: p03-unity7, -statics, -pipeline, -gtk, -hierarchy); csomag soha nem hivatkozik rájuk
 tools/       build-, teszt- és ellenőrző szkriptek (Windows PowerShell 5.1 és PowerShell 7, D-037)
 ```
@@ -89,6 +89,10 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 | Figyelmeztetés = hiba próba (`A-17`) | `tools/verify-warnings-as-errors.ps1` | ✅ P02 |
 | CI | `.github/workflows/ci-dotnet.yml` (push a `main`-re, PR) | ✅ P02 |
 | P03 spike-ok megismétlése (eldobható, pl. a Unity 7 Preview-n) | `Spikes/p03-<név>/run-spike.ps1` (a `-UnityVersion` paraméter másolaton fut; lásd a mappa `README.md`-jét) | ✅ P03 |
+| Unity 7 (tájékoztató): tesztek, tiszta import, IL2CPP | a fenti szkriptek `-Project Sandbox/Unity7` paraméterrel (`-ArtifactsDir artifacts/unity7…`) | ✅ P05 |
+| Nexyl-parancs futtatása batchmode-ban (JSON az `artifacts/commands/` alá) | `tools/run-nexyl-command.ps1 -Command <id> [-Arg name=value,name=value] [-Project …]`; lista: `-Command nexyl.core.list_commands` | ✅ P05 |
+| Pipeline-adapter ellenőrzése (csomaggal és nélküle) | `tools/verify-pipeline-adapter.ps1` | ✅ P05 |
+| Setup friss, üres projekten (P05 1–2. feltétel) | `tools/verify-setup-fresh-project.ps1` | ✅ P05 |
 
 ## 9. Végrehajtási környezet és ellenőrzés
 - **Két futási mód:**
@@ -118,7 +122,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 - **Fázis végén:**
   - frissül a `PROJECT_STATE.md`, a `DECISIONS.md` és a `KNOWN_ISSUES.md`; ha a terv változott, a `ROADMAP.md` is
   - létrejön a `docs/phases/phase-NN-<név>.md` (kezdőbarát) és a `docs/handoffs/phase-NN-handoff.md` (a következő fázis indító promptjával)
-- **Új azonosítók folytatólagosan:** döntés `D-053`-tól, feltételezés `A-21`-től, kockázat `R-30`-tól, forrás `S-41`-től, blokkoló `B-05`-től, ismert csapda `K-15`-től. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
+- **Új azonosítók folytatólagosan:** döntés `D-057`-től, feltételezés `A-21`-től, kockázat `R-31`-től, forrás `S-42`-től, blokkoló `B-05`-től, ismert csapda `K-21`-től. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
 - **Az igazságforrás a git-repó.** Ha hozzáférsz a Claude-projekthez, a dokumentumokat oda is mentsd ugyanarra a `docs/…` útvonalra (ez a fájl ott a `repo-root/CLAUDE.md`). Ha nem férsz hozzá (pl. VS Code-ban), a fázis végén listázd a módosult dokumentumokat, hogy a tulajdonos feltölthesse őket.
 - A gyorsan változó forrásokat (Unity 7, GTK, Pipeline, Asset Store) újra kell ellenőrizni, ha 90 napnál régebbiek (`docs/DATA_SOURCES.md` 8.).
 - **Ezt a fájlt frissítsd**, ha a parancsok, a struktúra vagy egy kötelező szabály változik. Maradjon rövid; a részletek a `docs/` mappába tartoznak.

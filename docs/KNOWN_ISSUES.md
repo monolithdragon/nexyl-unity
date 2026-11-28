@@ -1,13 +1,13 @@
 # Nexyl – Kockázatok, ismeretlenek, blokkolók
 
-Állapot: P03 zárás, 2026-11-28. Minden fázis indításakor és zárásakor felül kell vizsgálni. Jelölések: lásd `PROJECT_STATE.md`.
+Állapot: P05 zárás, 2026-11-28. Minden fázis indításakor és zárásakor felül kell vizsgálni. Jelölések: lásd `PROJECT_STATE.md`.
 Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (magas), **Kr** (kritikus).
 
 ## 1. Blokkolók
 
 | ID | Leírás | Mit blokkol | Állapot |
 |---|---|---|---|
-| – | **A P05-nek nincs blokkolója.** Minden nyitott kérdéshez dokumentált alapértelmezés tartozik (`DECISIONS.md` 3. fejezet). | – | – |
+| – | **A P06-nak nincs blokkolója.** Minden nyitott kérdéshez dokumentált alapértelmezés tartozik (`DECISIONS.md` 3. fejezet). | – | – |
 | B-01 | A csomagnév és a namespace véglegesítése (`D-008`) | Az első nyilvános kiadást | **Lezárva 2026-11-28:** `D-048` (belső `com.nexyl.*`, az Asset Store-on publisher-namespace a P09 előtt) |
 | B-02 | A terjesztési csatorna (`D-025`) | Az első nyilvános kiadást | **Lezárva 2026-11-28:** `D-049` |
 | B-03 | A csomagok licence (`D-027`) | Az első nyilvános kiadást (P09) | Nyitott, határidő: az első nyilvános kiadás előtt (`D-046`, `D-049`) |
@@ -46,12 +46,13 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | R-28 | A Unity saját runtime-backendet ad a Graph Toolkithez (a 7-ben már State Machine API van), és ez szűkíti a Graph Runtime piacát | K | M | GTK-független runtime-modell (`D-047`); a vertikális modul (`D-050`) a Unity által nem lefedett területen; a P08 elején a GTK-kiadási jegyzetek újraellenőrzése | Runtime-osztályok megjelenése a `Unity.GraphToolkit` névtérben |
 | R-29 | A vertikális modul (`D-050`) piaci validációja vékony (kis fórum- és értékelésminta, a 20 felhasználási eset hipotézis) | K | K | 5–10 fórumszál és 3 interjú a P08 előtt; a döntés feltételes | Az interjúk nem igazolják a dialógusgráf igényét |
 | R-26 | A Unity 6.5+ Lifecycle Management API pontos alakja nem ismert, és változhat **[SZOLGÁLTATÓFÜGGŐ]** | K | K | Implementálás előtt a hivatalos dokumentáció; a `Compat/` mappában elszigetelve; a régi hookok a 6.5+-on is léteznek (tartalék). **P02: kezelve.** Az `[OnCodeUnloading]` a 6.6-on működik (L3-teszt); `partial` típus kell (K-06) | Elavulási figyelmeztetés vagy fordítási hiba a 6.6-on |
+| R-30 | A Unity 7 alpha újabb elavulásokat vezet be, amelyek a `-warnaserror+` (`D-042`) miatt azonnal fordítási hibák (P05: `IProcessSceneWithReport`, K-15) | M | K | `Sandbox/Unity7` tájékoztató futtatása minden core-változásnál; verziófüggő kód a `Compat/`-ban; új Unity-API használata előtt a 7-es dokumentációs XML ellenőrzése | CS0618 a `Sandbox/Unity7` fordításában |
 
 ## 3. Ismeretlenek
 
 | ID | Kérdés | Alapértelmezés addig | Kitől vagy honnan | Mikorra |
 |---|---|---|---|---|
-| U-01 | A saját játék: műfaj, Unity-verzió, csapatméret, a három legnagyobb időrabló az editorban | Fájdalomnapló indul; 6.6+ (`A-12`, `D-045`) | Tulajdonos | P05 eleje (a P03-ban nem volt fájdalomnapló, `D-044`) |
+| U-01 | A saját játék: műfaj, Unity-verzió, csapatméret, a három legnagyobb időrabló az editorban | A ROADMAP sorrendje (FR-WF-01 → 03, `D-053` 2.); naplósablon: `docs/phases/phase-05-setup-workflow.md` | Tulajdonos | **Nyitott:** a P05-T09 két hete alatt (a P06 handoffjában zárul) |
 | U-02 | A fejlesztői gép OS-e és a heti időkeret | Platformfüggetlen szkriptek; 1 FTE (`A-01`, `A-02`) | Tulajdonos | **Lezárva 2026-11-28:** Windows 11; 1 FTE (alapértelmezés) |
 | U-03 | Unity-licenc típusa | Personal (`A-04`), `D-026` A | Tulajdonos | **Lezárva 2026-11-28:** Personal (felmérés) |
 | U-04 | A globális Nexyl-inspector mechanizmusa publikus API-val | Opt-in tartalék | P06 spike | P06 |
@@ -84,6 +85,12 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | K-13 | Az `[AutoStaticsCleanup]` generátora saját statikus mezőt ad a típushoz (`__autoCleanup_UnityEngine_PlayModeScope_Both`) | Reflection-alapú statikus-scan ezt szűrje ki | Saját mérés (P03-T03) |
 | K-14 | Az importer által előállított `ScriptableObject` csak a vele azonos nevű fájlban lehet („Failed to add object of type …”) | P08 Graph-importer: minden runtime-asset típus saját fájlban | Saját mérés (P03-T02) |
 | K-06 | Unity 6.5+: a Lifecycle Management attribútummal (`[OnCodeUnloading]` stb.) jelölt metódus típusának `partial`-nak kell lennie, különben UAC0031 fordítási hiba keletkezik (2026-11-28, 6000.6.11f1) | A `Nexyl.Core` `LifecycleHooks` osztálya `partial`; minden jövőbeli lifecycle-attribútumos típusra érvényes (`CODING_STANDARDS.md` 7.) | Saját mérés (P02-T06) |
+| K-15 | **Unity 7 (7000.0.0a22):** az `IProcessSceneWithReport` elavult („Use `AssetPostprocessor.OnProcessScene` instead”, CS0618), a `-warnaserror+` miatt hiba. Az utód (`AssetPostprocessor.OnProcessScene` és `SceneImportContext`) a 6.6-ban nincs meg (2026-11-28) | A `SceneReference` build-hookja nem használja (`D-056`); a jelenetek frissítése a `nexyl.core.refresh_scene_references` parancsban történik | Saját mérés (P05-T08) |
+| K-16 | A Unity 6.6 BCL-je nem nullable-annotált: a `string.IsNullOrEmpty`/`IsNullOrWhiteSpace` után a flow-analízis nem tekinti nem-nullnak a változót. A dotnet (netstandard2.1, annotált) alatt ugyanaz a kód hibátlan, a Unityben CS8602/CS8604 hiba lesz, ha a változó egy saját, annotált paraméterbe kerül | A `Pure/` kódban explicit `x == null \|\| x.Length == 0` ellenőrzés; a dotnet-build nem helyettesíti a Unity-fordítást | Saját mérés (P05-T04) |
+| K-17 | Batchmode `-nographics` alatt `EditorWindow.GetWindow` hibát naplóz („No graphic device is available”), és a teszt elbukik | Az ablak UI-felépítése külön `Build()` metódusban; a teszt `ScriptableObject.CreateInstance` és `Build()` hívással, megjelenítés nélkül fut | Saját mérés (P05-T08) |
+| K-18 | Editor-assemblyben (`includePlatforms: Editor`) lévő `MonoBehaviour` nem adható GameObjecthez („it is an editor script”), az `AddComponent` null-t ad | A jelenetbe tett tesztkomponens a runtime tesztassemblyben van (`Nexyl.Core.Tests`), saját fájlban | Saját mérés (P05-T08) |
+| K-19 | Script nélküli asmdef-re a Unity figyelmeztet („will not be compiled, because it has no scripts”), ez sérti a tiszta konzolt | A Setup minden asmdef mellé `AssemblyInfo.cs` horgonyt tesz (`D-054` 5.) | Saját mérés (P05-T07, `verify-setup-fresh-project`) |
+| K-20 | Windows PowerShell 5.1: `powershell -File x.ps1 -Arg a=1,b=2` hívásnál a `[string[]]` paraméter egyetlen `"a=1,b=2"` stringként érkezik | A `run-nexyl-command.ps1` vesszőnél bont (az értékben ezért nem lehet vessző) | Saját mérés (P05-T07) |
 
 ## 5. Felülvizsgálati napló
 | Dátum | Fázis | Változás |
@@ -92,3 +99,4 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | 2026-11-28 | P02 indítás | Új: R-23…R-26 (környezeti felmérés, `D-036`) |
 | 2026-11-28 | P02 zárás | Új: R-27, K-06, K-07, K-08. Az R-23 és az R-26 kezelve, az R-25 nem következett be. Az U-02 és az U-03 lezárva. Az R-24 a P03-ban zárul |
 | 2026-11-28 | P03 zárás | Új: R-28, R-29, K-09…K-14. Az R-11 bekövetkezett (`D-046`); az R-24 és az R-25 lezárva (`D-045`); az R-02, R-08, R-09, R-19 frissítve. A B-01, B-02, B-04 lezárva; a B-03 határideje az első nyilvános kiadás. Az U-06…U-09, U-12, U-13 lezárva; az U-10 és az U-11 részben |
+| 2026-11-28 | P05 zárás | Új: R-30, K-15…K-20. A K-09 javítva (`D-052`), a K-10 kezelve, a K-11 javítva (P05-T02). Az U-05 lezárva (`D-054`); az U-01 nyitva (fájdalomnapló, P05-T09) |

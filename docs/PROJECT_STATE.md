@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Utolsó frissítés** | 2026-11-28 |
-| **Aktuális fázis** | PHASE 03 – Technikai spike-ok és döntési kapu (**kész**; kapu-memó és bizonyítékok: `docs/phases/phase-03-spikes-gate.md`) |
-| **Következő fázis** | PHASE 05 – Setup és Workflow alapcsomag (a P04 kimarad, `D-046`; indítás: `docs/handoffs/phase-03-handoff.md`) |
+| **Aktuális fázis** | PHASE 05 – Setup és Workflow alapcsomag (**a kód kész**; a 4. feltétel, a 2 hét saját használat, nyitott; bizonyítékok: `docs/phases/phase-05-setup-workflow.md`) |
+| **Következő fázis** | PHASE 06 – Inspector C1 (indítás: `docs/handoffs/phase-05-handoff.md`) |
 | **Repó** | `https://github.com/monolithdragon/nexyl-unity` (nyilvános, de nem nyílt forrású: minden jog fenntartva, `D-043`), ág: `main` |
-| **Kódbázis** | `com.nexyl.core` 0.1.0 (tag: `com.nexyl.core/v0.1.0`), `com.nexyl.serialization` 0.1.0 (csak a generátor-váz), `Sandbox/UnityLatest`, `src/` (dotnet), `tools/`, `Spikes/p03-*` (eldobható) |
+| **Kódbázis** | `com.nexyl.core` 0.2.0, `com.nexyl.serialization` 0.2.0, `com.nexyl.setup` 0.1.0, `com.nexyl.workflow` 0.1.0 (tagek helyben, push a tulajdonos kérésére); `Sandbox/UnityLatest`, `Sandbox/Unity7`, `src/` (dotnet), `tools/`, `Spikes/p03-*` (eldobható) |
 | **Felelős** | a projekt tulajdonosa (1 fő, AI-támogatással) |
 
 ## Jelölések (minden dokumentumban azonos)
@@ -43,37 +43,39 @@ A Nexyl egy saját, harmadik féltől független Unity fejlesztői framework (ed
 | Tervezés (P01) | Kész | 100% |
 | Fejlesztői alapok (P02) | Kész | 100% |
 | Technikai spike-ok és kapu (P03) | Kész: 5 kódspike (Unity 7, statikus állapot, Pipeline, GTK, Hierarchy), 3 kutatás, kapu-memó 8 döntéssel (`D-045`…`D-052`) | 100% |
+| Setup és Workflow (P05) | A kód kész: Unity 7-megfelelés, parancsréteg, Pipeline-adapter, Setup, Workflow, `SceneReference`; a 2 hetes saját használat nyitott | 90% |
 | Piackutatás | Validálva a P03-ban, kis mintával (`R-29`); a részletek a Claude-projektben (`docs/private/`) | 85% |
-| Repo, CI, toolchain | Kész: zöld CI a `main` ágon, 6 ellenőrző szkript | 100% |
-| `com.nexyl.core` | 0.1.0: FR-CORE-01…05. **Unity 7-en nem fordul** (K-09, javítás a P05 0. lépésében) | MVP-mag kész (a parancsréteg, FR-CORE-06/07, a P05-ben jön) |
-| `com.nexyl.serialization` | 0.1.0: csak a generátor-váz; a generátor a Unity 7 alpha-n is működik (`A-10`) | Toolchain kész, a szerializáló a P10-ben jön |
+| Repo, CI, toolchain | Kész: zöld CI a `main` ágon, 9 ellenőrző szkript (P05: `run-nexyl-command`, `verify-pipeline-adapter`, `verify-setup-fresh-project`) | 100% |
+| `com.nexyl.core` | 0.2.0: FR-CORE-01…08 (FR-CORE-09 halasztva, `D-053`), FR-AGT-01; a 6.6-on és a 7-en 0/0 | MVP kész |
+| `com.nexyl.setup` | 0.1.0: FR-SET-01…03, 05 (FR-SET-04 halasztva, `D-054`) | MVP kész |
+| `com.nexyl.workflow` | 0.1.0: FR-WF-01…03 | MVP kész |
+| `com.nexyl.serialization` | 0.2.0: csak a generátor-váz (minimum 6000.6); a generátor a Unity 7 alpha-n is működik (`A-10`) | Toolchain kész, a szerializáló a P10-ben jön |
 | Nyilvános kiadás | Nincs; az első a P09-ben (`D-049`) | 0% |
 
-## 4. Aktuális állapot (2026-11-28, a P03 végén)
+## 4. Aktuális állapot (2026-11-28, a P05 végén)
 
 ### 4.1 Fejlesztői környezet
 | Elem | Érték |
 |---|---|
 | Gép | Windows 11 Pro 10.0.26300, i7-9750H (6 mag / 12 szál), 15,9 GB RAM, NVMe SSD, GTX 1650 |
-| Unity | 6000.6.11f1 (Windows IL2CPP és Android), 7000.0.0a22 (Windows IL2CPP és CoreCLR). 6.3 LTS nincs, és a `D-045` óta nem is kell. Unity Hub 4.0 (MSIX); a licenc Personal |
+| Unity | 6000.6.11f1 (Windows IL2CPP és Android), 7000.0.0a22 (Windows IL2CPP és CoreCLR). A Unity 7 Preview még nem jelent meg (S-41). Unity Hub 4.0 (MSIX); a licenc Personal |
 | Toolchain | .NET SDK 10.0.404, git 2.56.1, gh 2.103.3, Windows PowerShell 5.1 (pwsh 7 nincs, `D-037`), Visual Studio Community 2026 C++-szal |
 
 ### 4.2 Mi van a repóban
 ```
-Packages/com.nexyl.core            0.1.0  FR-CORE-01..05, 4 asmdef, Documentation~
-Packages/com.nexyl.serialization   0.1.0  generátor-DLL (Runtime/Analyzers), 3 asmdef
+Packages/com.nexyl.core            0.2.0  FR-CORE-01..08, parancsréteg, Pipeline-adapter, SceneReference
+Packages/com.nexyl.serialization   0.2.0  generátor-DLL (Runtime/Analyzers)
+Packages/com.nexyl.setup           0.1.0  profilok, terv, alkalmazás mentéssel és rollbackkel
+Packages/com.nexyl.workflow        0.1.0  konstansok, bootstrap Play, jelenetváltó
 Sandbox/UnityLatest                6000.6.11f1, domain reload KI, IL2CPP, .NET Standard 2.1
-Spikes/p03-unity7                  Unity 7 kompatibilitás (a Sandbox másolatán)
-Spikes/p03-statics                 statikus scan, forráshely, pillanatkép-diff, UAL-összevetés
-Spikes/p03-pipeline                opcionális Pipeline-adapter (Version Defines)
-Spikes/p03-gtk                     GTK-importer és allokációmentes executor (6.6 és 7)
-Spikes/p03-hierarchy               Hierarchy API-próba (6.6 és 7)
-src/, tools/, .github/workflows/   változatlan a P02 óta
+Sandbox/Unity7                     7000.0.0a22, tájékoztató; Assets/ = a UnityLatest másolata (D-055)
+Spikes/p03-*                       eldobható P03-kísérletek
+src/, tools/, .github/workflows/   dotnet-tesztek (L1, L2), 9 ellenőrző szkript, CI
 ```
 
 ### 4.3 Tesztek
-- **dotnet:** 89 (82 L1 és 7 L2), zöld (P03 eleje).
-- **Unity:** 22 (17 EditMode és 5 PlayMode), zöld a 6.6-on (P03 eleje). A Unity 7-en a megkerülések után PlayMode 5/5 és EditMode 16/17 (K-11).
+- **dotnet:** 204 (197 L1 és 7 L2), zöld.
+- **Unity:** 47 (42 EditMode és 5 PlayMode), zöld a 6.6-on és a 7-en is. A Pipeline-adapter 4 tesztje csak a `com.unity.pipeline` mellett fut (`tools/verify-pipeline-adapter.ps1`). Teljesítmény: 3 teszt, a P02-es referencián belül.
 
 ### 4.4 Rögzített tulajdonosi döntések
 - `D-001`: a Nexyl Inspector a teljes Odin-modellt követi, saját szerializációval.
@@ -81,34 +83,32 @@ src/, tools/, .github/workflows/   változatlan a P02 óta
 - `D-036`, `D-044`: a telepített eszközökkel dolgozunk; nincs 6.3 LTS-telepítés.
 - `D-043`: a repó nyilvános.
 
-### 4.5 A P03 kapu döntései (Javasolt, `D-024`)
-`D-045` minimum 6000.6 · `D-046` Reload Doctor no-go, a P04 kimarad · `D-047` GTK go, a Graph minimuma 6000.6 · `D-048` `com.nexyl.*` belső név, a „Nexyl” nem nyilvános márka · `D-049` első kiadás a P09-ben, Asset Store · `D-050` első vertikális modul: dialógusgráf (feltételes) · `D-051` sorrend P05 → P06 → … · `D-052` UAL-megfelelés `[NoAutoStaticsCleanup]`-pal.
+### 4.5 A P05 döntései (Javasolt, `D-024`)
+`D-053` a P05 indítókérdéseinek alapértelmezései (FR-CORE-09 nélkül, batchmode-os parancsfuttatás) · `D-054` Setup: ScriptableObject-profil, `builtin:default`, az FR-SET-04 halasztva · `D-055` `Sandbox/Unity7` az `Assets/` másolatával · `D-056` `SceneReference`: GUID és tárolt útvonal. A P03 kapu döntései (`D-045`…`D-052`) érvényesek; a `D-052` megvalósult.
 
-## 5. Az aktuális fázis (P03) szállítandói
+## 5. Az aktuális fázis (P05) szállítandói
 
 | Szállítandó | Hely | Állapot |
 |---|---|---|
-| T00 6.3 LTS-pótlás | – | ⏸ Elhalasztva (`D-044`), majd tárgytalan (`D-045`) |
-| T01 források és indítás | `DATA_SOURCES.md` S-34…S-40, `D-044` | ✅ |
-| T02 GTK-spike | `Spikes/p03-gtk` | ✅ |
-| T03 statikus-állapot spike | `Spikes/p03-statics` | ✅ |
-| T04 Hierarchy API spike | `Spikes/p03-hierarchy` | ✅ |
-| T05 Pipeline-adapter spike | `Spikes/p03-pipeline` | ✅ |
-| T06 Unity 7 kompatibilitás | `Spikes/p03-unity7` | ✅ (alpha, tájékoztató) |
-| T07 Asset Store-kutatás | `D-048`, `D-049`; részletek: `docs/private/` | ✅ |
-| T08 név és domain | `A-20`, `D-048` | ✅ |
-| T09 piaci validáció | kapu-memó 5.9; részletek: `docs/private/` | ✅ (kis minta, `R-29`) |
-| T10 fájdalomnapló | – | ⏸ Kimaradt (nincs napló), a P05 elején |
-| T11 kapu-memó | `docs/phases/phase-03-spikes-gate.md` | ✅ |
-| Handoff | `docs/handoffs/phase-03-handoff.md` | ✅ |
+| T00 indítás | `D-053`, S-41 | ✅ |
+| T01 K-09 javítása | `com.nexyl.core`, `StaticsCleanupAttributeScanTests` | ✅ |
+| T02 `Sandbox/Unity7` | `Sandbox/Unity7`, `D-055` | ✅ (tájékoztató, alpha) |
+| T03 minimum 6000.6 | `package.json`-ok, `LifecycleHooks` | ✅ |
+| T04 parancsréteg | `Nexyl.Core.Editor.Commands`, `tools/run-nexyl-command.ps1` | ✅ |
+| T05 Pipeline-adapter | `Nexyl.Core.Editor.Pipeline`, `tools/verify-pipeline-adapter.ps1` | ✅ |
+| T06 fájdalomnapló | `docs/phases/phase-05-setup-workflow.md` (sablon és átmeneti rangsor) | ✅ (a napló a tulajdonosnál indul) |
+| T07 Setup | `com.nexyl.setup`, `tools/verify-setup-fresh-project.ps1`, `D-054` | ✅ |
+| T08 `SceneReference` és Workflow | `com.nexyl.core`, `com.nexyl.workflow`, `D-056` | ✅ |
+| T09 dogfooding (2 hét) | saját játék | ⏳ Nyitott (handoff 7. fejezet) |
+| T10 zárás | dokumentumok, verziók, tagek, handoff | ✅ |
 
 ## 6. Következő 5 lépés
 
-1. **A tulajdonos átnézi a kapu döntéseit** (`D-045`…`D-052`), különösen a `D-045` (minimum 6000.6), a `D-046` (Reload Doctor no-go) és a `D-051` (sorrend) pontot. Eltérés esetén új döntés váltja fel őket.
-2. **P05 indítása** új chatben, a `docs/handoffs/phase-03-handoff.md` indító promptjával.
-3. **P05 0. lépése:** K-09 javítása (`D-052`) bukó teszttel a Unity 7-en, `Sandbox/Unity7`, `"unity": "6000.6"`.
-4. **A fájdalomnapló vagy a top 3 időrabló** a saját játékból (U-01), mert ez dönti el a P05 Workflow-sorrendjét.
-5. **A Unity 7 Preview figyelése** **[SZOLGÁLTATÓFÜGGŐ]**: megjelenéskor a P03 Unity 7-es spike-jainak megismétlése.
+1. **Push a tulajdonos kérésére:** `git push origin main --tags` (a git URL-es telepítéshez kell).
+2. **P05-T09:** a csomagok telepítése a saját játékba és két hét fájdalomnapló (`docs/handoffs/phase-05-handoff.md` 7. fejezet).
+3. **P06 indítása** új chatben, a `docs/handoffs/phase-05-handoff.md` indító promptjával; elsőként az U-04 spike.
+4. **A `D-051` felülvizsgálata** a P06 elején: Inspector vagy Graph előre.
+5. **A Unity 7 Preview figyelése** **[SZOLGÁLTATÓFÜGGŐ]**: megjelenéskor a `Sandbox/Unity7` átállítása és a P03 spike-jainak megismétlése.
 
 ## 7. Dokumentumtérkép
 
@@ -135,6 +135,6 @@ src/, tools/, .github/workflows/   változatlan a P02 óta
 | Unity 6.3 LTS | Támogatott 2027 decemberéig; a legfrissebb 6000.3.29f1 | **Nem célverzió** (`D-045`) |
 | **Unity 6.6** | Aktuális Update release (helyben: 6000.6.11f1, a legfrissebb, S-34) | **Minimum verzió** (`D-045`) és a Sandbox verziója |
 | Unity 6.7 LTS | Béta (6000.7.0b11), bejelentett LTS, dátum nélkül | A megjelenése után a CI-mátrix „legújabb” eleme; a minimum felülvizsgálata a P08 elején |
-| Unity 7.0 | Alpha (helyben és a legfrissebb: 7000.0.0a22); Preview 2026 decemberére, teljes kiadás 2027 Q1-re bejelentve | Tájékoztató; a P03 mérése szerint a K-09…K-11 javítása kell (P05) |
+| Unity 7.0 | Alpha (helyben és a legfrissebb: 7000.0.0a22); béta 2026 decemberére, teljes kiadás 2027 Q1-re bejelentve (S-41) | Tájékoztató `Sandbox/Unity7`; a K-09…K-11 javítva (P05); új elavulások: `R-30` |
 
-Források: `DATA_SOURCES.md` S-02, S-15, S-17, S-31, S-34.
+Források: `DATA_SOURCES.md` S-02, S-15, S-17, S-31, S-34, S-41.
