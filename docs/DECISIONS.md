@@ -51,11 +51,12 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-035 | 2026-11 | Amit nem építünk meg (a Unity már megoldja, vagy telített a piac) | Javasolt (korábbi tervezetből) |
 | D-036 | 2026-11-28 | P02 eszközkörnyezet: a telepített Unity 6000.6.11f1 és Windows PowerShell 5.1; a Sandbox a `Sandbox/UnityLatest` | Elfogadva (tulajdonos) |
 | D-037 | 2026-11-28 | A `tools/` szkriptek Windows PowerShell 5.1 és PowerShell 7 alatt is futnak | Javasolt |
-| D-038 | 2026-11-28 | A repó: privát `monolithdragon/nexyl-unity` | Elfogadva (tulajdonos) |
+| D-038 | 2026-11-28 | A repó: privát `monolithdragon/nexyl-unity` | Felváltva (`D-043`) |
 | D-039 | 2026-11-28 | Stabil hash: FNV-1a 64 bit UTF-8-on, fagyasztva | Javasolt |
 | D-040 | 2026-11-28 | Naplózás: a sinkek a kódtartomány élettartamáig élnek, play mode-belépéskor csak a szintbeállítás resetelődik | Javasolt |
 | D-041 | 2026-11-28 | A generátor-DLL helye a `Runtime/Analyzers/` mappa, a generátor maga is ellenőrzi a hivatkozást; a DLL reprodukálható | Javasolt (módosítja az `ARCHITECTURE.md` 11. fejezetét) |
 | D-042 | 2026-11-28 | Figyelmeztetés = hiba: assemblynkénti `csc.rsp`, kiegészítve a tiszta import naplóelemzésével | Javasolt |
+| D-043 | 2026-11-28 | A `monolithdragon/nexyl-unity` repó nyilvános; a licenc továbbra is „minden jog fenntartva” | Elfogadva (tulajdonos) |
 
 ## 2. Részletek
 
@@ -231,10 +232,27 @@ Jelölések: lásd `PROJECT_STATE.md`.
 - **Felülvizsgálat:** ha a pwsh 7 felkerül a gépre, a szabály egyszerűsíthető.
 
 ### D-038 – A repó helye
-- **Státusz:** Elfogadva (tulajdonos, 2026-11-28).
+- **Státusz:** Felváltva (`D-043`, 2026-11-28): a repó helye és neve marad, a láthatósága nyilvános lett. Az eredeti döntés: Elfogadva (tulajdonos, 2026-11-28).
 - **Döntés:** privát GitHub-repó: `monolithdragon/nexyl-unity`, alapág: `main`. Push csak a tulajdonos kérésére történik.
 - **Indoklás:** a `monolithdragon/nexyl` egy másik, nyilvános projekt. A névütközés kizárja az `A-03` szerinti alapértelmezett nevet.
 - **Következmény:** a UPM git URL-je `https://github.com/monolithdragon/nexyl-unity.git?path=/Packages/<csomag>#<tag>` (`A-14`).
+
+### D-043 – Nyilvános repó a CI miatt
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-28, P02-T10). Felváltja a `D-038` láthatósági részét.
+- **Kontextus:** a privát repóban a GitHub Actions nem indította el a jobot. Az annotáció szerint a fiók fizetése sikertelen volt, vagy a költségkeretet emelni kell. A kód nem volt hibás: minden lépés lokálisan zöld volt.
+- **Opciók:**
+  | | A: számlázás rendezése, a repó privát marad | B: nyilvános repó (a tulajdonos döntése) | C: self-hosted runner |
+  |---|---|---|---|
+  | Előny | Megmarad a `D-027` szerinti titkosság | Azonnal működik, ingyenes Actions-percek | Nincs perckorlát |
+  | Hátrány | A tulajdonos teendője, várakozás | A kód és a `docs/` (stratégia, roadmap) nyilvános | Karbantartás, biztonsági kockázat a gépen |
+- **Döntés:** a `monolithdragon/nexyl-unity` nyilvános. A `LICENSE` és a csomagok `LICENSE.md`-je továbbra is „minden jog fenntartva”: a láthatóság nem nyílt forrású licenc. A `D-027` (licencdöntés P04 előtt) változatlan.
+- **Ellenőrzés a váltás előtt:**
+  - A követett fájlokban nincs személyes adat és gépi útvonal (`git grep`).
+  - A commitok szerzői e-mail-címe megegyezik a már nyilvános `monolithdragon/nexyl` repóéval, ezért nem keletkezik új kitettség.
+- **Következmények:**
+  - A CI zöld a `main` ágon (run 46157770243).
+  - A tervezési dokumentumok bárki számára olvashatók (`R-27`).
+  - A nyilvánosság visszavonható (privát láthatóság), de az addig letöltött vagy indexelt tartalom nem.
 
 ### D-039 – Stabil hash: FNV-1a 64 bit, fagyasztva
 - **Státusz:** Javasolt (P02-T06).
@@ -261,7 +279,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
   1. **Hely:** a `Nexyl.Serialization.Generator.dll` a `Packages/com.nexyl.serialization/Runtime/Analyzers/` mappában van, a `Nexyl.Serialization.asmdef` mappáján belül. A Unity csak akkor korlátozza az analyzert az assemblyre és a rá hivatkozókra, ha a DLL az asmdef mappájában vagy annak almappájában van (S-06). A csomaggyökérben (asmdef nélkül) a hatókör nem lenne korlátozva.
   2. **Önellenőrzés:** a generátor csak akkor generál kódot, ha a fordítás hivatkozik a `Nexyl.Serialization`-re, és magába a `Nexyl.Serialization`-be sem generál. Ez az `Assets/` alóli telepítésnél (`D-028`) is véd.
   3. **A `.meta` kézzel készül és rögzített:** GUID `c5d4a94873d84ddc887643ef92adf2d7`, `RoslynAnalyzer` label, minden platform kikapcsolva. A DLL-t csak a `tools/build-generators.ps1` írja felül.
-  4. **Reprodukálhatóság:** Deterministic, `PathMap` és `DebugType=none` mellett a DLL tiszta buildből is bájtra azonos. A `-Verify` ezt ellenőrzi, a build-szkript pedig elutasítja, ha gépi útvonal került a DLL-be.
+  4. **Reprodukálhatóság:** Deterministic, `PathMap`, `DebugType=none` és `IncludeSourceRevisionInInformationalVersion=false` (K-08) mellett a DLL tiszta buildből, commitfüggetlenül is bájtra azonos. A `-Verify` ezt a CI-ben is ellenőrzi, blokkolóan. A build-szkript elutasítja, ha gépi útvonal került a DLL-be.
 - **Bizonyíték (2026-11-28, 6000.6.11f1):**
   - A Bee-fordítási paraméterek szerint csak a `Nexyl.Serialization`, a `Nexyl.Serialization.Editor.Tests` és a `Nexyl.Sandbox.GeneratorSmoke` kapja meg az analyzert.
   - A pozitív és negatív L3-teszt zöld, és az IL2CPP playerben fut a generált kód.

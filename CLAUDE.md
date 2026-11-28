@@ -63,24 +63,31 @@
 | Parancsazonosító | `nexyl.<csoport>.<ige>` (snake_case) |
 | Git-tag | `<csomagnév>/v<semver>` |
 
-## 7. Repó-struktúra (tervezett; a P02-ben jön létre)
+## 7. Repó-struktúra (a P02-ben létrejött)
 ```
 docs/        tervek, állapot, döntések, fázisleírások, handoffok
 Packages/    com.nexyl.* (Runtime/ Editor/ Tests/ Documentation~/; Pure/ = Unity-független)
 src/         csak dotnet: source generator, Nexyl.Pure, tests/
-Sandbox/     Unity63LTS/, UnityLatest/, Unity7/ (fejlesztői projektek, domain reload KI)
+Sandbox/     UnityLatest/ (6000.6.11f1, P02); Unity63LTS/ (P03); Unity7/ (P03+); domain reload mindig KI
 Spikes/      eldobható kísérletek; csomag soha nem hivatkozik rájuk
-tools/       build-, teszt- és kiadási szkriptek (PowerShell 7)
+tools/       build-, teszt- és ellenőrző szkriptek (Windows PowerShell 5.1 és PowerShell 7, D-037)
 ```
 
 ## 8. Parancsok
-A P02 hozza létre őket. **Aki létrehozza vagy módosítja őket, frissítse ezt a táblázatot.** Ha egy itt szereplő parancs nem működik, javítsd a táblázatot.
+A P02 hozta létre őket. **Aki létrehozza vagy módosítja őket, frissítse ezt a táblázatot.** Ha egy itt szereplő parancs nem működik, javítsd a táblázatot.
+Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.ps1`; Linuxon és macOS-en: `pwsh -File tools/<szkript>.ps1`. A Unity-útvonal sorrendje: `-UnityPath`, `NEXYL_UNITY_PATH`, a Hub alapértelmezett mappája. Batchmode előtt zárd be az Editort; **a Unity Hub fusson** (licenckliens, `R-23`). Kimenet: `artifacts/` (NUnit XML, JSON, napló).
 
-| Mit | Parancs | Állapot |
+| Mit | Parancs (a `tools/` szkriptek a fenti előtaggal) | Állapot |
 |---|---|---|
-| Generátor build | `pwsh tools/build-generators.ps1` | P02-ben jön létre |
-| dotnet build és tesztek | `dotnet test src/Nexyl.sln` | P02-ben jön létre |
-| Unity EditMode/PlayMode tesztek | `pwsh tools/run-unity-tests.ps1 -UnityPath <editor> -Project Sandbox/Unity63LTS -Platform EditMode` | P02-ben jön létre |
+| dotnet build és tesztek (L1, L2) | `dotnet test src/Nexyl.sln` | ✅ P02 |
+| Generátor build | `tools/build-generators.ps1` (`-Verify`: csak összehasonlítja a commitolt DLL-lel) | ✅ P02 |
+| Unity EditMode/PlayMode tesztek | `tools/run-unity-tests.ps1 -Project Sandbox/UnityLatest -Platform All` | ✅ P02 |
+| Teljesítmény-referencia | `tools/run-unity-tests.ps1 -Platform EditMode -Category Performance -ArtifactsDir artifacts/perf` | ✅ P02 |
+| Tiszta import (friss klón, 0 hiba és 0 figyelmeztetés) | `tools/verify-clean-import.ps1` | ✅ P02 |
+| IL2CPP smoke (Win64) | `tools/build-il2cpp-smoke.ps1` (`-Clean`: teljes újraépítés) | ✅ P02 |
+| `Pure/`-izoláció (negatív próba) | `tools/verify-pure-isolation.ps1` | ✅ P02 |
+| Figyelmeztetés = hiba próba (`A-17`) | `tools/verify-warnings-as-errors.ps1` | ✅ P02 |
+| CI | `.github/workflows/ci-dotnet.yml` (push a `main`-re, PR) | ✅ P02 |
 
 ## 9. Végrehajtási környezet és ellenőrzés
 - **Két futási mód:**
@@ -110,7 +117,7 @@ A P02 hozza létre őket. **Aki létrehozza vagy módosítja őket, frissítse e
 - **Fázis végén:**
   - frissül a `PROJECT_STATE.md`, a `DECISIONS.md` és a `KNOWN_ISSUES.md`; ha a terv változott, a `ROADMAP.md` is
   - létrejön a `docs/phases/phase-NN-<név>.md` (kezdőbarát) és a `docs/handoffs/phase-NN-handoff.md` (a következő fázis indító promptjával)
-- **Új azonosítók folytatólagosan:** döntés `D-036`-tól, feltételezés `A-21`-től, kockázat `R-23`-tól, forrás `S-31`-től. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
+- **Új azonosítók folytatólagosan:** döntés `D-044`-től, feltételezés `A-21`-től, kockázat `R-28`-tól, forrás `S-34`-től, blokkoló `B-05`-től, ismert csapda `K-09`-től. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
 - **Az igazságforrás a git-repó.** Ha hozzáférsz a Claude-projekthez, a dokumentumokat oda is mentsd ugyanarra a `docs/…` útvonalra (ez a fájl ott a `repo-root/CLAUDE.md`). Ha nem férsz hozzá (pl. VS Code-ban), a fázis végén listázd a módosult dokumentumokat, hogy a tulajdonos feltölthesse őket.
 - A gyorsan változó forrásokat (Unity 7, GTK, Pipeline, Asset Store) újra kell ellenőrizni, ha 90 napnál régebbiek (`docs/DATA_SOURCES.md` 8.).
 - **Ezt a fájlt frissítsd**, ha a parancsok, a struktúra vagy egy kötelező szabály változik. Maradjon rövid; a részletek a `docs/` mappába tartoznak.

@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Performance baseline tests (category `Performance`, excluded by default).
+
+### Changed
+- `EditorLoggingBootstrap.Install` is internal (it was private) so that the performance tests can call it. No public API change.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

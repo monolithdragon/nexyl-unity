@@ -7,7 +7,7 @@
 | Fázis | Név | Cél röviden | Becslés | Függ | Kimenet |
 |---|---|---|---|---|---|
 | P01 | Követelmények és architektúra | Tartós terv, amelyből bármelyik chat folytatni tudja | – | – | `docs/` ✅ |
-| P02 | Fejlesztői alapok és toolchain | Repo, Sandbox, Core-primitívek, generátor-toolchain, tesztek, CI | 1–2 hét | P01 | Zöld CI, működő generátor-váz |
+| P02 | Fejlesztői alapok és toolchain | Repo, Sandbox, Core-primitívek, generátor-toolchain, tesztek, CI | 1–2 hét | P01 | Zöld CI, működő generátor-váz ✅ |
 | P03 | Technikai spike-ok és döntési kapu | A legnagyobb ismeretlenek felszámolása | 1–2 hét munka (+ várakozás a Unity 7 Preview-ra) | P02 | Kapu-memó, döntések |
 | P04 | Reload Doctor MVP és első nyilvános kiadás | Ingyenes belépő termék a Unity 7 előtt | 3–4 hét | P03 (go) | Nyilvános 0.x kiadás |
 | P05 | Setup és Workflow alapcsomag | A saját játékfejlesztés első mérhető gyorsítása | 2–3 hét | P02, P03 (fájdalomnapló) | Belső 0.x kiadás |
@@ -71,7 +71,9 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 - **Határ:** nincs kód.
 - **Befejezési feltétel:** a 10 dokumentum elkészült (`PROJECT_STATE.md` 5. fejezet), minden bizonytalanság jelölve van, és a tulajdonos átnézte a javasolt döntéseket (ennek hiányában `D-024` érvényes).
 
-## P02 – Fejlesztői alapok és toolchain
+## P02 – Fejlesztői alapok és toolchain ✅
+> **Lezárva 2026-11-28.** Bizonyítékok: `docs/phases/phase-02-foundations-toolchain.md`. A tulajdonos döntése szerint (`D-036`) a Sandbox a `Sandbox/UnityLatest` (6000.6.11f1). A 6.3 LTS-re vonatkozó ellenőrzések (1., 3., 5., 6. feltétel a 6.3-on) a P03 0. lépésébe kerültek.
+
 - **Cél:** működő, tesztelt fejlesztői gerinc, amelyre minden további csomag ráépülhet.
 - **Benne:**
   - Git-repo: `.gitignore` (Unity és dotnet), `.gitattributes`, `.editorconfig`, `global.json`, README, ideiglenes LICENSE (minden jog fenntartva, `D-027`).
@@ -86,7 +88,7 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 - **Nincs benne:** parancsréteg (P04), bármely termék vagy modul funkciója, Unity-tesztek a CI-ban (`D-026` A opció), a 6.6 és Unity 7 Sandbox (P03).
 - **Függőség:** P01.
 - **Befejezési feltételek:**
-  1. Friss klón → a `Sandbox/Unity63LTS` megnyitása 6.3 LTS-ben → 0 hiba és 0 figyelmeztetés a konzolon.
+  1. Friss klón → a Sandbox megnyitása → 0 hiba és 0 figyelmeztetés a konzolon. Eredetileg a `Sandbox/Unity63LTS` a 6.3 LTS-ben; a P02-ben a `Sandbox/UnityLatest` a 6000.6.11f1-en (`D-036`), a 6.3 a P03-ban.
   2. A `dotnet test` zöld lokálisan és a CI-ban (L1, L2).
   3. Az UTF EditMode- és PlayMode-tesztek zöldek lokálisan, egy paranccsal futtathatók; az eredmény XML-ben az `artifacts/` mappában.
   4. A generátor egyetlen paranccsal épül. A generált kód **csak** a `Nexyl.Serialization`-re hivatkozó assemblyben jelenik meg (pozitív és negatív teszt).
@@ -100,6 +102,10 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 ## P03 – Technikai spike-ok és döntési kapu
 - **Cél:** a legnagyobb ismeretlenek felszámolása, mielőtt termékkódba fektetünk.
 - **Benne (spike-onként legfeljebb 1–3 nap, eldobható kód a `Spikes/` mappában):**
+  0. **6.3 LTS-pótlás (`D-036`, `R-24`):**
+     - a Unity 6000.3.x LTS (Windows IL2CPP modullal) telepítése a tulajdonos engedélyével
+     - a `Sandbox/Unity63LTS` létrehozása; a `tools/verify-clean-import.ps1`, a `run-unity-tests.ps1`, a `build-il2cpp-smoke.ps1` és a `verify-warnings-as-errors.ps1` futtatása a 6.3-on
+     - a 6.3–6.4-es életciklus-ág (`AssemblyReloadEvents`) igazolása
   1. **GTK-spike:** minimális importer és executor 6.3 LTS-en, 6.6-on (vagy 6.7-en) és a Unity 7 Preview-n; az API-változás mérése; licenc ellenőrzése (`A-07`, `A-18`, `U-09`).
   2. **Statikus-állapot spike:** scan egy valós projekten; forráshely-meghatározás (`U-06`); a play mode pillanatkép-diff ötlet kipróbálása; az `[AutoStaticsCleanup]` csapda (K-01).
   3. **Hierarchy API spike:** melyik verziótól stabil az új API; működik-e a régi callback a Unity 7 Preview-n (`U-07`).
@@ -114,7 +120,7 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 - **Befejezési feltétel (kapu-memó a `docs/phases/phase-03-…md`-ben, döntésekkel):**
   1. A Reload Doctor go/no-go döntése indoklással. No-go esetén a P04 kimarad, és a P05 lép előre.
   2. A GTK go/no-go döntése, és a Graph minimum Unity-verziója.
-  3. A `D-005` megerősítése, illetve a `D-008` és a `D-025` lezárása.
+  3. A `D-005` megerősítése (a saját játék a 6.6+-on fut, `A-12`), illetve a `D-008` és a `D-025` lezárása.
   4. A Workflow-funkciók sorrendje a fájdalomnapló alapján (P05 hatóköre).
   5. Az első vertikális modul kiválasztása (FR-GR-04).
   6. A fázissorrend felülvizsgálata. **Alternatíva:** ha a bevétel elsőbbséget kap, a P08–P09 a P06 elé hozható.

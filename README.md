@@ -2,7 +2,7 @@
 
 Nexyl is a first-party Unity framework with editor tooling and a thin runtime foundation. It has no third-party dependencies in its shipped packages.
 
-> **Status:** early development (Phase 02, foundations and toolchain). This is a private repository. See `LICENSE`.
+> **Status:** early development (Phase 02, foundations and toolchain, complete). The repository is public for CI, but it is **not open source**: all rights are reserved (see `LICENSE`).
 > The internal design documents live in [`docs/`](docs/) and are written in Hungarian. Start with [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md).
 
 ## Repository layout
@@ -39,6 +39,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-generators.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-unity-tests.ps1 -Project Sandbox/UnityLatest -Platform All
 ```
 
+More verification scripts (each writes JSON to `artifacts/` and exits non-zero on failure):
+
+| Script | Checks |
+|---|---|
+| `tools/verify-clean-import.ps1` | Fresh clone of HEAD, sandbox opens with 0 errors and 0 warnings |
+| `tools/build-il2cpp-smoke.ps1` | Win64 IL2CPP player build, and generated code runs in the player |
+| `tools/verify-pure-isolation.ps1` | A Unity reference in a `Pure/` file breaks the dotnet build |
+| `tools/verify-warnings-as-errors.ps1` | `csc.rsp` turns warnings into errors in package assemblies |
+
 The scripts find the Unity editor in this order:
 1. the `-UnityPath` parameter
 2. the `NEXYL_UNITY_PATH` environment variable
@@ -46,7 +55,7 @@ The scripts find the Unity editor in this order:
 
 On Linux and macOS, run the scripts with `pwsh -File …`.
 
-Before you run a batchmode script, close any Unity Editor that has the same project open.
+Before you run a batchmode script, close any Unity Editor that has the same project open, and keep Unity Hub running: batchmode Unity gets its licence through the Hub's licensing client.
 
 ## Rules in short
 

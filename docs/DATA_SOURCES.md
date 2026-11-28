@@ -57,6 +57,9 @@ Megbízhatóság: **H** = hivatalos Unity-dokumentáció vagy hivatalos Unity-k�
 |---|---|---|
 | S-29 | `claude/nexyl-piackutatas-2026-11.md` (projektdokumentum) | Piaci rések, versenytársak, javasolt stratégia, a validálás lépései |
 | S-30 | `claude/nexyl-architektura.md` (projektdokumentum) | A korábbi architektúra-tervezet; a `docs/ARCHITECTURE.md` felváltja |
+| S-31 | Unity Release API (`services.api.unity.com/unity/editor/release/v1/releases`, lekérdezve 2026-11-28) | A legfrissebb 6.3 LTS patch: 6000.3.29f1 (2026-11-19, changeset `96d2fe17529c`) **[SZOLGÁLTATÓFÜGGŐ]** |
+| S-32 | A Unity 6000.6.11f1 XML-dokumentációja (`Editor/Data/Managed/UnityEngine/UnityEngine.xml`, helyben) | `Unity.Scripting.LifecycleManagement`: `OnCodeLoaded`, `OnCodeUnloading`, `OnCodeInitializing`, `OnCodeDeinitializing`, `AutoStaticsCleanup`, `NoAutoStaticsCleanup` |
+| S-33 | Saját mérések, P02 (`docs/phases/phase-02-foundations-toolchain.md`) | Analyzer-hatókör (Bee rsp), UAC0031 (K-06), privát repós UPM-hitelesítés (K-07), a DLL reprodukálhatósága (K-08), teljesítmény-referencia |
 
 ## 6. Futás közbeni adatforrások (amit a Nexyl olvas és ír)
 
