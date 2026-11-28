@@ -8,6 +8,6 @@ Foundation package of the Nexyl framework.
 - **Stable hashing:** `StableHash`, a deterministic 64-bit FNV-1a hash that is identical across processes.
 - **Package paths:** `NexylPackagePaths` (editor) finds a package's root from `Packages/` and `Assets/` alike.
 
-Requirements: Unity 6.3 LTS (6000.3) or newer. No third-party dependencies, no network access.
+Requirements: Unity 6.6 (6000.6) or newer. No third-party dependencies, no network access.
 
 Documentation: see `Documentation~/index.md`.

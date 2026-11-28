@@ -2,7 +2,7 @@
   "name": "com.nexyl.serialization",
   "displayName": "Nexyl Serialization",
   "version": "0.1.0",
-  "unity": "6000.3",
+  "unity": "6000.6",
   "description": "Nexyl serialization foundation. In 0.1.0 this package contains only the source generator toolchain (a hello-world generator); the serializer itself follows in a later version.",
   "keywords": [
     "nexyl",

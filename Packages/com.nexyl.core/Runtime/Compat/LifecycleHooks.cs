@@ -10,9 +10,8 @@ namespace Nexyl.Core.Lifecycle
     /// <remarks>
     /// <para>Resets: <c>RuntimeInitializeLoadType.SubsystemRegistration</c> runs on every play mode entry, also
     /// without domain reload, and once at player start (all supported versions).</para>
-    /// <para>Code unloading: Unity 6.5+ uses the Lifecycle Management API (<c>[OnCodeUnloading]</c>).
-    /// Unity 6.3-6.4 uses <c>AssemblyReloadEvents.beforeAssemblyReload</c>, which only exists in the editor;
-    /// the <c>UNITY_EDITOR</c> block is the documented exception for this compatibility shim.</para>
+    /// <para>Code unloading: the Lifecycle Management API (<c>[OnCodeUnloading]</c>). The minimum Unity version is
+    /// 6000.6 (D-045), so there is no fallback path.</para>
     /// <para>The class is <c>partial</c> because Unity 6.5+ generates the registration of lifecycle methods into
     /// the declaring type (compiler error UAC0031 otherwise, KNOWN_ISSUES K-06).</para>
     /// </remarks>
@@ -32,7 +31,6 @@ namespace Nexyl.Core.Lifecycle
             }
         }
 
-#if UNITY_6000_5_OR_NEWER
         [Unity.Scripting.LifecycleManagement.OnCodeUnloading]
         private static void OnCodeUnloading()
         {
@@ -41,21 +39,5 @@ namespace Nexyl.Core.Lifecycle
                 NexylLifecycle.NotifyCodeUnloading();
             }
         }
-#elif UNITY_EDITOR
-        [UnityEditor.InitializeOnLoadMethod]
-        private static void RegisterLegacyReloadHook()
-        {
-            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= OnBeforeAssemblyReload;
-            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += OnBeforeAssemblyReload;
-        }
-
-        private static void OnBeforeAssemblyReload()
-        {
-            using (CodeUnloadingMarker.Auto())
-            {
-                NexylLifecycle.NotifyCodeUnloading();
-            }
-        }
-#endif
     }
 }

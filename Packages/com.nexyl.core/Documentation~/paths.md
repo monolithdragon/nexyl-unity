@@ -13,7 +13,7 @@ string coreRoot = NexylPackagePaths.CoreRoot; // "Packages/com.nexyl.core" or fo
 
 The Packages/ install is covered by automated tests. Until the Assets/ install is automated (P04), check it by hand before each release:
 
-1. Create an empty Unity project (6.3 LTS or newer).
+1. Create an empty Unity project (6000.6 or newer).
 2. Copy the `com.nexyl.core` folder, together with all its `.meta` files, to `Assets/Nexyl/com.nexyl.core`.
 3. Wait for compilation to finish. The Console must show 0 errors and 0 warnings.
 4. Run this in a temporary editor script or in the Immediate window:

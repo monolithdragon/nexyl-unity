@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 namespace Nexyl.Core.Editor.Tests
 {
     /// <summary>
-    /// Code-unloading callbacks run before a code reload (6.5+: OnCodeUnloading; 6.3-6.4: AssemblyReloadEvents).
+    /// Code-unloading callbacks run before a code reload (Lifecycle Management API: OnCodeUnloading).
     /// The callback writes to SessionState, which survives the reload.
     /// </summary>
     internal sealed class LifecycleCodeReloadTests

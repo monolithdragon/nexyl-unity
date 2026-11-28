@@ -13,8 +13,7 @@ namespace Nexyl.Core.Lifecycle
     /// <remarks>
     /// <para>Resets run on every play mode entry and at player start
     /// (<c>RuntimeInitializeLoadType.SubsystemRegistration</c>).</para>
-    /// <para>Code-unloading callbacks run before a code reload (Unity 6.5+: <c>OnCodeUnloading</c>; 6.3-6.4:
-    /// <c>AssemblyReloadEvents.beforeAssemblyReload</c>), in reverse registration order. Use them to flush
+    /// <para>Code-unloading callbacks run before a code reload (<c>OnCodeUnloading</c>), in reverse registration order. Use them to flush
     /// buffers and to drop caches that hold <c>Type</c>, <c>MemberInfo</c> or <c>UnityEngine.Object</c> references.</para>
     /// <para>Registering the same owner again replaces its callback, so register from a hook that runs on every load.</para>
     /// <para>This service is the only allowed holder of static callback lists; its registrations live for the code domain.</para>

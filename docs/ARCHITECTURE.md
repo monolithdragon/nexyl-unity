@@ -267,8 +267,8 @@ Szabályok: a cache soha nem igazságforrás, bármikor törölhető, és nem ke
 
 ### 8.7 Életciklus és statikus állapot (`D-011`)
 - Módosítható statikus állapot csak a Core életciklus-szolgáltatásán át regisztrálva lehet, kötelező resettel.
-- **6.3–6.4** (a `D-045` óta nem célverzió; a következő core-változásnál eltávolítható): `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` (runtime), `InitializeOnEnterPlayMode` és `AssemblyReloadEvents` (editor).
-- **6.5+ és 7:** Lifecycle Management API, `UNITY_6000_5_OR_NEWER` feltétellel elszigetelve (S-12).
+- **6.6+ és 7** (`D-045`): reset a `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` hookból, kódkiürítés a Lifecycle Management API-val (`[OnCodeUnloading]`, S-12). A 6.3–6.4-es `AssemblyReloadEvents`-ág a P05-ben megszűnt (P05-T03).
+- Statikus állapotú típus: `[NoAutoStaticsCleanup]` típusszinten (`D-052`, `CODING_STANDARDS.md` 7.).
 - Type-, MemberInfo- és UnityEngine.Object-hivatkozást tartó cache-t kódkiürítés előtt üríteni kell.
 - A **Sandbox projektek mindig domain reload nélkül futnak** (Enter Play Mode Options), így a hibák azonnal kiderülnek.
 - Kötelező tesztminta: két egymást követő play mode-belépés után nincs maradék állapot.

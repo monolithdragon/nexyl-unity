@@ -4,7 +4,7 @@ Nexyl Core is the foundation package of the Nexyl framework. Every other Nexyl p
 
 ## Requirements
 
-- Unity 6.3 LTS (6000.3) or newer.
+- Unity 6.6 (6000.6) or newer.
 - No third-party dependencies. The package works fully offline and collects no telemetry.
 
 ## Installation

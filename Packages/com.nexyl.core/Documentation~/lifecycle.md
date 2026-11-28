@@ -6,8 +6,11 @@
 
 ```csharp
 using Nexyl.Core.Lifecycle;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+// The reset is registered with NexylLifecycle, so tell the Unity analyzers (UAL0010) not to add their own.
+[NoAutoStaticsCleanup]
 internal static class RecentItems
 {
     private static readonly System.Collections.Generic.List<string> Items = new System.Collections.Generic.List<string>();
@@ -19,8 +22,7 @@ internal static class RecentItems
 
 - **Resets** run on every Play mode entry and once at player start (`RuntimeInitializeLoadType.SubsystemRegistration`).
 - **Code-unloading callbacks** (`RegisterCodeUnloading`) run before a code reload, in reverse registration order. Use them to flush buffers and to clear caches that hold `Type`, `MemberInfo` or `UnityEngine.Object` references.
-  - Unity 6.5 and newer: through the Lifecycle Management API (`OnCodeUnloading`).
-  - Unity 6.3 and 6.4: through `AssemblyReloadEvents.beforeAssemblyReload`.
+  They run through the Unity Lifecycle Management API (`OnCodeUnloading`).
 - Registering the same owner again replaces its callback, so registering on every load is safe.
 - A callback that throws does not stop the other callbacks. It is reported as an error (see below).
 
