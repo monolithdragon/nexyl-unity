@@ -57,6 +57,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-041 | 2026-11-28 | A generátor-DLL helye a `Runtime/Analyzers/` mappa, a generátor maga is ellenőrzi a hivatkozást; a DLL reprodukálható | Javasolt (módosítja az `ARCHITECTURE.md` 11. fejezetét) |
 | D-042 | 2026-11-28 | Figyelmeztetés = hiba: assemblynkénti `csc.rsp`, kiegészítve a tiszta import naplóelemzésével | Javasolt |
 | D-043 | 2026-11-28 | A `monolithdragon/nexyl-unity` repó nyilvános; a licenc továbbra is „minden jog fenntartva” | Elfogadva (tulajdonos) |
+| D-044 | 2026-11-28 | P03 környezet: nincs 6.3 LTS-telepítés, a T00 elhalasztva; a P03 indítókérdéseinek alapértelmezései | Elfogadva (tulajdonos) / Javasolt (alapértelmezések) |
 
 ## 2. Részletek
 
@@ -297,6 +298,18 @@ Jelölések: lásd `PROJECT_STATE.md`.
   - A Bee-fordítási paraméterekben megjelenik a `-warnaserror+` és a `-nullable:enable`.
 - **Elvetett opció:** csak naplóelemzés. Ez lassabb visszajelzést ad, és a hiba nem állítja meg a fordítást.
 
+### D-044 – P03 környezet és az indítókérdések
+- **Státusz:** az 1. pont Elfogadva (tulajdonos, 2026-11-28: „Ne telepítsd a Unity 6.3-at, használd a telepítettet”). A 2–7. pont Javasolt: a tulajdonos nem válaszolt, ezért a dokumentált alapértelmezés érvényes **[FELTÉTELEZÉS]**.
+- **Döntés:**
+  1. **Nincs 6.3 LTS-telepítés.** A P03-T00 (`Sandbox/Unity63LTS` és a 6.3-as ellenőrzések) elhalasztva. Az `R-24` nyitva marad, és az `A-17` csak a 6.6-on igazolt. A spike-ok a 6000.6.11f1-en és a 7000.0.0a22-n futnak. A 6.3-at érintő következtetések forrásból vagy fordítási bizonyíték nélkül születnek, és **[ELLENŐRIZENDŐ]** jelölést kapnak.
+  2. Fájdalomnapló nincs: a T10 kimarad, a P05 Workflow-sorrendje a P05 elején dől el.
+  3. Unity 7 Preview még nincs (S-34): a T06 a 7000.0.0a22-n fut, tájékoztató jelleggel.
+  4. Nincs publisher-fiók és nincs saját domain: a T07 és a T08 kutatásként fut, javaslattal.
+  5. A repó nyilvános marad (`D-043`).
+  6. A statikus-állapot scan (T03) szintetikus referenciakorpuszon fut a `Spikes/` alatt; a saját játék projektje nem érintett.
+  7. Az üzletileg érzékeny piaci részletek (T07–T09) a gitignore-olt `docs/private/` mappába kerülnek, és onnan a Claude-projektbe. A repóban csak a döntések és egy semleges összefoglaló marad (`R-27`).
+- **Következmény:** a 6.3-as minimum (`D-005`) a P03 kapuján csak feltételesen erősíthető meg. A 6.3-as bizonyítékok legkésőbb a P04 kiadási kapujáig pótlandók, mert a P04 2. befejezési feltétele 6.3-on is fordítást kér.
+
 ## 3. Feltételezések
 
 | ID | Feltételezés | Típus | Mi történik, ha téves | Ellenőrzés |
@@ -306,7 +319,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | A-03 | GitHub, privát repó | Igazolva, módosítva | Más szolgáltatónál a CI-t át kell írni | **2026-11-28 (P02):** a `monolithdragon/nexyl` egy másik, nyilvános projekt, ezért a repó neve `monolithdragon/nexyl-unity` (privát) → `D-038` |
 | A-04 | Unity Personal licenc | Igazolva | Pro licenccel a `D-026` C opció olcsóbb | **2026-11-28 (P02):** a Hub licencfájlja Personal jogosultságot tartalmaz (felmérés). A `D-026` A opció marad |
 | A-05 | .NET 10 SDK (LTS) a fejlesztői gépen | Igazolva | Más SDK-verzióval a `global.json` módosul | **2026-11-28 (P02):** a 10.0.404 telepítve, a `global.json`-ban rögzítve (`rollForward: latestFeature`) |
-| A-06 | Unity 7 Preview 2026 decemberében, teljes kiadás 2027 Q1-ben | [SZOLGÁLTATÓFÜGGŐ] | A Reload Doctor időablaka változik | Folyamatos (S-17) |
+| A-06 | Unity 7 Preview 2026 decemberében, teljes kiadás 2027 Q1-ben | [SZOLGÁLTATÓFÜGGŐ] | A Reload Doctor időablaka változik | Folyamatos (S-17). **2026-11-28 (P03-T01):** a terv változatlan; a Preview még nem jelent meg, a legfrissebb a 7000.0.0a22 alpha (S-34) |
 | A-07 | A GTK API kísérleti és változik | [SZOLGÁLTATÓFÜGGŐ] | A Graph ütemterve csúszik | P03 spike |
 | A-08 | A fizetős UPM Asset Store-on való elérhetősége bizonytalan | [SZOLGÁLTATÓFÜGGŐ] | A fizetős termék `.unitypackage`-ként jelenik meg | P03 (regisztrációs kutatás) |
 | A-09 | Asset Store technikai név: `com.publisher.product[.package]` | [SZOLGÁLTATÓFÜGGŐ] | `D-008` | P03 |

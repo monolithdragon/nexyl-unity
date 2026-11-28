@@ -90,6 +90,19 @@ Csak publikus Unity API (`D-010`).
 | Nexyl saját csomagjai | Még nincs döntés (`D-027`); addig minden jog fenntartva | Minden csomagban `LICENSE.md` és `Third Party Notices.md` (harmadik fél nélkül: „None”) |
 | Asset Store-korlát | GPL/LGPL és nyílt forrást kikényszerítő függő licenc tilos (1.2.b) | A `D-002` ezt eleve kizárja |
 
+## 7a. P03-as újraellenőrzés (2026-11-28, P03-T01)
+
+A gyors források mind 90 napnál frissebbek (P01, 2026-11), ezért a szabály nem követelte meg az újraellenőrzést. Mivel a kapu döntései ezeken múlnak, a P03 elején mégis újraellenőriztük őket. Az eredmény négy új forrás:
+
+| ID | Forrás | Mit mond (2026-11-28) | Megb. | Érintett |
+|---|---|---|---|---|
+| S-34 | Unity Release API (`services.api.unity.com/unity/editor/release/v1/releases?version=<x>`) | Unity 7: a legfrissebb a 7000.0.0a22 (ALPHA, 2026-11-26). **Preview vagy béta még nincs.** 6.7: 6000.7.0b11 (BETA). 6.6: 6000.6.11f1 (SUPPORTED, ez a telepített). 6.3 LTS: 6000.3.29f1 | H | `A-06`, `U-14`, T06 |
+| S-35 | A helyben telepített editorok `BuiltInPackages/com.unity.graphtoolkit/package.json` és `LICENSE.md` fájlja (6000.6.11f1, 7000.0.0a22); a Unity Registry `com.unity.graphtoolkit` bejegyzése | **A GTK a 6000.4-től editor-modul** (`UnityEditor.GraphToolkitModule.dll`, névtér: `Unity.GraphToolkit.Editor`). A csomag csak `shim` (0.5.0-exp.1: „no longer supported”). A registryben a legfrissebb 0.4.0-exp.2 (2025-09-18, `unity: 6000.2`), ez szolgálja ki a 6.2–6.3-at. Licenc: Unity Package Distribution License | H | `A-07`, `A-18`, `U-13`, T02 |
+| S-36 | Unity Registry `com.unity.pipeline` (`packages.unity.com`) | 1.0.0 (2026-11-11) és 1.0.1 (2026-11-20): **már nem experimental**. `unity: 6000.0`; függőségei: `test-framework`, `nuget.mono-cecil`, `nuget.newtonsoft-json`, `modules.uielements`, `modules.jsonserialize`, `modules.screencapture`. A Unity CLI 1.0.0 2026-11-12-én jelent meg ([release notes](https://docs.unity.com/en-us/unity-cli/release-notes/2026/november)) | H | `A-16`, `U-08`, `R-09`, T05 |
+| S-37 | [Publishing UPM packages (Unity 6.4 Manual)](https://docs.unity3d.com/Manual/asset-store-upm-publish.html) · [UPM publishing](https://assetstore.unity.com/publishing/upm-publishing) | A Publisher Portalon **fizetős UPM-csomag még nem érhető el**, ingyenes igen. A publisher-namespace fordított DNS, és domainellenőrzéssel foglalható le. A módosításához a supporthoz kell fordulni | H, **[SZOLGÁLTATÓFÜGGŐ]** | `A-08`, `A-09`, `D-008`, `D-025`, T07 |
+
+A Unity 7 keynote-tervén (S-17) nincs változás: a Preview (a Unity szóhasználatában „early Beta”) 2026 decemberére, a teljes kiadás 2027 Q1-re várható. Pontos dátum nincs ([Unite Seoul recap](https://unity.com/blog/unite-seoul-keynote-2026-recap)).
+
 ## 8. Forrásfrissítési szabály
 - **Gyorsan változó témák** (Unity 7, CoreCLR, GTK, Pipeline, új Hierarchy, Asset Store-szabályok): minden fázis indításakor újraellenőrizni, ha a legutóbbi ellenőrzés 90 napnál régebbi.
 - **Stabil témák** (csomagformátum, asmdef, C#-nyelvi szint): főverzió-váltáskor ellenőrizni.

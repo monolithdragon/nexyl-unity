@@ -61,3 +61,6 @@ desktop.ini
 
 # ---- Claude Code local settings ----
 .claude/settings.local.json
+
+# ---- Business-sensitive planning notes (uploaded to the Claude project, never committed, R-27 / D-044) ----
+/docs/private/
