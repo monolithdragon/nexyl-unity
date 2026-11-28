@@ -18,10 +18,10 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-002 | 2026-11 | A szállított csomagokban nincs harmadik féltől származó függőség | Elfogadva |
 | D-003 | 2026-11-28 | A fejlesztői eszközökben megengedett harmadik féltől származó eszköz | Javasolt |
 | D-004 | 2026-11-28 | Dogfooding-szabály és fájdalomnapló | Javasolt |
-| D-005 | 2026-11-28 | Minimum Unity 6.3 LTS, CI-mátrix | Javasolt (P03-ban megerősítendő) |
+| D-005 | 2026-11-28 | Minimum Unity 6.3 LTS, CI-mátrix | Felváltva (`D-045`) |
 | D-006 | 2026-11-28 | Nyelvi szint: C# 9, .NET Standard 2.1 API | Javasolt |
 | D-007 | 2026-11-28 | Monorepo, csomagonkénti SemVer, belső terjesztés git URL-lel | Javasolt |
-| D-008 | 2026-11-28 | `com.nexyl.*` csomagnév munkanévként | Nyitott (határidő: P03 kapu) |
+| D-008 | 2026-11-28 | `com.nexyl.*` csomagnév munkanévként | Lezárva (`D-048`) |
 | D-009 | 2026-11-28 | Saját parancsréteg, opcionális Unity Pipeline-adapter | Javasolt |
 | D-010 | 2026-11-28 | Csak publikus Unity API | Javasolt |
 | D-011 | 2026-11-28 | Domain reload nélkül helyes kód; életciklus-szolgáltatás | Javasolt |
@@ -38,9 +38,9 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-022 | 2026-11-28 | Editor UI: UI Toolkit | Javasolt |
 | D-023 | 2026-11-28 | Dokumentáció nyelve | Javasolt **[FELTÉTELEZÉS]** |
 | D-024 | 2026-11-28 | Fázisstruktúra; a javasolt döntések alapértelmezésként élnek | Javasolt |
-| D-025 | 2026-11-28 | Terjesztési csatorna az első nyilvános kiadáshoz | Nyitott (határidő: P03 kapu) |
+| D-025 | 2026-11-28 | Terjesztési csatorna az első nyilvános kiadáshoz | Lezárva (`D-049`) |
 | D-026 | 2026-11-28 | Unity-licenc stratégia a CI-hoz | Nyitott (alapértelmezés: A opció) |
-| D-027 | 2026-11-28 | Az ingyenes csomagok licence | Nyitott (határidő: P04 előtt) |
+| D-027 | 2026-11-28 | Az ingyenes csomagok licence | Nyitott (határidő: az első nyilvános kiadás előtt, `D-046`) |
 | D-028 | 2026-11-28 | A csomagok a `Packages/` és az `Assets/` alól is működnek | Javasolt |
 | D-029 | 2026-11-28 | Setup: projektmódosítás csak opt-in; csomagtelepítés nincs az Asset Store-buildben | Javasolt |
 | D-030 | 2026-11-28 | Az AI-közreműködés közzététele az Asset Store-on | Javasolt (megfelelés) |
@@ -58,6 +58,14 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-042 | 2026-11-28 | Figyelmeztetés = hiba: assemblynkénti `csc.rsp`, kiegészítve a tiszta import naplóelemzésével | Javasolt |
 | D-043 | 2026-11-28 | A `monolithdragon/nexyl-unity` repó nyilvános; a licenc továbbra is „minden jog fenntartva” | Elfogadva (tulajdonos) |
 | D-044 | 2026-11-28 | P03 környezet: nincs 6.3 LTS-telepítés, a T00 elhalasztva; a P03 indítókérdéseinek alapértelmezései | Elfogadva (tulajdonos) / Javasolt (alapértelmezések) |
+| D-045 | 2026-11-28 | Minimum Unity 6000.6 minden csomagra; CI-mátrix 6.6 és a legújabb, a Unity 7 tájékoztató | Javasolt (P03 kapu; felváltja a `D-005`-öt) |
+| D-046 | 2026-11-28 | Reload Doctor: no-go önálló nyilvános termékként; a P04 kimarad | Javasolt (P03 kapu) |
+| D-047 | 2026-11-28 | Graph Toolkit: go; a Graph minimuma 6000.6; saját runtime-modell | Javasolt (P03 kapu) |
+| D-048 | 2026-11-28 | Csomagnév: a `com.nexyl.*` belső munkanév; az Asset Store-on publisher-namespace; a „Nexyl” nem nyilvános márka | Javasolt (P03 kapu; lezárja a `D-008`-at) |
+| D-049 | 2026-11-28 | Első nyilvános kiadás: a P09 fizetős terméke az Asset Store-on (UPM, ha a fizetős UPM elérhető, különben `.unitypackage`) | Javasolt (P03 kapu; lezárja a `D-025`-öt) |
+| D-050 | 2026-11-28 | Első vertikális modul: dialógus- és narratívagráf (FR-GR-04), feltételesen | Javasolt (P03 kapu; a P08 elején megerősítendő) |
+| D-051 | 2026-11-28 | Fázissorrend a P03 után: P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12 | Javasolt (P03 kapu) |
+| D-052 | 2026-11-28 | A Nexyl saját statikus állapota a Unity statikus analyzereivel (UAL) összhangban: `[NoAutoStaticsCleanup]` | Javasolt (P03 kapu; megvalósítás a P05 elején) |
 
 ## 2. Részletek
 
@@ -81,6 +89,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 - **Indoklás:** a legnagyobb kockázat a hatókör elszabadulása (`R-01`).
 
 ### D-005 – Minimum Unity 6.3 LTS, CI-mátrix
+- **Státusz:** Felváltva (`D-045`, 2026-11-28, P03 kapu).
 - **Döntés:** minden csomag minimuma 6.3 LTS (`"unity": "6000.3"`). A Graph magasabbat is kérhet, ha a GTK-spike ezt indokolja. CI-mátrix: 6.3 LTS és a legújabb támogatott verzió (most 6.6, majd 6.7 LTS), mindkettő blokkoló. A Unity 7 Preview tájékoztató.
 - **Indoklás:** a 6.3 LTS 2027 decemberéig támogatott (S-02). A 6.0 LTS támogatása lejárt. A GTK 6.2+-t igényel (S-20). Az Asset Store 2022.3+-t vár (S-22).
 - **Opciók:**
@@ -100,7 +109,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 - **Indoklás:** egy főnek egy repó a legolcsóbb. Az atomikus, csomagokon átívelő változások így egyszerűek.
 
 ### D-008 – `com.nexyl.*` munkanév
-- **Státusz:** Nyitott. **Határidő:** a P03 kapu (az első nyilvános kiadás előtt, mert később a névváltás minden fogyasztónak törő változás).
+- **Státusz:** Lezárva (`D-048`, 2026-11-28). Eredetileg: Nyitott, határidő a P03 kapu.
 - **Kontextus:** az Asset Store UPM-ben a technikai név `com.publisher.product[.package]` alakú. A publisher-namespace a publisher domainjének fordított DNS-alakja, és a mappanévnek meg kell egyeznie a `package.json` `name` mezőjével (S-24). A `com.nexyl` a `nexyl.com` domainre utal. Ennek elérhetősége és birtoklása nem ismert (`U-12`).
 - **Opciók:**
   | | A: marad a `com.nexyl.*` | **B: termék-namespace a publisher alatt (ajánlott, ha UPM-en publikálunk)** | C: két név (belső és Asset Store) |
@@ -165,7 +174,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 - **Döntés:** a `ROADMAP.md` 12 fázisa érvényes. Minden fázis handoff-dokumentummal zárul. A „Javasolt” döntések jóváhagyás nélkül is alapértelmezésként érvényesek. Eltérést a tulajdonos jelez, és az új döntés felváltja a régit.
 
 ### D-025 – Terjesztési csatorna az első nyilvános kiadáshoz
-- **Státusz:** Nyitott. **Határidő:** P03 kapu. **[SZOLGÁLTATÓFÜGGŐ]**
+- **Státusz:** Lezárva (`D-049`, 2026-11-28). Eredetileg: Nyitott, határidő a P03 kapu. **[SZOLGÁLTATÓFÜGGŐ]**
 - **Kontextus:** az Asset Store UPM-publikálás regisztrációhoz és ID-ellenőrzéshez kötött. A namespace-szabály és az 5.2.c függőségi szabály a monorepo csomagtopológiáját is érinti. A fizetős UPM elérhetősége a források alapján nem egyértelmű (S-24, `A-08`).
 - **Opciók:**
   | | A: GitHub (nyilvános repó + git URL) | **B: Asset Store UPM (ingyenes) és GitHub (ajánlott)** | C: Asset Store, OpenUPM és saját weboldal |
@@ -310,6 +319,105 @@ Jelölések: lásd `PROJECT_STATE.md`.
   7. Az üzletileg érzékeny piaci részletek (T07–T09) a gitignore-olt `docs/private/` mappába kerülnek, és onnan a Claude-projektbe. A repóban csak a döntések és egy semleges összefoglaló marad (`R-27`).
 - **Következmény:** a 6.3-as minimum (`D-005`) a P03 kapuján csak feltételesen erősíthető meg. A 6.3-as bizonyítékok legkésőbb a P04 kiadási kapujáig pótlandók, mert a P04 2. befejezési feltétele 6.3-on is fordítást kér.
 
+### D-045 – Minimum Unity 6000.6
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28). Felváltja a `D-005`-öt.
+- **Kontextus:**
+  - A saját játék a 6.6-on vagy újabbon fut (`A-12`), és a tulajdonos nem telepítette a 6.3-at (`D-044`).
+  - A GTK a 6000.4-től modul, a 6.3-on még kísérleti csomag (S-35, K-02).
+  - A Unity 6.5+ adja az `[AutoStaticsCleanup]`-ot és az `[OnCodeUnloading]`-ot.
+  - A 6.6-on már hibaszintű obsolete az `Object.GetInstanceID()` és az `int`-es `hierarchyWindowItemOnGUI` (K-12). A 6.3 támogatása így két kódágat jelentene.
+  - A 6.3-at a terv főleg a Reload Doctor piaca miatt tartotta, de az no-go lett (`D-046`).
+- **Opciók:**
+  | | A: marad a 6.3 LTS | **B: 6000.6 (ajánlott)** | C: 6.7 LTS, amint megjelenik |
+  |---|---|---|---|
+  | Előny | A legszélesebb közönség | Tesztelt verzió (P02, P03); egy kódág; a Lifecycle-, GTK-modul- és EntityId-API mindenhol elérhető | LTS-alap |
+  | Hátrány | 6.3-telepítés, `Compat/`-ágak, GTK-csomag és -modul kettősség, hosszabb CI | A 6.3 LTS-felhasználók kiesnek (az ő támogatásuk 2027 decemberében amúgy is lejár, S-02) | A 6.7 dátuma bizonytalan (`U-14`); addig nincs LTS-alap |
+  | Kockázat | Az `R-24` nyitva marad | Szűkebb Asset Store-közönség: alacsony kockázat, mert az első nyilvános termék a P09-ben jön (`D-049`), amikor a 6.7 LTS már várhatóan elérhető | Csúszás |
+- **Döntés:**
+  - Minden csomag `package.json`-ja `"unity": "6000.6"`.
+  - CI-mátrix: 6.6 (blokkoló), a legújabb támogatott verzió (a 6.7 LTS, ha megjelenik; blokkoló) és a Unity 7 (tájékoztató, a P05-től `Sandbox/Unity7`).
+  - A `Sandbox/Unity63LTS` nem készül el. A 6.3–6.4-es életciklus-ág (`AssemblyReloadEvents`) a következő core-változásnál eltávolítható.
+- **Következmény:** az `R-24` lezárul. A P03-T00 a `D-044` szerint elhalasztva marad, és a `D-045`-tel tárgytalanná válik. A minimumot a P08 elején, a 6.7 LTS megjelenése után felül kell vizsgálni.
+
+### D-046 – Reload Doctor: no-go
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28).
+- **Bizonyíték (P03-T03, T06, T09):**
+  - A Unity 6.5+ maga adja a funkciót. Statikus mezőt detektál pontos sorral (UAL0010–0021), automatikusan resetel (`[AutoStaticsCleanup]`), és IDE-gyorsjavítást kínál (CodeFixProvider a `Unity.Analyzers.LongLiving`-ben).
+  - A Unity 7-en a UAL0010/0013 alapból figyelmeztetés. A Project Auditor is tartalmazza.
+  - A saját scan mérhetően jobb, de csak keskeny sávban: 16/16 beavatkozást igénylő találat 0 téves riasztással, szemben a UAL 15/16-os találatával és 7 téves jelzésével. Plusz érték az IL-alapú reset-ellenőrzés és a futásidejű pillanatkép-diff.
+  - Dedikált versenytárs-eszköz nincs, de a fórumokon a Unity beépített megoldása a válasz.
+- **Opciók:**
+  | | **A: no-go, a P05 lép előre (ajánlott)** | B: szűkített „Unity 7 statics migration” eszköz (kb. 2 hét) | C: az eredeti P04 |
+  |---|---|---|---|
+  | Előny | Az idő a saját játékra megy (elsődleges cél, S1) | Időzített fájdalom: a Unity 7 UAL-áradata | A kiadási lánc korai próbája |
+  | Hátrány | Az S4 (első nyilvános termék a Unity 7 előtt) elmarad; a kiadási lánc első próbája a P09-be csúszik | A Unity minden kiadással szűkíti a rést (`R-11`) | A legnagyobb ráfordítás a legkisebb különbségért |
+  | Kockázat | Alacsony | Közepes | Magas |
+- **Döntés:**
+  - A P04 kimarad.
+  - A spike-tudás két helyen hasznosul: (1) a Nexyl saját UAL-megfelelése (`D-052`, K-09); (2) a pillanatkép-diff tesztmintaként a `CODING_STANDARDS.md`-be kerülhet (P05).
+  - Az S4 sikerkritérium felváltva (`PROJECT_STATE.md` 2.).
+- **Felülvizsgálat:** ha a tulajdonos a B opciót választja, az új döntés felváltja ezt.
+
+### D-047 – Graph Toolkit: go, a Graph minimuma 6000.6
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28).
+- **Bizonyíték (P03-T02):**
+  - Programozott gráfépítés, ScriptedImporter (`GraphDatabase.LoadGraphForImporter`), majd GTK-független `[SerializeReference]` runtime-modell (`D-020`) és executor.
+  - Ugyanaz a forrás fordul és fut a 6000.6.11f1-en és a 7000.0.0a22-n. Egy 1 000 csomópontos lánc egy tickje 0,0077 ms (6.6) és 0,0044 ms (7), 0 bájt allokációval; a P08 célja ≤ 0,5 ms és 0 alloc.
+  - Az API 6.6 → 7 csak bővült. A licenc nem akadály (`A-18`).
+- **Döntés:**
+  - GTK go.
+  - A Graph minimuma 6000.6 (`D-045`), mert a GTK a 6.4-től modul, a 6.3-as csomag pedig más terjesztés és más API.
+  - A GTK csak a Graph Editor assemblyjében szerepelhet; a runtime-modell GTK-független (`R-02`).
+  - A debug-kiemelés nem épülhet a vizualizációs API-ra, amíg az instabil (K-03).
+- **Kockázat:** a Unity a GTK-hoz saját runtime-ot adhat (`R-28`). Ezt a P08 elején újra kell ellenőrizni.
+
+### D-048 – Csomagnév és márka
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28). Lezárja a `D-008`-at.
+- **Bizonyíték (P03-T07, T08):**
+  - A `nexyl.com` foglalt, ezért a `com.nexyl` namespace az Asset Store-on nem igazolható (S-39).
+  - Magánszemély a jogi nevével vagy egy saját domainnel kaphat namespace-t (S-38).
+  - A „Nexyl” más termékeken is fut, egyiknél jogi vitával.
+- **Opciók:** a `D-008` A, B és C opciója. **A B-t választjuk**, időzítve.
+- **Döntés:**
+  1. A `com.nexyl.*` belső munkanév marad, amíg nincs külső fogyasztó (git URL, `D-007`).
+  2. Az első Asset Store-beküldés (P09) előtt a fizetős termék csomagjai a publisher-namespace alá kerülnek (`com.<publisher>.<termék>[.<csomag>]`). A mappanév egyezik a `name` mezővel.
+  3. A „Nexyl” nem nyilvános márka- és publisher-név; csak belső kódnév (assembly- és namespace-előtag). A nyilvános terméknév a P09 előtt dől el.
+  4. A termékek között megosztott core külön termék vagy beágyazott másolat lesz; ez a P09 tervezésekor dől el (`R-04`).
+- **Teendő a tulajdonosnak:** kézi védjegy-ellenőrzés (TMview, WIPO), ha a „Nexyl” mégis nyilvános lenne.
+
+### D-049 – Első nyilvános kiadás és csatorna
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28). Lezárja a `D-025`-öt.
+- **Döntés:**
+  - A `D-046` miatt az első nyilvános kiadás a P09 fizetős terméke (Graph Runtime és az első vertikális modul), az Asset Store-on.
+  - Formátum: UPM, ha a publisher-regisztrációkor a fizetős UPM elérhető (`A-08`); különben `.unitypackage` (`D-028`).
+  - Ingyenes nyilvános csatorna (GitHub, Asset Store free) addig nem indul.
+  - A `D-027` (licenc) határideje az első nyilvános kiadás.
+- **Teendő:** a publisher-regisztráció (Persona, 5–7 munkanap) a P08 közben induljon, hogy a P09 ne várjon rá.
+
+### D-050 – Első vertikális modul: dialógus- és narratívagráf
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28), feltételes. A P08 elején kell megerősíteni.
+- **Indoklás:**
+  - A spike lineáris executora éppen ezt a mintát igazolta. A Unity saját GTK-mintája is ez (Visual Novel Director).
+  - A GTK editor-only korlátja itt a legfájdalmasabb (T09).
+  - Az átfedés kicsi: a Unity Behavior a viselkedésfára fókuszál; a Unity 7 GTK State Machine API-ja editor-oldali állapotgépet ad. Az állapotgép-modul ezért második jelölt, mert ott a Unity közelebb van egy saját megoldáshoz.
+- **Korlát:** a piaci minta kicsi; a 20 felhasználási eset hipotézis (`docs/private/`). A P08 előtt 5–10 fórumszál és 3 interjú szükséges.
+
+### D-051 – Fázissorrend a P03 után
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28).
+- **Döntés:** P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12; a P04 kimarad (`D-046`).
+- **Alternatíva (a tulajdonos döntése):** ha a bevétel elsőbbséget kap, a P08–P09 a P05 után, a P06 elé jön. Ezt a P05 végén, a fájdalomnapló alapján érdemes eldönteni.
+- **Indoklás:** az elsődleges cél a saját játék gyorsítása (S1). A Graph go döntése nem sürgős; a `D-049` szerint úgyis a P09 az első kiadás.
+
+### D-052 – A Nexyl saját statikus állapota és a UAL
+- **Státusz:** Javasolt (P03 kapu, 2026-11-28). Megvalósítás: a P05 első feladata, bukó teszttel.
+- **Kontextus (K-09):** a Unity 7-en a UAL0010/0013 alapból figyelmeztetés, a `csc.rsp` (`D-042`) miatt hiba. A `Nexyl.Core` nem fordul: `NexylLog`, `NexylLifecycle`, `RotatingFileLogSink`.
+- **Opciók:**
+  | | A: `-nowarn:UAL0010,UAL0013` a `csc.rsp`-ben | **B: `[NoAutoStaticsCleanup]` a lifecycle-kezelt statikus tagokon (ajánlott)** | C: a statikus tagok áttervezése |
+  |---|---|---|---|
+  | Előny | Egy sor | Kifejezi a valóságot: a resetet a `NexylLifecycle` végzi; a Unity eszközei is értik | Nincs statikus állapot |
+  | Hátrány | Elfedi a valódi hibákat | A `Pure/` kód dotnet alatt is fordul, ezért feltételes fordítás kell | Nagy munka, kevés haszon |
+- **Döntés:** B. A `Pure/` fájlokban az attribútum `#if UNITY_6000_5_OR_NEWER` mögé kerül, mert ezt a dotnet nem definiálja. Hogy a típusra vagy az egyes tagokra kell-e tenni, azt a P05-ben fordítással kell eldönteni: a `Unity.Analyzers.LongLiving` egyik üzenete a tagszintű elhelyezést kéri **[ELLENŐRIZENDŐ: P05]**. Új statikus tagnál ez kötelező minta lesz (a `CODING_STANDARDS.md` a P05-ben frissül).
+
 ## 3. Feltételezések
 
 | ID | Feltételezés | Típus | Mi történik, ha téves | Ellenőrzés |
@@ -325,7 +433,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | A-09 | Asset Store technikai név: `com.publisher.product[.package]` | **Igazolva (2026-11-28, P03-T07)** [SZOLGÁLTATÓFÜGGŐ] | `D-008` | S-38: a namespace fordított DNS (domain) vagy a Persona-ellenőrzött jogi név. A regisztrációkor rögzül, és csak a supporton át módosítható. A termékek között megosztott függőség külön termék → `D-048` |
 | A-10 | A Unity 7 source generator-követelménye (Roslyn 4.3, netstandard2.0) változhat | **Igazolva a 7000.0.0a22-n (2026-11-28, P03-T06)** [SZOLGÁLTATÓFÜGGŐ] | A generátor újrafordítása vagy elágaztatása | A P02-es generátor-DLL változatlanul működik: az IL2CPP smoke `NEXYL_SMOKE_OK`. A Unity 7 viszont **C# 14**-gyel fordít (K-10). A Preview-n megismétlendő |
 | A-11 | Az NFR-04 teljesítménycéljai kezdeti értékek | Részben igazolva (2026-11-28) | Átkalibrálás | P02-T12 (i7-9750H, 16 GB, NVMe, 6000.6.11f1, batchmode): Nexyl-bootstrap 0,02 ms, lifecycle-reset < 1 ms, play mode-belépés 29,8 ms (medián, domain reload nélkül), domain reload 2,4 s. A „≤ 100 ms Nexyl-init” cél teljesül; az NFR-04 nem változik. A többi célt (inspector, scan, szerializáló, graph) a saját fázisa méri |
-| A-12 | A saját játék Unity 6.3 LTS-en vagy újabbon fut | Igazolva | Régebbi verzióhoz a minimumot újra kell gondolni | **2026-11-28 (P02):** a tulajdonos szerint a játék a 6.6-on vagy újabbon fut. A 6.3-as minimum (`D-005`) felülvizsgálata a P03 kapun nyitott pont |
+| A-12 | A saját játék Unity 6.3 LTS-en vagy újabbon fut | Igazolva | Régebbi verzióhoz a minimumot újra kell gondolni | **2026-11-28 (P02):** a tulajdonos szerint a játék a 6.6-on vagy újabbon fut. **P03 kapu:** a minimum 6000.6 (`D-045`) |
 | A-13 | Az editor UI és a publikus dokumentáció angol | [FELTÉTELEZÉS] | Lokalizációs réteg kell | P04 előtt |
 | A-14 | UPM git-függőség `?path=` és `#tag` paraméterrel monorepóból | **Igazolva (2026-11-28, 6000.6.11f1)** | Csomagonkénti repó vagy registry kell | P02-T13: üres próbaprojektben a `https://github.com/monolithdragon/nexyl-unity.git?path=/Packages/com.nexyl.core#com.nexyl.core/v0.1.0` feloldódott (`source: git`, hash `e6973e3`), a `Nexyl.Core` lefordult, 0 hiba és 0 figyelmeztetés. A `/` jelet tartalmazó tagnév is működik. Privát repónál a Unity git-hívásának nem interaktív hitelesítés kell (K-07). A `D-007` változatlan |
 | A-15 | A `file:` relatív útvonal a manifest mappájához viszonyul | **Igazolva (2026-11-28)** | Útvonal-korrekció | P02-T05: a `Sandbox/UnityLatest/Packages/manifest.json` hivatkozása `file:../../../Packages/com.nexyl.core` (a `Packages/` mappához képest). A `packages-lock.json` szerint `source: local`, a csomag lefordul, és a friss klónban is működik (`verify-clean-import`) |

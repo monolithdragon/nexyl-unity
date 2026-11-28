@@ -21,7 +21,7 @@ A tulajdonos szűk keresztmetszete a **játékfejlesztési áteresztőképesség
 | G1 | A saját játékfejlesztés gyorsítása mérhetően (S1) |
 | G2 | Odin-szintű inspector saját kódból, saját szerializációval (`D-001`) |
 | G3 | Unity 7-biztos alap: a kód domain reload nélkül is helyes (`D-011`) |
-| G4 | Bevétel és közönség: ingyenes belépő termék (Reload Doctor, Core) és fizetős zászlóshajó (Graph Runtime) |
+| G4 | Bevétel és közönség: fizetős zászlóshajó (Graph Runtime és vertikális modul). Az ingyenes belépő termék (Reload Doctor) a P03 kapun no-go lett (`D-046`) |
 | G5 | Ember és AI-ügynök számára egyformán használható parancsréteg (JSON kimenet) |
 
 ## 2. Célközönség (personák)
@@ -40,7 +40,7 @@ A tulajdonos szűk keresztmetszete a **játékfejlesztési áteresztőképesség
 |---|---|---|---|---|
 | F1 | **Új projekt beállítása** | Csomag telepítése git URL-ről → Setup ablak → profil kiválasztása → próbafuttatás (dry-run) diffje → megerősítés → alkalmazás → napló és commit | Setup, Core | P05 |
 | F2 | **Napi munka az inspectorral** | Attribútum a mezőre → az inspector feltételes UI-t, gombokat, csoportokat, validációt mutat → szerkesztés → Undo, prefab override és többobjektumos szerkesztés helyes | Inspector, Core | P06 |
-| F3 | **Statikus állapot rendbetétele (Unity 7-re készülés)** | Reload Doctor scan → kockázat szerint rendezett lista → javaslat előnézettel → jóváhagyott javítás → újrascan → export vagy CI-futtatás | Reload Doctor, Core | P04 |
+| F3 | **Statikus állapot rendbetétele (Unity 7-re készülés)** | Reload Doctor scan → kockázat szerint rendezett lista → javaslat előnézettel → jóváhagyott javítás → újrascan → export vagy CI-futtatás | ~~Reload Doctor~~ (no-go, `D-046`), Core | – |
 | F4 | **Típusbiztos hivatkozások** | Tag, layer vagy jelenet módosul → konstansgenerálás (kézi vagy automatikus) → a kód typo helyett fordítási hibát kap | Workflow | P05 |
 | F5 | **Gyors játékindítás** | Play gomb → indulás a bootstrap jelenetből → jelenetváltó a gyors navigációhoz | Workflow | P05 |
 | F6 | **Gráfalapú játéklogika** | GTK-ban gráf szerkesztése → importálás runtime modellé → futtatás → aktív csomópont kiemelése play mode-ban | Graph | P08 |
@@ -52,8 +52,8 @@ A tulajdonos szűk keresztmetszete a **játékfejlesztési áteresztőképesség
 
 | Szelet | Tartalom | Közönség | Fázis |
 |---|---|---|---|
-| **Belső MVP** (0.1–0.3) | Core, Reload Doctor MVP, Setup, Workflow-alapok, Inspector C1 | P-A, P-B | P02–P06 |
-| **Nyilvános MVP** (első publikus kiadás) | Core és Reload Doctor (ingyenes) | P-C | P04 |
+| **Belső MVP** (0.1–0.3) | Core (a parancsréteggel), Setup, Workflow-alapok, Inspector C1 | P-A, P-B | P02, P05, P06 |
+| **Nyilvános MVP** (első publikus kiadás) | Graph Runtime és az első vertikális modul (fizetős, `D-049`, `D-050`) | P-C | P09 |
 | **1.0 kereskedelmi** | Graph Runtime, első vertikális modul, Inspector C2 | P-D | P07–P09 |
 | **Később** | Nexyl Serialization (C3), Hierarchy, Inspector C4, Projekt-validátor | Mindenki | P10–P12 |
 | **Opcionális** | Debug konzol, kijelölési előzmények és könyvjelzők, batch átnevezés, AI-módosítás-áttekintő, további vertikális modulok, automatizált játékmenet-teszt | Igény szerint | Nincs ütemezve |
@@ -67,7 +67,7 @@ Prioritás: **MVP** = Belső vagy Nyilvános MVP része · **Később** = üteme
 |---|---|---|---|---|
 | FR-CORE-01 | Naplózás: szintek, kategóriák, Console-, fájl- és memória-sink | MVP | P02 | Info szint alatt csendes konzol; fájlnapló forog; teszttel lefedve |
 | FR-CORE-02 | Diagnosztikai modell (`NXL` kódok, súlyosság, helyhivatkozás) | MVP | P02 | Minden modul ezt használja hibajelzésre |
-| FR-CORE-03 | Életciklus-szolgáltatás: statikus állapot regisztrált resetje domain reload nélkül, 6.3-on és 6.5+-on is | MVP | P02 | EditMode-teszt: két play mode belépés között nincs maradék állapot |
+| FR-CORE-03 | Életciklus-szolgáltatás: statikus állapot regisztrált resetje domain reload nélkül, 6.6+-on (`D-045`; a 6.3-as ág tárgytalan) | MVP | P02 | EditMode-teszt: két play mode belépés között nincs maradék állapot |
 | FR-CORE-04 | Determinisztikus hash és azonosító-segédek | MVP | P02 | Folyamatok között azonos érték (nem `string.GetHashCode`) |
 | FR-CORE-05 | Csomag-útvonal feloldása (a `Packages/` és az `Assets/` alól is) | MVP | P02 | Mindkét telepítési móddal teszt zöld |
 | FR-CORE-06 | Parancsréteg: parancs, argumentumok, dry-run, eredmény, JSON-szerializált eredményboríték | MVP | P04 | Ugyanaz a parancsobjektum fut menüből és tesztből |
@@ -76,6 +76,8 @@ Prioritás: **MVP** = Belső vagy Nyilvános MVP része · **Később** = üteme
 | FR-CORE-09 | Beállítás-szkópok: Project, User, Session | MVP | P04 | Lásd `ARCHITECTURE.md` 8.4 |
 
 ### 5.2 Reload Doctor (`com.nexyl.reload-doctor`, ingyenes termék)
+> **P03 kapu: no-go (`D-046`).** Az FR-RD-követelmények nem kerülnek fázisba; csak referenciaként maradnak meg.
+
 | ID | Követelmény | Prioritás | Fázis | Elfogadás |
 |---|---|---|---|---|
 | FR-RD-01 | Statikus tagok (mező, auto-property, esemény) felderítése a felhasználói assemblykben, kizárási szűrőkkel (Unity-, Nexyl- és csomag-assemblyk) | MVP | P04 | Referenciaprojekten a kézi listával egyezik |
@@ -162,7 +164,7 @@ A Unity saját `[Header]`, `[Tooltip]` és `[Range]` attribútumait nem dupliká
 
 | ID | Terület | Követelmény | Ellenőrzés |
 |---|---|---|---|
-| NFR-01 | Kompatibilitás | Minimum Unity 6.3 LTS. Blokkoló CI-mátrix: 6.3 LTS és a legújabb támogatott verzió (most 6.6, később 6.7 LTS). Tájékoztató elem: Unity 7 Preview. Editor: Windows, macOS, Linux | CI-mátrix |
+| NFR-01 | Kompatibilitás | Minimum Unity 6000.6 (`D-045`). Blokkoló CI-mátrix: 6.6 és a legújabb támogatott verzió (a 6.7 LTS, ha megjelenik). Tájékoztató elem: Unity 7 (Preview). Editor: Windows, macOS, Linux | CI-mátrix |
 | NFR-02 | Code reload | Minden Nexyl-kód helyes domain reload nélkül (Fast Enter Play Mode). Asset Store-követelmény is 6.6-tól | A Sandbox mindig domain reload nélkül fut; dedikált tesztek |
 | NFR-03 | Tiszta konzol | Telepítés után 0 hiba és 0 figyelmeztetés Nexyl-tartalomból; a legújabb támogatott verzión nincs obsolete-figyelmeztetés | CI: a figyelmeztetés hibának számít a Nexyl-assemblykben |
 | NFR-04 | Teljesítmény **[FELTÉTELEZÉS]** `A-11` | Kezdeti célok: inspector első kirajzolás 200 mezőnél ≤ 50 ms, újrarajzolás ≤ 5 ms, tétlen állapotban nincs folyamatos GC-allokáció; hierarchy-dekoráció ≤ 0,05 ms látható soronként; Reload Doctor scan 5 000 típuson ≤ 5 s; szerializáló round-trip 10 000 elemen ≤ 100 ms; Nexyl-inicializáció reloadonként ≤ 100 ms; Graph-tick 1 000 aktív csomópontra ≤ 0,5 ms és 0 alloc | Teljesítménytesztek; a P02-ben referenciagépen kalibrálandó |

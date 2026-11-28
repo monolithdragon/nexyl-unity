@@ -4,7 +4,7 @@
 
 ## 1. A projekt röviden
 - **Nexyl:** saját, harmadik féltől független Unity-framework (editor-eszközök és vékony runtime-alap). Egy fejlesztő készíti, AI-támogatással.
-- **Elsődleges cél:** a tulajdonos saját játékfejlesztésének gyorsítása. **Másodlagos cél:** ingyenes (Reload Doctor) és fizetős (Graph Runtime) Asset Store-termékek.
+- **Elsődleges cél:** a tulajdonos saját játékfejlesztésének gyorsítása. **Másodlagos cél:** fizetős Asset Store-termék (Graph Runtime és egy vertikális modul, `D-047`, `D-050`). A Reload Doctor no-go (`D-046`).
 - **Az aktuális állapot és fázis** mindig a `docs/PROJECT_STATE.md`-ből olvasandó, nem ebből a fájlból.
 
 ## 2. Munkamenet indítása (kötelező sorrend)
@@ -29,7 +29,7 @@
 ## 5. Nem alku tárgya szabályok
 1. **Nincs harmadik féltől származó függőség a szállított csomagokban** (`D-002`). Fejlesztői eszköz megengedett, ha permisszív a licence és rögzített a verziója (`D-003`).
 2. **Csak publikus Unity API.** Belső editor API-t reflectionnel elérni tilos (`D-010`, Asset Store 2.5.g).
-3. **C# 9 és .NET Standard 2.1 API.** A Unity 6.3-ban nem támogatott: init-only setter, module initializer, kovariáns visszatérési típus. Record nem lehet szerializált típusban (`D-006`).
+3. **C# 9 és .NET Standard 2.1 API.** A Unity 6.x-ben nem támogatott: init-only setter, module initializer, kovariáns visszatérési típus. Record nem lehet szerializált típusban (`D-006`). A Unity 7 C# 14-gyel fordít: ne használj olyan azonosítót, amely ott kulcsszó (pl. `field`, K-10). **Minimum Unity: 6000.6** (`D-045`).
 4. **Tiltott API-k** (`D-012`, `ARCHITECTURE.md` 6.):
    - `AppDomain.CurrentDomain.GetAssemblies()`, `Assembly.Location`, `AppDomain.DomainUnload`
    - `BinaryFormatter`
@@ -37,7 +37,7 @@
    - mellékhatásos statikus konstruktor
    - `Type.GetType()` adatból kapott stringgel
    - előre fordított DLL a csomagban (kivétel: generátor- és analyzer-DLL)
-5. **Statikus állapot csak az életciklus-szolgáltatáson át**, regisztrált resettel. A kódnak domain reload nélkül is helyesen kell működnie. A Sandbox-projektekben a domain reload mindig ki van kapcsolva (`D-011`).
+5. **Statikus állapot csak az életciklus-szolgáltatáson át**, regisztrált resettel. A kódnak domain reload nélkül is helyesen kell működnie. A Sandbox-projektekben a domain reload mindig ki van kapcsolva (`D-011`). A statikus tag a Unity UAL-analyzereinek is feleljen meg: `[NoAutoStaticsCleanup]` (`D-052`, a P05-től; különben a Unity 7-en hiba, K-09).
 6. **Függőségi irány:**
    - Runtime kód soha nem hivatkozik editor kódra.
    - A modulok csak a core-ra épülnek, egymásra nem.
@@ -68,8 +68,8 @@
 docs/        tervek, állapot, döntések, fázisleírások, handoffok
 Packages/    com.nexyl.* (Runtime/ Editor/ Tests/ Documentation~/; Pure/ = Unity-független)
 src/         csak dotnet: source generator, Nexyl.Pure, tests/
-Sandbox/     UnityLatest/ (6000.6.11f1, P02); Unity63LTS/ (P03); Unity7/ (P03+); domain reload mindig KI
-Spikes/      eldobható kísérletek; csomag soha nem hivatkozik rájuk
+Sandbox/     UnityLatest/ (6000.6.11f1, P02); Unity7/ (P05, tájékoztató); Unity63LTS nem készül (D-045); domain reload mindig KI
+Spikes/      eldobható kísérletek (P03: p03-unity7, -statics, -pipeline, -gtk, -hierarchy); csomag soha nem hivatkozik rájuk
 tools/       build-, teszt- és ellenőrző szkriptek (Windows PowerShell 5.1 és PowerShell 7, D-037)
 ```
 
@@ -88,6 +88,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 | `Pure/`-izoláció (negatív próba) | `tools/verify-pure-isolation.ps1` | ✅ P02 |
 | Figyelmeztetés = hiba próba (`A-17`) | `tools/verify-warnings-as-errors.ps1` | ✅ P02 |
 | CI | `.github/workflows/ci-dotnet.yml` (push a `main`-re, PR) | ✅ P02 |
+| P03 spike-ok megismétlése (eldobható, pl. a Unity 7 Preview-n) | `Spikes/p03-<név>/run-spike.ps1` (a `-UnityVersion` paraméter másolaton fut; lásd a mappa `README.md`-jét) | ✅ P03 |
 
 ## 9. Végrehajtási környezet és ellenőrzés
 - **Két futási mód:**
@@ -117,7 +118,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 - **Fázis végén:**
   - frissül a `PROJECT_STATE.md`, a `DECISIONS.md` és a `KNOWN_ISSUES.md`; ha a terv változott, a `ROADMAP.md` is
   - létrejön a `docs/phases/phase-NN-<név>.md` (kezdőbarát) és a `docs/handoffs/phase-NN-handoff.md` (a következő fázis indító promptjával)
-- **Új azonosítók folytatólagosan:** döntés `D-044`-től, feltételezés `A-21`-től, kockázat `R-28`-tól, forrás `S-34`-től, blokkoló `B-05`-től, ismert csapda `K-09`-től. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
+- **Új azonosítók folytatólagosan:** döntés `D-053`-tól, feltételezés `A-21`-től, kockázat `R-30`-tól, forrás `S-41`-től, blokkoló `B-05`-től, ismert csapda `K-15`-től. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
 - **Az igazságforrás a git-repó.** Ha hozzáférsz a Claude-projekthez, a dokumentumokat oda is mentsd ugyanarra a `docs/…` útvonalra (ez a fájl ott a `repo-root/CLAUDE.md`). Ha nem férsz hozzá (pl. VS Code-ban), a fázis végén listázd a módosult dokumentumokat, hogy a tulajdonos feltölthesse őket.
 - A gyorsan változó forrásokat (Unity 7, GTK, Pipeline, Asset Store) újra kell ellenőrizni, ha 90 napnál régebbiek (`docs/DATA_SOURCES.md` 8.).
 - **Ezt a fájlt frissítsd**, ha a parancsok, a struktúra vagy egy kötelező szabály változik. Maradjon rövid; a részletek a `docs/` mappába tartoznak.

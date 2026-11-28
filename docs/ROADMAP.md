@@ -1,6 +1,6 @@
 # Nexyl – Roadmap
 
-Állapot: P01, 2026-11-28. A becslések 1 FTE-re vonatkoznak **[FELTÉTELEZÉS]** `A-01`; részmunkaidőnél arányosan nőnek. Jelölések: lásd `PROJECT_STATE.md`.
+Állapot: P03 zárás, 2026-11-28 (a kapu döntései: `docs/phases/phase-03-spikes-gate.md`). A becslések 1 FTE-re vonatkoznak **[FELTÉTELEZÉS]** `A-01`; részmunkaidőnél arányosan nőnek. Jelölések: lásd `PROJECT_STATE.md`.
 
 ## 1. Áttekintés
 
@@ -8,13 +8,13 @@
 |---|---|---|---|---|---|
 | P01 | Követelmények és architektúra | Tartós terv, amelyből bármelyik chat folytatni tudja | – | – | `docs/` ✅ |
 | P02 | Fejlesztői alapok és toolchain | Repo, Sandbox, Core-primitívek, generátor-toolchain, tesztek, CI | 1–2 hét | P01 | Zöld CI, működő generátor-váz ✅ |
-| P03 | Technikai spike-ok és döntési kapu | A legnagyobb ismeretlenek felszámolása | 1–2 hét munka (+ várakozás a Unity 7 Preview-ra) | P02 | Kapu-memó, döntések |
-| P04 | Reload Doctor MVP és első nyilvános kiadás | Ingyenes belépő termék a Unity 7 előtt | 3–4 hét | P03 (go) | Nyilvános 0.x kiadás |
-| P05 | Setup és Workflow alapcsomag | A saját játékfejlesztés első mérhető gyorsítása | 2–3 hét | P02, P03 (fájdalomnapló) | Belső 0.x kiadás |
+| P03 | Technikai spike-ok és döntési kapu | A legnagyobb ismeretlenek felszámolása | 1–2 hét munka (+ várakozás a Unity 7 Preview-ra) | P02 | Kapu-memó, döntések ✅ |
+| P04 | ~~Reload Doctor MVP és első nyilvános kiadás~~ | **Kimarad** (P03 kapu: no-go, `D-046`) | – | – | – |
+| P05 | Setup és Workflow alapcsomag | A saját játékfejlesztés első mérhető gyorsítása; előtte a Unity 7-megfelelés (`D-052`) és a minimum 6000.6 (`D-045`) | 3–4 hét (a parancsréteggel együtt) | P02, P03 | Belső 0.x kiadás |
 | P06 | Inspector C1 | Property tree, Unity-forrás, drawer-lánc, 1. hullám | 3–5 hét | P02 | Belső 0.x kiadás |
 | P07 | Inspector C2 és 2. hullám | Property-k, metódusok, kifejezések, 2. hullám attribútumai | 3–4 hét | P06 | Belső 0.x kiadás |
 | P08 | Graph Runtime MVP | GTK-gráf → runtime executor → debug | 5–8 hét | P03 (GTK go), P02 | Előzetes kiadás |
-| P09 | Első vertikális modul és kereskedelmi kiadás | Fizetős termék az Asset Store-on | 4–6 hét | P08 | Kereskedelmi 1.0 |
+| P09 | Első vertikális modul és kereskedelmi kiadás | Fizetős termék az Asset Store-on; **az első nyilvános kiadás** (`D-049`) | 4–6 hét | P08 | Kereskedelmi 1.0 |
 | P10 | Nexyl Serialization (C3) | Saját szerializáló generátorral, migrációkkal | 6–10 hét | P07 | Belső 0.x kiadás |
 | P11 | Hierarchy modul | Adatvezérelt dekorátorok két backenddel | 2–3 hét | P02, P03 | Belső vagy nyilvános kiadás |
 | P12 | Inspector C4, publikus drawer API, Projekt-validátor | Az inspector teljessé tétele és nyilvános API-ja | 4–6 hét | P10 | 1.0-s inspector |
@@ -22,8 +22,7 @@
 ```mermaid
 flowchart LR
   P01 --> P02 --> P03
-  P03 -->|RD: go| P04
-  P03 -->|fájdalomnapló| P05
+  P03 --> P05
   P02 --> P06 --> P07 --> P10 --> P12
   P03 -->|GTK: go| P08 --> P09
   P03 --> P11
@@ -32,24 +31,24 @@ flowchart LR
   P09 -.kapacitás.-> P10
   P10 -.kapacitás.-> P11
 ```
-A folytonos nyíl technikai függőség, a szaggatott csak a kapacitás miatti sorrend. Az utóbbi a P03 kapunál átrendezhető.
+A folytonos nyíl technikai függőség, a szaggatott csak a kapacitás miatti sorrend. A P03 kapu (`D-051`) a sorrendet megtartotta, a P04 kimaradt (`D-046`). Alternatíva: bevétel-elsőbbségnél a P08–P09 a P05 után jön.
 
 ### 1.1 Indikatív naptár (1 FTE, indulás 2026-12-01) **[FELTÉTELEZÉS]**
 | Fázis | Időszak |
 |---|---|
 | P02 | 2026-12-01 – 12-12 |
-| P03 | 2026-12-14 – 2027-01-08 (az ünnepek és a Unity 7 Preview **[SZOLGÁLTATÓFÜGGŐ]** miatt naptárban hosszabb) |
-| P04 | 2027-01-11 – 02-05 |
-| P05 | 2027-02-08 – 02-26 |
-| P06 | 2027-03-01 – 04-02 |
-| P07 | 2027-04-05 – 04-30 |
-| P08 | 2027-05-03 – 06-25 |
-| P09 | 2027-06-28 – 08-06 |
-| P10 | 2027-08-09 – 10-15 |
-| P11 | 2027-10-18 – 11-05 |
-| P12 | 2027-11-08 – 12-17 |
+| P03 | ✅ 2026-11-28 (a vártnál korábban zárult) |
+| P04 | kimarad (`D-046`) |
+| P05 | 2026-12-01 – 2027-01-08 (az ünnepekkel) |
+| P06 | 2027-01-11 – 02-12 |
+| P07 | 2027-02-15 – 03-12 |
+| P08 | 2027-03-15 – 05-07 |
+| P09 | 2027-05-10 – 06-18 |
+| P10 | 2027-06-21 – 08-27 |
+| P11 | 2027-08-30 – 09-17 |
+| P12 | 2027-09-20 – 10-29 |
 
-Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 környékén a minimum valószínűleg a 6.7 LTS-re emelkedik (`D-005` felülvizsgálata a P11 elején).
+A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS megjelenése után, legkésőbb a P08 elején a minimumot felül kell vizsgálni.
 
 ## 2. Minden fázisra érvényes szabályok
 
@@ -99,7 +98,9 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 - **Kockázatok:** `R-15` (generátor-debug), `R-10` (licenc), `R-14` (AI-konzisztencia).
 - **Becslés:** 1–2 hét.
 
-## P03 – Technikai spike-ok és döntési kapu
+## P03 – Technikai spike-ok és döntési kapu ✅
+> **Lezárva 2026-11-28.** Kapu-memó és bizonyítékok: `docs/phases/phase-03-spikes-gate.md`. A T00 (6.3 LTS) a tulajdonos döntése szerint elmaradt (`D-044`), és a `D-045`-tel tárgytalan. Döntések: `D-045`…`D-052`.
+
 - **Cél:** a legnagyobb ismeretlenek felszámolása, mielőtt termékkódba fektetünk.
 - **Benne (spike-onként legfeljebb 1–3 nap, eldobható kód a `Spikes/` mappában):**
   0. **6.3 LTS-pótlás (`D-036`, `R-24`):**
@@ -116,7 +117,7 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
   8. **Piaci validáció:** a GTK- és static-cleanup fórumszálak végigolvasása; 20 konkrét felhasználási eset; a versenytársak 1–2 csillagos értékeléseinek elemzése.
   9. **Fájdalomnapló kiértékelése** (a P02 alatt gyűjtve).
 - **Nincs benne:** termékkód, nyilvános kiadás.
-- **Függőség:** P02. A Unity 7 Preview megjelenése **[SZOLGÁLTATÓFÜGGŐ]**: ha késik, az 1., 3. és 5. spike Unity 7 része a P04 közben pótolható, és nem blokkolja a kaput.
+- **Függőség:** P02. A Unity 7 Preview megjelenése **[SZOLGÁLTATÓFÜGGŐ]**: ha késik, az 1., 3. és 5. spike Unity 7 része később pótolható, és nem blokkolja a kaput. (P03: az alpha-n futott, a Preview-n a P05 közben megismétlendő.)
 - **Befejezési feltétel (kapu-memó a `docs/phases/phase-03-…md`-ben, döntésekkel):**
   1. A Reload Doctor go/no-go döntése indoklással. No-go esetén a P04 kimarad, és a P05 lép előre.
   2. A GTK go/no-go döntése, és a Graph minimum Unity-verziója.
@@ -127,7 +128,9 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
   7. Minden spike eredménye 1 oldalban dokumentálva, a `KNOWN_ISSUES.md` frissítve.
 - **Becslés:** 1–2 hét munka.
 
-## P04 – Reload Doctor MVP és első nyilvános kiadás
+## P04 – Reload Doctor MVP és első nyilvános kiadás (KIMARAD)
+> **P03 kapu (2026-11-28): no-go** (`D-046`). A Unity 6.5+ UAL-analyzerei, kódjavításai és `[AutoStaticsCleanup]`-ja lefedik a fő funkciót. Az alábbi terv csak történeti referencia. Ha a tulajdonos a `D-046` B opcióját választja, új döntés és szűkített hatókör kell.
+
 - **Cél:** ingyenes, „Unity 7-ready” belépő termék, amely egyben az egész kiadási láncot is kipróbálja.
 - **Benne:** FR-CORE-06 (parancsréteg), FR-CORE-07 (Pipeline-adapter, ha a P03 igazolta), FR-CORE-09, FR-AGT-01, FR-RD-01…04; a kiadási pipeline (`ARCHITECTURE.md` 10); a `D-027` lezárása; a nyilvános dokumentáció.
 - **Nincs benne:** FR-RD-05 és FR-RD-06 (stretch, ha marad idő), fizetős funkció.
@@ -144,14 +147,16 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 
 ## P05 – Setup és Workflow alapcsomag
 - **Cél:** az első mérhető gyorsítás a saját játékfejlesztésben (S1).
-- **Benne:** FR-SET-01…03 és 05; FR-SET-04 csak belső buildben (`D-029`); FR-CORE-08 (`SceneReference`); FR-WF-01…03, a fájdalomnapló sorrendjében; a `U-05` lezárása.
+- **Benne:**
+  - **0. lépés (P03 kapu):** a `Nexyl.Core` UAL-megfelelése (`D-052`, K-09), bukó teszttel a Unity 7-en; `Sandbox/Unity7` tájékoztató sandboxként (K-10, K-11); a `package.json`-ok `"unity": "6000.6"` értékre állítása (`D-045`); FR-CORE-06 (parancsréteg) és FR-CORE-07 (Pipeline-adapter, `A-16` igazolva), mert a P04 kimaradt.
+  - FR-SET-01…03 és 05; FR-SET-04 csak belső buildben (`D-029`); FR-CORE-08 (`SceneReference`); FR-WF-01…03, a fájdalomnapló vagy a tulajdonos top 3 időrablója szerinti sorrendben; a `U-05` lezárása.
 - **Nincs benne:** opcionális Workflow-funkciók (FR-WF-04…06), hacsak a fájdalomnapló nem emeli be őket.
 - **Befejezési feltételek:**
   1. Egy új üres projekt egy profillal, dry-run után, megerősítéssel beállítható. A második futtatás 0 műveletet tervez.
   2. A dry-run után a fájlrendszer változatlan (teszt). Hibánál a rollback visszaállít (teszt).
   3. A konstansgenerálás determinisztikus, és csak változáskor ír.
   4. A saját játékban legalább 2 hétig használva; a fájdalomnapló-tételek újramérve.
-- **Becslés:** 2–3 hét.
+- **Becslés:** 3–4 hét. A 0. lépés (UAL-megfelelés, minimum, Unity 7-sandbox) kb. 2–3 nap; a parancsréteg kb. 1 hét (a P04-ből átvéve, `D-046`).
 
 ## P06 – Inspector C1
 - **Cél:** az inspector alapja Unity-szerializációra, helyes Undo, prefab és multi-edit kezeléssel.
@@ -173,7 +178,7 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 - **Cél:** a fizetős zászlóshajó technikai magja.
 - **Benne:** FR-GR-01…03 és 05; GTK-integráció külön Editor assemblyben; allokációmentes executor.
 - **Nincs benne:** vertikális modul (P09); saját szerializáció (`D-020`).
-- **Befejezési feltételek:** egy minta-gráf szerkeszthető, importálható és futtatható 6.3-on és a legújabb verzión; a tick 1 000 csomópontnál legfeljebb 0,5 ms és 0 alloc; IL2CPP build zöld; a debug-kiemelés működik.
+- **Befejezési feltételek:** egy minta-gráf szerkeszthető, importálható és futtatható 6.6-on (`D-045`, `D-047`) és a legújabb verzión; a tick 1 000 csomópontnál legfeljebb 0,5 ms és 0 alloc; IL2CPP build zöld; a debug-kiemelés működik.
 - **Kockázatok:** `R-02` (GTK-változások).
 - **Becslés:** 5–8 hét.
 
@@ -194,7 +199,7 @@ Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 körny�
 - **Becslés:** 2–3 hét. **Előrehozható**, ha a fájdalomnapló a top 3-ba sorolja.
 
 ## P12 – Inspector C4, publikus drawer API, Projekt-validátor
-- **Benne:** FR-INS-10…13, FR-VAL-01; API-jóváhagyási teszt a publikus drawer API-ra; a minimum Unity-verzió felülvizsgálata (6.3 LTS támogatásának vége).
+- **Benne:** FR-INS-10…13, FR-VAL-01; API-jóváhagyási teszt a publikus drawer API-ra; a minimum Unity-verzió felülvizsgálata (`D-045`; a 6.7 LTS és a Unity 7 helyzete szerint).
 - **Befejezési feltételek:** elemenkénti prefab override tesztelve; a publikus API dokumentált és stabil (1.0); a validátor CLI-ből is fut.
 - **Becslés:** 4–6 hét.
 

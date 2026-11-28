@@ -9,7 +9,7 @@ Jelölések: lásd `PROJECT_STATE.md`. Források (S-xx): `DATA_SOURCES.md`. Dön
 
 ### 1.1 Minőségi célok, fontossági sorrendben
 1. **Adatbiztonság:** a felhasználó adatai soha nem vesznek el csendben (NFR-05).
-2. **Stabilitás a Unity-verziók között** (6.3 LTS → Unity 7 / CoreCLR) (NFR-01, NFR-02).
+2. **Stabilitás a Unity-verziók között** (6.6 → Unity 7 / CoreCLR; a P03 kapu óta, `D-045`) (NFR-01, NFR-02).
 3. **Fejleszthetőség egy fővel, AI-támogatással:** kis, jól elhatárolt egységek, erős tesztek, írásos döntések.
 4. **Teljesítmény nagy projekteken** (NFR-04).
 5. **Megfelelés** az Asset Store szabályainak és a Unity Package Guidelines-nak (NFR-14).
@@ -39,7 +39,7 @@ Jelölések: lásd `PROJECT_STATE.md`. Források (S-xx): `DATA_SOURCES.md`. Dön
 
 | Terület | Választás | Ellenőrzött követelmény / tény | Forrás |
 |---|---|---|---|
-| Minimum Unity | **6.3 LTS (6000.3)** | LTS-támogatás 2027 decemberéig. Az Asset Store 2022.3-at vagy újabbat vár. A GTK minimuma 6.2 | S-02, S-22, S-20 |
+| Minimum Unity | **6000.6** (`D-045`, P03 kapu; korábban 6.3 LTS, `D-005`) | Tesztelt verzió; a GTK a 6000.4-től modul; a Lifecycle- és az EntityId-API mindenhol elérhető. Az Asset Store 2022.3-at vagy újabbat vár | S-22, S-35, S-40 |
 | Editor OS (6.3) | Windows, macOS, Linux | Windows 10 21H1+ (x64) vagy Windows 11 21H2+ (Arm64); macOS Ventura 13+; Ubuntu 22.04/24.04; ajánlott RAM 8 GB. IL2CPP-hez Windowson Visual Studio 2019+ C++-eszközökkel és Windows SDK 10.0.19041.0+, macOS-en Xcode kell | S-01 |
 | Nyelv | C# 9 (Roslyn) | **Nem támogatott 6.3-ban:** init-only setter, module initializer, kovariáns visszatérési típus, localsinit-elnyomás, bővíthető hívási konvenció. A Unity-szerializáció nem támogatja a recordokat | S-03 |
 | .NET API-szint | .NET Standard 2.1 (vagy .NET Framework 4.8 + Unity) | Csak a .NET Standard 2.1-ben meglévő API-kat használjuk (hordozhatóság, Unity 7 felé) | S-04 |
@@ -50,7 +50,7 @@ Jelölések: lásd `PROJECT_STATE.md`. Források (S-xx): `DATA_SOURCES.md`. Dön
 | Csomagformátum | UPM | Ajánlott layout és asmdef-elnevezés (`Nexyl.<Csomag>[.Editor][.Tests]`); kisbetűs `package.json`; CHANGELOG Keep a Changelog formátumban | S-08, S-09 |
 | Tesztelés | Unity Test Framework (core csomag, a Unity saját NUnit 3.5-alapú változata) és `dotnet test` | Az UTF az editor része, nem külső függőség | S-10 |
 | Típusfelderítés (editor) | `TypeCache` | Natív cache-ből gyorsabb, mint a reflection | S-11 |
-| Statikus reset | 6.3–6.4: `RuntimeInitializeOnLoadMethod(SubsystemRegistration)`, `InitializeOnEnterPlayMode` és `AssemblyReloadEvents`. 6.5+: Lifecycle Management API (`Unity.Scripting.LifecycleManagement`) | A `[AutoStaticsCleanup]` 6.5-től létezik, és `partial` típust igényel | S-12, K-01 |
+| Statikus reset | 6.5+: Lifecycle Management API (`Unity.Scripting.LifecycleManagement`). A 6.3–6.4-es ág (`RuntimeInitializeOnLoadMethod(SubsystemRegistration)`, `InitializeOnEnterPlayMode`, `AssemblyReloadEvents`) a `D-045` óta nem szükséges | A `[AutoStaticsCleanup]` 6.5-től létezik, és `partial` típust igényel (CS0260, K-01). A Unity 7-en a UAL0010/0013 alapból figyelmeztetés: a Nexyl statikus tagjai `[NoAutoStaticsCleanup]`-ot kapnak (`D-052`, K-09) | S-12, K-01, K-09 |
 | CLI-integráció (opcionális) | `com.unity.pipeline` adapter | Kísérleti csomag (névkonvenció a 0.9.0-exp.1-től változott); Unity 6.0+; helyi HTTP/JSON API; `[CliCommand]`/`[CliArg]` **[SZOLGÁLTATÓFÜGGŐ]** | S-18, S-19 |
 | Gráf-szerkesztő (P08) | `com.unity.graphtoolkit` | Kísérleti; csak szerkesztő oldal, runtime-backendet nem ad **[SZOLGÁLTATÓFÜGGŐ]** | S-20 |
 | Új Hierarchy (P11) | `Unity.Hierarchy` API és a régi callback | Az új Hierarchy beállítás a dokumentáció szerint preview **[SZOLGÁLTATÓFÜGGŐ]** | S-21 |
@@ -62,11 +62,11 @@ Jelölések: lásd `PROJECT_STATE.md`. Források (S-xx): `DATA_SOURCES.md`. Dön
 flowchart TB
   L1["Réteg 1: Saját játékok (az igények forrása)"]
   L2["Réteg 2: Vertikális modulok: dialógus · küldetés · állapotgép"]
-  L3["Réteg 3: Termékek: Graph Runtime (fizetős) · Reload Doctor (ingyenes) · Projekt-validátor"]
+  L3["Réteg 3: Termékek: Graph Runtime (fizetős) · Projekt-validátor (a Reload Doctor no-go, D-046)"]
   L4["Réteg 4: Editor modulok: Hierarchy · Setup · Workflow"]
   L5["Réteg 5: Editor alap: Nexyl.Core.Editor · Nexyl Inspector"]
   L6["Réteg 6: Runtime alap: Nexyl.Core · Nexyl Serialization"]
-  L7["Réteg 7: Unity 6.3 LTS … Unity 7 (UTF, TypeCache, UI Toolkit, opcionálisan GTK és Pipeline)"]
+  L7["Réteg 7: Unity 6.6 … Unity 7 (UTF, TypeCache, UI Toolkit, opcionálisan GTK és Pipeline)"]
   L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
 ```
 A nyíl azt jelenti, hogy „használja”. Egy réteg csak az alatta lévőket használhatja.
@@ -79,7 +79,7 @@ A nyíl azt jelenti, hogy „használja”. Egy réteg csak az alatta lévőket 
 | `com.nexyl.core` | Naplózás, diagnosztika, életciklus, stabil hash, útvonal-feloldás, parancsréteg, beállítás-szkópok, `SceneReference` | Runtime + editor alap | P02 |
 | `com.nexyl.serialization` | Saját szerializáló, source generator, formátum, típusazonosítók, migrációk | Runtime alap | P02 (toolchain-váz), P10 |
 | `com.nexyl.inspector` | Attribútumok (runtime) és property tree, értékforrások, drawer-lánc, kifejezések, UI kit (editor) | Editor alap | P06 |
-| `com.nexyl.reload-doctor` | Statikus állapot elemzése és migrálása | Termék (ingyenes) | P04 |
+| ~~`com.nexyl.reload-doctor`~~ | Statikus állapot elemzése és migrálása | **Nem készül** (`D-046`) | – |
 | `com.nexyl.setup` | Projektprofilok | Editor modul | P05 |
 | `com.nexyl.workflow` | Konstansgenerálás, jelenetkezelés, navigáció | Editor modul | P05 |
 | `com.nexyl.graph` | Graph Runtime | Termék (fizetős) | P08 |
@@ -98,7 +98,7 @@ A csomag csak akkor jön létre, amikor a fázisa elindul (YAGNI). A P02-ben csa
 | `Nexyl.Serialization.Editor.Inspector` | serialization | Editor | + Nexyl.Inspector.Editor | `NexylSerializedSource`; csak ha az inspector telepítve van (`NEXYL_HAS_INSPECTOR`) |
 | `Nexyl.Inspector` | inspector | Minden | Nexyl.Core | Csak attribútumok, `[Conditional("UNITY_EDITOR")]` (`D-013`) |
 | `Nexyl.Inspector.Editor` | inspector | Editor | Nexyl.Inspector, Nexyl.Core.Editor | Property tree, drawerek |
-| `Nexyl.ReloadDoctor.Editor` | reload-doctor | Editor | Nexyl.Core.Editor | – |
+| ~~`Nexyl.ReloadDoctor.Editor`~~ | reload-doctor (nem készül, `D-046`) | Editor | Nexyl.Core.Editor | – |
 | `Nexyl.Setup.Editor` | setup | Editor | Nexyl.Core.Editor | – |
 | `Nexyl.Workflow` / `.Editor` | workflow | Minden / Editor | Nexyl.Core / + Nexyl.Core.Editor | – |
 | `Nexyl.Graph` / `.Editor` | graph | Minden / Editor | Nexyl.Core / + Unity.GraphToolkit.Editor | A GTK-függés csak az Editor assemblyben van |
@@ -107,7 +107,7 @@ A csomag csak akkor jön létre, amikor a fázisa elindul (YAGNI). A P02-ben csa
 
 ### 5.3 Függőségi szabályok
 1. Runtime assembly soha nem hivatkozik Editor assemblyre.
-2. Az editor modulok (hierarchy, setup, workflow) és a Reload Doctor csak a Core-ra épülnek. Modulok nem hivatkoznak egymásra.
+2. Az editor modulok (hierarchy, setup, workflow) csak a Core-ra épülnek (a Reload Doctor no-go, `D-046`). Modulok nem hivatkoznak egymásra.
 3. A termékek a core-ra, a serialization-re és az inspectorra épülhetnek.
 4. Az opcionális integrációk levél-assemblyk. Version Defines és Define Constraints vezérli őket; a `package.json`-ben nem szerepelnek függőségként.
 5. Nincs körkörös függőség. A `Spikes/` és a `Sandbox/` mappára csomag soha nem hivatkozik.
@@ -118,7 +118,6 @@ flowchart LR
   core[com.nexyl.core]
   ser[com.nexyl.serialization] --> core
   ins[com.nexyl.inspector] --> core
-  rd[com.nexyl.reload-doctor] --> core
   set[com.nexyl.setup] --> core
   wf[com.nexyl.workflow] --> core
   hie[com.nexyl.hierarchy] --> core
@@ -195,6 +194,8 @@ flowchart LR
 Profil betöltése → séma-ellenőrzés és migráció → a projekt aktuális állapotának felmérése → diff → terv (műveletlista) → megjelenítés → megerősítés → napló indítása és mentés a `Library/Nexyl/Setup/Backups/` mappába → atomikus írások → `AssetDatabase.Refresh` → napló lezárása → jelentés. Hiba esetén rollback a mentésből.
 
 ### 7.5 Reload Doctor
+> **P03 kapu: no-go (`D-046`).** A fejezet csak referencia; a P03 mérései: `docs/phases/phase-03-spikes-gate.md` 5.3.
+
 Hatókör kiválasztása → felhasználói assemblyk listája (`CompilationPipeline`) → statikus tagok felderítése (editor-reflection) → kockázati besorolás → találatok → javaslat előnézettel → jóváhagyott javítás → újrafordítás → újrascan. **Nyitott (P03 spike):** hogyan határozzuk meg a forráshelyet (fájl, sor)? Lehetőségek: saját analyzer üzenetei `CompilationPipeline`-ból, vagy szövegelemzés.
 
 ### 7.6 Graph Runtime (P08)
@@ -266,7 +267,7 @@ Szabályok: a cache soha nem igazságforrás, bármikor törölhető, és nem ke
 
 ### 8.7 Életciklus és statikus állapot (`D-011`)
 - Módosítható statikus állapot csak a Core életciklus-szolgáltatásán át regisztrálva lehet, kötelező resettel.
-- **6.3–6.4:** `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` (runtime), `InitializeOnEnterPlayMode` és `AssemblyReloadEvents` (editor).
+- **6.3–6.4** (a `D-045` óta nem célverzió; a következő core-változásnál eltávolítható): `RuntimeInitializeOnLoadMethod(SubsystemRegistration)` (runtime), `InitializeOnEnterPlayMode` és `AssemblyReloadEvents` (editor).
 - **6.5+ és 7:** Lifecycle Management API, `UNITY_6000_5_OR_NEWER` feltétellel elszigetelve (S-12).
 - Type-, MemberInfo- és UnityEngine.Object-hivatkozást tartó cache-t kódkiürítés előtt üríteni kell.
 - A **Sandbox projektek mindig domain reload nélkül futnak** (Enter Play Mode Options), így a hibák azonnal kiderülnek.
@@ -298,7 +299,7 @@ Szabályok: a cache soha nem igazságforrás, bármikor törölhető, és nem ke
 | L3 EditMode | `SerializedObject`-írás, Undo, prefab override, multi-edit, property tree, Setup ideiglenes mappában, Reload Doctor teszt-assemblyn | UTF | lokál (P02-től), CI (`D-026` után) | blokkoló kiadás előtt |
 | L4 PlayMode | Runtime szerializáció, Graph executor, életciklus-reset domain reload nélkül | UTF | lokál, CI | blokkoló kiadás előtt |
 | L5 Build / IL2CPP | Sandbox IL2CPP build és playerben futó tesztek (stripping, AOT) | UTF, batchmode | lokál, CI | blokkoló kiadás előtt |
-| L6 Kompatibilitás | L3–L5 a CI-mátrix minden verzióján | UTF | CI | 6.3 LTS és legújabb: blokkoló; Unity 7: tájékoztató |
+| L6 Kompatibilitás | L3–L5 a CI-mátrix minden verzióján | UTF | CI | 6.6 és a legújabb (6.7 LTS): blokkoló; Unity 7: tájékoztató (`D-045`) |
 | L7 Teljesítmény | NFR-04 költségvetések, regresszió | Performance Testing (csak fejlesztéshez) | lokál, kiadás előtt | figyelmeztető, P06-tól blokkoló |
 | L8 Adatbiztonság | Round-trip, golden file-ok formátumverziónként, fuzz-bemenet, migrációs láncok, sérült bemenet | L1 + L3 | CI | P10-től blokkoló |
 | L9 Kézi / dogfooding | UX-checklist, offline-ellenőrzés, saját játék | checklist | kiadás előtt | blokkoló |
@@ -315,7 +316,7 @@ SemVer csomagonként. Tag-séma: `com.nexyl.core/v0.1.0`. A belső fogyasztás U
 |---|---|---|---|
 | Belső (git URL és tag) | Saját játék | Minden csomag | P02 |
 | Előzetes (`-preview.N`) | Saját játék, korai tesztelők | Kiválasztott csomagok | P04 |
-| Nyilvános ingyenes | P-C | core, reload-doctor | P04 (csatorna: `D-025`) |
+| Nyilvános ingyenes | P-C | – (a Reload Doctor no-go, `D-046`; ingyenes csatorna a P09 előtt nem indul, `D-049`) | – |
 | Fizetős | P-D | graph és az első vertikális modul | P09: Asset Store. UPM, ha a fizetős UPM elérhető és a namespace rendezett; különben `.unitypackage` **[SZOLGÁLTATÓFÜGGŐ]** `A-08`, `A-09` |
 
 ### 10.3 Ágstratégia
@@ -368,7 +369,7 @@ nexyl/
 ```
 
 ## 12. Build és toolchain
-- **Előfeltételek:** Unity Hub és Unity 6.3 LTS (a pontos patch a Sandbox `ProjectVersion.txt` fájljában rögzítve), .NET 10 SDK (`global.json`-ban rögzítve), Git, PowerShell 7, IDE **[FELTÉTELEZÉS]** `A-02`, `A-05`.
+- **Előfeltételek:** Unity Hub és Unity 6000.6 (`D-045`; a pontos patch a Sandbox `ProjectVersion.txt` fájljában rögzítve), .NET 10 SDK (`global.json`-ban rögzítve), Git, PowerShell 7, IDE **[FELTÉTELEZÉS]** `A-02`, `A-05`.
 - **Generátor:** a `tools/build-generators` release buildet készít, a DLL-t a `Packages/com.nexyl.serialization/Runtime/Analyzers/` mappába másolja (`D-041`: az asmdef mappáján belül, különben a Unity nem korlátozza a hatókört). A DLL és a `.meta` a repóba kerül, így a felhasználónak nem kell .NET SDK.
 - **Tiszta forrás ellenőrzése:** a `src/Nexyl.Pure` projekt linkeli a `Pure/` mappák fájljait. Ha egy ilyen fájl Unity-típusra hivatkozik, a dotnet build elbukik, így a szabályt maga a build kényszeríti ki.
 - **Unity-tesztek:** a `tools/run-unity-tests` batchmode-ban futtatja az EditMode és PlayMode teszteket, az eredményt az `artifacts/` mappába írja.

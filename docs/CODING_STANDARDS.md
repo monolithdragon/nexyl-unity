@@ -8,7 +8,7 @@ A szabályok mellett zárójelben a forrásuk áll. A ✅ a helyes, a ❌ a tilt
 ## 1. Nyelvi szint és platform (`D-006`, `ARCHITECTURE.md` 3.)
 
 - **C# 9** (`LangVersion 9`) és csak **.NET Standard 2.1** API.
-- **A Unity 6.3-ban nem támogatott C# 9 elemek tilosak.** Ezeket a dotnet-fordító nem fogja meg, ezért a `ForbiddenApiScanTests` keresi őket:
+- **A Unity 6.x-ben nem támogatott C# 9 elemek tilosak** (a minimum 6000.6, `D-045`). Ezeket a dotnet-fordító nem fogja meg, ezért a `ForbiddenApiScanTests` keresi őket:
   - init-only setter (`init;`)
   - module initializer (`[ModuleInitializer]`)
   - kovariáns visszatérési típus felülírásban
