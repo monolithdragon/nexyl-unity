@@ -94,6 +94,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 
 ### D-007 – Monorepo, csomagonkénti SemVer
 - **Döntés:** egy repó, a `Packages/com.nexyl.*` mappákkal. Minden csomagnak saját verziója és CHANGELOG-ja van. Belső fogyasztás: git URL, `path` és tag (`A-14`).
+- **Megerősítve (2026-11-28, P02-T13):** a git URL `?path=` és `#<csomag>/v<semver>` formában működik (`A-14`).
 - **Indoklás:** egy főnek egy repó a legolcsóbb. Az atomikus, csomagokon átívelő változások így egyszerűek.
 
 ### D-008 – `com.nexyl.*` munkanév
@@ -295,7 +296,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | A-11 | Az NFR-04 teljesítménycéljai kezdeti értékek | [FELTÉTELEZÉS] | Átkalibrálás | P02 referenciamérés |
 | A-12 | A saját játék Unity 6.3 LTS-en vagy újabbon fut | Igazolva | Régebbi verzióhoz a minimumot újra kell gondolni | **2026-11-28 (P02):** a tulajdonos szerint a játék a 6.6-on vagy újabbon fut. A 6.3-as minimum (`D-005`) felülvizsgálata a P03 kapun nyitott pont |
 | A-13 | Az editor UI és a publikus dokumentáció angol | [FELTÉTELEZÉS] | Lokalizációs réteg kell | P04 előtt |
-| A-14 | UPM git-függőség `?path=` és `#tag` paraméterrel monorepóból | [ELLENŐRIZENDŐ: P02] | Csomagonkénti repó vagy registry kell | P02 |
+| A-14 | UPM git-függőség `?path=` és `#tag` paraméterrel monorepóból | **Igazolva (2026-11-28, 6000.6.11f1)** | Csomagonkénti repó vagy registry kell | P02-T13: üres próbaprojektben a `https://github.com/monolithdragon/nexyl-unity.git?path=/Packages/com.nexyl.core#com.nexyl.core/v0.1.0` feloldódott (`source: git`, hash `e6973e3`), a `Nexyl.Core` lefordult, 0 hiba és 0 figyelmeztetés. A `/` jelet tartalmazó tagnév is működik. Privát repónál a Unity git-hívásának nem interaktív hitelesítés kell (K-07). A `D-007` változatlan |
 | A-15 | A `file:` relatív útvonal a manifest mappájához viszonyul | **Igazolva (2026-11-28)** | Útvonal-korrekció | P02-T05: a `Sandbox/UnityLatest/Packages/manifest.json` hivatkozása `file:../../../Packages/com.nexyl.core` (a `Packages/` mappához képest). A `packages-lock.json` szerint `source: local`, a csomag lefordul, és a friss klónban is működik (`verify-clean-import`) |
 | A-16 | A Pipeline-adapter Version Defines-szal feltételesen fordítható | [ELLENŐRIZENDŐ: P03] | Reflection-alapú regisztráció kell (de nem belső API!) | P03 |
 | A-17 | Assemblynkénti `csc.rsp` (warnaserror, nullable) működik csomagban | **Igazolva (2026-11-28, 6000.6.11f1)**; a 6.3-on **[ELLENŐRIZENDŐ: P03]** | Figyelmeztetés-ellenőrzés CI-szkriptből | P02-T11: a `tools/verify-warnings-as-errors.ps1` szerint a CS0219 és a CS8600 hiba lett a `Nexyl.Core`-ban → `D-042` |
