@@ -1,0 +1,7 @@
+{
+  "name": "Spike.Pipeline.Core",
+  "rootNamespace": "Spike.Pipeline",
+  "references": [],
+  "includePlatforms": [ "Editor" ],
+  "autoReferenced": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Spike.Pipeline.Probe",
+  "rootNamespace": "Spike.Pipeline.Probe",
+  "references": [ "Spike.Pipeline.Core", "Spike.Pipeline.Adapter", "Unity.Pipeline", "Unity.Pipeline.Attributes" ],
+  "includePlatforms": [ "Editor" ],
+  "autoReferenced": false,
+  "defineConstraints": [ "NEXYL_HAS_PIPELINE" ],
+  "versionDefines": [
+    { "name": "com.unity.pipeline", "expression": "1.0.0", "define": "NEXYL_HAS_PIPELINE" }
+  ]
+}
