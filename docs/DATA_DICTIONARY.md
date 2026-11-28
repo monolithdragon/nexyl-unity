@@ -138,26 +138,30 @@ Fájlformátum: soronként `időbélyeg | szint | kategória | runId | üzenet`;
 | `data` | objektum | Parancs-specifikus, saját sémaazonosítóval |
 | `diagnostics` | `Diagnostic[]` | – |
 
-### 3.4 Projektprofil (`SetupProfile`) – a formátum (SO vagy JSON) a P05-ben dől el (`U-05`)
-| Mező | Leírás |
-|---|---|
-| `schemaVersion` | Egész szám; a migrációk erre épülnek |
-| `profileId`, `displayName`, `description` | Azonosítás |
-| `folders[]` | Projekt-relatív útvonalak (projektgyökéren belül, T3) |
-| `assemblies[]` | `name`, `rootNamespace`, `folder`, `references[]`, `platforms[]`, `isEditor` |
-| `settings[]` | `key` (támogatott beállítás-azonosító), `value` |
-| `files[]` | `template`, `target`, `mode` (CreateIfMissing, Overwrite, Merge) |
-| `scriptTemplates[]` | Sablonok (csak tokencsere) |
-| `packages[]` | `name`, `version`. **Csak belső build** (`D-029`) |
+### 3.4 Projektprofil (`SetupProfile`) – ScriptableObject-asset (`U-05` lezárva, `D-054`)
+A `SetupProfile` asset és a `ProfileData` (Pure) ugyanazt a modellt írja le. A beépített alapprofil hivatkozása `builtin:default`.
 
-### 3.5 Setup-terv és -művelet (`SetupPlan`, `SetupAction`)
 | Mező | Leírás |
 |---|---|
-| `plan.profileId`, `plan.createdUtc`, `plan.actions[]` | – |
-| `action.kind` | enum `ActionKind`: CreateFolder, CreateFile, ModifyFile, ModifySetting, CreateAssembly, AddPackage (csak belső) |
-| `action.target` | Projekt-relatív útvonal vagy beállítás-azonosító |
-| `action.before` / `action.after` | Rövid összefoglaló vagy hash (a diffhez) |
-| `action.risk` | Low (új fájl), Medium (módosítás), High (felülírás vagy csomagművelet) |
+| `schemaVersion` | Egész szám (jelenleg 1); a migrációk erre épülnek. Újabb verzió: NXL4004 |
+| `profileId`, `displayName` | Azonosítás |
+| `folders[]` | Projekt-relatív útvonalak (projektgyökéren belül, T3); a hiányzó szülőmappák is létrejönnek |
+| `assemblies[]` | `name`, `rootNamespace`, `folder`, `references[]`, `isEditor`; mellé `AssemblyInfo.cs` horgony kerül |
+| `settings[]` | `key` (a `SetupSettingKeys` allowlistje), `value` |
+| `files[]` | `target`, `content`, `mode` (CreateIfMissing, Overwrite). A script templatek is fájlok (`Assets/ScriptTemplates/`). A `Merge` mód nem készült el (`D-054`) |
+| `packages[]` | Csomagnevek. **Ebben a buildben nincs hatásuk** (NXL4007, `D-029`, `D-054`) |
+
+Tokenek: `{{PROJECT_NAME}}`, `{{PROJECT_NAMESPACE}}` (csak tokencsere, kódfuttatás nincs).
+
+### 3.5 Setup-terv és -művelet (`SetupPlan`, `SetupAction`; JSON: `nexyl.setup-plan/1`, `nexyl.setup-apply/1`)
+| Mező | Leírás |
+|---|---|
+| `plan.profileId`, `plan.createdUtc`, `plan.actionCount`, `plan.actions[]` | – |
+| `action.kind` | enum `ActionKind`: CreateFolder, CreateFile, ModifyFile, ModifySetting, CreateAssembly (az AddPackage nem készült el, `D-054`) |
+| `action.target` | Projekt-relatív útvonal vagy beállításkulcs |
+| `action.before` / `action.after` | Fájlnál `fnv1a64:<hex>` tartalomhash, beállításnál az érték |
+| `action.risk` | Low (új), Medium (beállítás), High (fájl felülírása) |
+| `apply.applied`, `apply.rolledBack`, `apply.plan` | Az alkalmazás jelentése |
 
 ### 3.6 Statikus találat (`StaticFinding`, Reload Doctor)
 | Mező | Leírás |

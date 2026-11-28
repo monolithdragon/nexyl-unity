@@ -1,0 +1,19 @@
+{
+  "name": "com.nexyl.setup",
+  "displayName": "Nexyl Setup",
+  "version": "0.1.0",
+  "unity": "6000.6",
+  "description": "Versioned project profiles: folders, assembly definitions, project files and supported project settings. Every change is planned first (dry-run), applied only after confirmation, atomically, with a backup and rollback. Runs from the editor and as a command. Editor only, no third-party dependencies.",
+  "keywords": [
+    "nexyl",
+    "setup",
+    "editor",
+    "tooling"
+  ],
+  "author": {
+    "name": "Nexyl"
+  },
+  "dependencies": {
+    "com.nexyl.core": "0.1.0"
+  }
+}

@@ -55,7 +55,7 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | U-02 | A fejlesztői gép OS-e és a heti időkeret | Platformfüggetlen szkriptek; 1 FTE (`A-01`, `A-02`) | Tulajdonos | **Lezárva 2026-11-28:** Windows 11; 1 FTE (alapértelmezés) |
 | U-03 | Unity-licenc típusa | Personal (`A-04`), `D-026` A | Tulajdonos | **Lezárva 2026-11-28:** Personal (felmérés) |
 | U-04 | A globális Nexyl-inspector mechanizmusa publikus API-val | Opt-in tartalék | P06 spike | P06 |
-| U-05 | A Setup-profil formátuma (ScriptableObject vagy JSON) | – | P05 | P05 |
+| U-05 | A Setup-profil formátuma (ScriptableObject vagy JSON) | – | P05 | **Lezárva 2026-11-28 (P05-T07):** ScriptableObject (`SetupProfile`), mellette a kódban definiált `builtin:default` (`D-054`) |
 | U-06 | A Reload Doctor forráshely-meghatározása | – | P03 spike | **Lezárva 2026-11-28:** szöveges index a `CompilationPipeline` forrásfájljain (29/29 pontos), vagy a Unity UAL-üzenetei. A termék no-go (`D-046`) |
 | U-07 | Hierarchy-backend és verzióhatár | Régi callback | P03 spike | **Lezárva 2026-11-28:** elsődleges a `Unity.Hierarchy.Editor.HierarchyWindow` API (6.6+, a 7-en azonos), a tartalék a `hierarchyWindowItemByEntityIdOnGUI`; az `int`-es callback nem használható (K-12) |
 | U-08 | A Pipeline assembly neve, a `[CliCommand]` regisztráció stabilitása | Az adapter kimarad | P03 spike | **Lezárva 2026-11-28:** `Unity.Pipeline.Attributes` (`Unity.Pipeline.Commands` névtér), 1.0.1; a regisztráció automatikus (`CommandRegistry`) |

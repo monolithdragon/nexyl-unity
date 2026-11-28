@@ -67,6 +67,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-051 | 2026-11-28 | Fázissorrend a P03 után: P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12 | Javasolt (P03 kapu) |
 | D-052 | 2026-11-28 | A Nexyl saját statikus állapota a Unity statikus analyzereivel (UAL) összhangban: `[NoAutoStaticsCleanup]` | Javasolt (P03 kapu; megvalósítás a P05 elején) |
 | D-053 | 2026-11-28 | P05 indítás: az indítókérdések alapértelmezései, FR-CORE-09 nélkül, batchmode-os parancsfuttatás | Javasolt **[FELTÉTELEZÉS]** (a tulajdonos a tervet jóváhagyta, a kérdésekre nem válaszolt) |
+| D-054 | 2026-11-28 | Setup: ScriptableObject-profil és beépített alapprofil; az FR-SET-04 és a `Merge` fájlmód nem készül el a P05-ben | Javasolt |
 
 ## 2. Részletek
 
@@ -436,6 +437,23 @@ Jelölések: lásd `PROJECT_STATE.md`.
   7. Az FR-CORE-09 (beállítás-szkópok) nem része a P05-nek. A Setup-profil és a konstans-konfiguráció ScriptableObject-asset, így nem kell hozzá szkóp-szolgáltatás. Ha később kell, külön döntés jön.
   8. A Pipeline nélküli gépi parancsfuttatás (FR-SET-05, FR-AGT-01) a Unity batchmode `-executeMethod` belépési pontján és egy `tools/` szkripten át történik. Ez nem önálló CLI-termék, ezért nem ütközik a `D-035`-tel.
 - **Felülvizsgálat:** ha a tulajdonos bármelyik pontra válaszol, az új döntés felváltja az adott pontot.
+
+### D-054 – Setup: profilformátum és hatókör
+- **Státusz:** Javasolt (P05-T07, 2026-11-28). Lezárja az U-05-öt.
+- **Kontextus:** a profil formátuma nyitott volt (U-05; alapértelmezés: ScriptableObject, `D-053` 3.). A ROADMAP P05 1. feltétele szerint egy új, üres projektnek profillal beállíthatónak kell lennie, akkor is, ha még nincs benne profil-asset. Az FR-SET-04 (csomag hozzáadása) opcionális, és csak belső buildben engedett (`D-029`).
+- **Opciók:**
+  | | A: csak JSON-fájl | **B: ScriptableObject + beépített alapprofil (ajánlott)** | C: SO és JSON import/export |
+  |---|---|---|---|
+  | Előny | Diffelhető, gépi szerkesztés | Unity-natív (Inspector, Undo, GUID); a `builtin:default` profil-asset nélkül is fut | Mindkét világ |
+  | Hátrány | Saját JSON-olvasó kell (`D-002`, a `JsonUtility` nem kezel szótárt) | Az SO YAML-ja nehezebben szerkeszthető kézzel | Két formátum karbantartása |
+  | Kockázat | Közepes | Alacsony | Közepes (formátum-eltérés) |
+- **Döntés:**
+  1. A profil `SetupProfile` ScriptableObject. A tervező csak a Unity-független `ProfileData`-t látja, így egy későbbi JSON-forrás a tervező módosítása nélkül hozzáadható.
+  2. A `builtin:default` profil kódban van definiálva. Ez az alapértelmezett `profile` argumentum.
+  3. **Az FR-SET-04 nem készül el a P05-ben.** A profil `packages[]` mezője megmarad, de NXL4007 figyelmeztetést ad. A Package Manager `Client.Add` aszinkron, a blokkoló várakozás editorban kockázatos, és a dogfooding-szabály (`D-004`) szerint még nincs rá igazolt igény.
+  4. A `Merge` fájlmód sem készül el (`CreateIfMissing` és `Overwrite` van). A script templatek egyszerű fájlbejegyzések.
+  5. Minden létrehozott asmdef mellé `AssemblyInfo.cs` horgony kerül. A Unity különben figyelmeztet („will not be compiled, because it has no scripts”), és a konzol nem lenne tiszta (`D-015`).
+- **Következmény:** az FR-SET-04 és a `Merge` a ROADMAP 3. fejezetébe kerül opcionális tételként.
 
 ## 3. Feltételezések
 

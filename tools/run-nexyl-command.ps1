@@ -42,8 +42,11 @@ $log = Join-Path $artifacts "$Command.log"
 $unityArgs = @('-batchmode', '-nographics', '-projectPath', $projectPath, '-logFile', $log,
     '-executeMethod', 'Nexyl.Core.Editor.Commands.CommandLineEntry.Run',
     '-nexylCommand', $Command, '-nexylResult', $resultRelative)
+# With powershell -File, "-Arg a=1,b=2" arrives as one string, so split on ',' here (values cannot contain ',').
 foreach ($item in $Arg) {
-    if ($item) { $unityArgs += @('-nexylArg', $item) }
+    foreach ($part in $item.Split(',')) {
+        if ($part.Trim()) { $unityArgs += @('-nexylArg', $part.Trim()) }
+    }
 }
 
 $exitCode = Invoke-NexylUnity -UnityPath $unity -Arguments $unityArgs -TimeoutMinutes $TimeoutMinutes
