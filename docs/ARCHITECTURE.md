@@ -351,7 +351,7 @@ nexyl/
 │  │  ├─ Tests/Editor/  Tests/Runtime/
 │  │  ├─ Documentation~/  Samples~/
 │  ├─ com.nexyl.serialization/
-│  │  ├─ Runtime/  Analyzers/ (generátor-DLL + .meta, RoslynAnalyzer label)  Editor/  Tests/
+│  │  ├─ Runtime/ (Nexyl.Serialization.asmdef, Analyzers/: generátor-DLL + .meta, RoslynAnalyzer label; D-041)  Editor/  Tests/
 │  └─ com.nexyl.<további>/        # a saját fázisában jön létre
 ├─ src/                           # csak dotnet-projektek (Unity nem látja)
 │  ├─ Nexyl.Serialization.Generator/   # netstandard2.0, Microsoft.CodeAnalysis.CSharp 4.3
@@ -369,7 +369,7 @@ nexyl/
 
 ## 12. Build és toolchain
 - **Előfeltételek:** Unity Hub és Unity 6.3 LTS (a pontos patch a Sandbox `ProjectVersion.txt` fájljában rögzítve), .NET 10 SDK (`global.json`-ban rögzítve), Git, PowerShell 7, IDE **[FELTÉTELEZÉS]** `A-02`, `A-05`.
-- **Generátor:** a `tools/build-generators` release buildet készít, a DLL-t a `Packages/com.nexyl.serialization/Analyzers/` mappába másolja. A DLL és a `.meta` a repóba kerül, így a felhasználónak nem kell .NET SDK.
+- **Generátor:** a `tools/build-generators` release buildet készít, a DLL-t a `Packages/com.nexyl.serialization/Runtime/Analyzers/` mappába másolja (`D-041`: az asmdef mappáján belül, különben a Unity nem korlátozza a hatókört). A DLL és a `.meta` a repóba kerül, így a felhasználónak nem kell .NET SDK.
 - **Tiszta forrás ellenőrzése:** a `src/Nexyl.Pure` projekt linkeli a `Pure/` mappák fájljait. Ha egy ilyen fájl Unity-típusra hivatkozik, a dotnet build elbukik, így a szabályt maga a build kényszeríti ki.
 - **Unity-tesztek:** a `tools/run-unity-tests` batchmode-ban futtatja az EditMode és PlayMode teszteket, az eredményt az `artifacts/` mappába írja.
 - **CI:** `ci-dotnet` (L0–L2, minden pushra), `ci-unity` (L3–L6, a `D-026` után), `release` (tagre: validáció és artefaktumok).

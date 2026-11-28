@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Roslyn source generator shipped in com.nexyl.serialization as a prebuilt DLL (the allowed exception, D-012).
+    Unity requires netstandard2.0 and Microsoft.CodeAnalysis 4.3 (ARCHITECTURE.md 3., S-05).
+    Built only through tools/build-generators.ps1; never edit the DLL by hand.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>Nexyl.Serialization.Generator</AssemblyName>
+    <RootNamespace>Nexyl.Serialization.Generator</RootNamespace>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsPackable>false</IsPackable>
+    <Version>0.1.0</Version>
+    <!-- No PDB: keeps the DLL byte-for-byte reproducible and free of machine paths. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.1" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nexyl.Generator.Tests" />
+  </ItemGroup>
+</Project>

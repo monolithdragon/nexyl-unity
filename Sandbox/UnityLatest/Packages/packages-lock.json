@@ -6,6 +6,14 @@
       "source": "local",
       "dependencies": {}
     },
+    "com.nexyl.serialization": {
+      "version": "file:../../../Packages/com.nexyl.serialization",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.nexyl.core": "0.1.0"
+      }
+    },
     "com.unity.ext.nunit": {
       "version": "2.1.0",
       "depth": 1,
@@ -41,6 +49,12 @@
     "com.unity.modules.animation": {
       "version": "1.0.0",
       "depth": 1,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.audio": {
+      "version": "1.0.0",
+      "depth": 0,
       "source": "builtin",
       "dependencies": {}
     },

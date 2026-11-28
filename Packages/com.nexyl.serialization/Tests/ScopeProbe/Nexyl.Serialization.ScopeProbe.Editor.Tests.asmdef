@@ -1,0 +1,24 @@
+{
+  "name": "Nexyl.Serialization.ScopeProbe.Editor.Tests",
+  "rootNamespace": "Nexyl.Serialization.ScopeProbe.Editor.Tests",
+  "references": [
+    "Nexyl.Core",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

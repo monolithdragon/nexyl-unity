@@ -1,0 +1,16 @@
+{
+  "name": "Nexyl.Serialization",
+  "rootNamespace": "Nexyl.Serialization",
+  "references": [
+    "Nexyl.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

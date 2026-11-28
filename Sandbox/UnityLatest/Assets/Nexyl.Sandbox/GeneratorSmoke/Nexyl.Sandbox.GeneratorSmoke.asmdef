@@ -1,0 +1,16 @@
+{
+  "name": "Nexyl.Sandbox.GeneratorSmoke",
+  "rootNamespace": "Nexyl.Sandbox.GeneratorSmoke",
+  "references": [
+    "Nexyl.Serialization"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

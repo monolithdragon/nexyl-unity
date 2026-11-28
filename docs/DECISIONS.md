@@ -54,6 +54,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-038 | 2026-11-28 | A repó: privát `monolithdragon/nexyl-unity` | Elfogadva (tulajdonos) |
 | D-039 | 2026-11-28 | Stabil hash: FNV-1a 64 bit UTF-8-on, fagyasztva | Javasolt |
 | D-040 | 2026-11-28 | Naplózás: a sinkek a kódtartomány élettartamáig élnek, play mode-belépéskor csak a szintbeállítás resetelődik | Javasolt |
+| D-041 | 2026-11-28 | A generátor-DLL helye a `Runtime/Analyzers/` mappa, a generátor maga is ellenőrzi a hivatkozást; a DLL reprodukálható | Javasolt (módosítja az `ARCHITECTURE.md` 11. fejezetét) |
 
 ## 2. Részletek
 
@@ -252,7 +253,18 @@ Jelölések: lásd `PROJECT_STATE.md`.
 - **Indoklás:** a sinkek eltávolítása minden play mode-belépéskor elveszítené az editor-időben telepített fájl- és memória-sinket, és bonyolult újratelepítési sorrendet igényelne.
 - **Halasztva (P04, a beállítás-szkópokkal és a parancsréteggel):** a kategóriánkénti szintek mentése a `UserSettings/` mappába, és az ambiens `runId` beállítása.
 
-## 3. Feltételezések
+### D-041 – A generátor-DLL helye és hatóköre
+- **Státusz:** Javasolt (P02-T07). Módosítja az `ARCHITECTURE.md` 11. fejezetének fáját: az `Analyzers/` a csomaggyökér helyett a `Runtime/` alatt van.
+- **Döntés:**
+  1. **Hely:** a `Nexyl.Serialization.Generator.dll` a `Packages/com.nexyl.serialization/Runtime/Analyzers/` mappában van, a `Nexyl.Serialization.asmdef` mappáján belül. A Unity csak akkor korlátozza az analyzert az assemblyre és a rá hivatkozókra, ha a DLL az asmdef mappájában vagy annak almappájában van (S-06). A csomaggyökérben (asmdef nélkül) a hatókör nem lenne korlátozva.
+  2. **Önellenőrzés:** a generátor csak akkor generál kódot, ha a fordítás hivatkozik a `Nexyl.Serialization`-re, és magába a `Nexyl.Serialization`-be sem generál. Ez az `Assets/` alóli telepítésnél (`D-028`) is véd.
+  3. **A `.meta` kézzel készül és rögzített:** GUID `c5d4a94873d84ddc887643ef92adf2d7`, `RoslynAnalyzer` label, minden platform kikapcsolva. A DLL-t csak a `tools/build-generators.ps1` írja felül.
+  4. **Reprodukálhatóság:** Deterministic, `PathMap` és `DebugType=none` mellett a DLL tiszta buildből is bájtra azonos. A `-Verify` ezt ellenőrzi, a build-szkript pedig elutasítja, ha gépi útvonal került a DLL-be.
+- **Bizonyíték (2026-11-28, 6000.6.11f1):**
+  - A Bee-fordítási paraméterek szerint csak a `Nexyl.Serialization`, a `Nexyl.Serialization.Editor.Tests` és a `Nexyl.Sandbox.GeneratorSmoke` kapja meg az analyzert.
+  - A pozitív és negatív L3-teszt zöld, és az IL2CPP playerben fut a generált kód.
+
+
 
 | ID | Feltételezés | Típus | Mi történik, ha téves | Ellenőrzés |
 |---|---|---|---|---|
