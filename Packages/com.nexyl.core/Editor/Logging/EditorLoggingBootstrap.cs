@@ -16,7 +16,7 @@ namespace Nexyl.Core.Editor.Logging
         internal const string MemorySinkId = "nexyl.memory";
 
         [InitializeOnLoadMethod]
-        private static void Install()
+        internal static void Install()
         {
             // Application.dataPath is <project>/Assets, so the parent is the project root (D-019: writes stay inside it).
             var projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
