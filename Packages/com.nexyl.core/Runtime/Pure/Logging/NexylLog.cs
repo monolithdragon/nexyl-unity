@@ -14,6 +14,10 @@ namespace Nexyl.Core.Logging
     /// Sinks live for the whole code domain and survive play mode changes; add them idempotently with a stable id.
     /// Level settings are reset on every play mode entry (<see cref="ResetConfiguration"/>).
     /// </remarks>
+#if UNITY_6000_5_OR_NEWER
+    // Static state is reset by NexylLifecycle, not by Unity (D-052, K-09).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class NexylLog
     {
         /// <summary>The minimum level after <see cref="ResetConfiguration"/>.</summary>

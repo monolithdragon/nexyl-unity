@@ -19,6 +19,10 @@ namespace Nexyl.Core.Lifecycle
     /// <para>Registering the same owner again replaces its callback, so register from a hook that runs on every load.</para>
     /// <para>This service is the only allowed holder of static callback lists; its registrations live for the code domain.</para>
     /// </remarks>
+#if UNITY_6000_5_OR_NEWER
+    // Static state is reset by NexylLifecycle, not by Unity (D-052, K-09).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class NexylLifecycle
     {
         /// <summary>Log category of the lifecycle service.</summary>

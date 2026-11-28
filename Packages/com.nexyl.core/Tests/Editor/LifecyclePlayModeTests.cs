@@ -11,6 +11,8 @@ namespace Nexyl.Core.Editor.Tests
     /// FR-CORE-03 mandatory pattern (ARCHITECTURE.md 8.7): after two consecutive play mode entries without
     /// domain reload, no state is left over.
     /// </summary>
+    // The test resets its own static state through NexylLifecycle (D-052).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal sealed class LifecyclePlayModeTests
     {
         private const string Owner = "Nexyl.Core.Editor.Tests.LifecyclePlayModeTests";

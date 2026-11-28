@@ -418,6 +418,11 @@ Jelölések: lásd `PROJECT_STATE.md`.
   | Előny | Egy sor | Kifejezi a valóságot: a resetet a `NexylLifecycle` végzi; a Unity eszközei is értik | Nincs statikus állapot |
   | Hátrány | Elfedi a valódi hibákat | A `Pure/` kód dotnet alatt is fordul, ezért feltételes fordítás kell | Nagy munka, kevés haszon |
 - **Döntés:** B. A `Pure/` fájlokban az attribútum `#if UNITY_6000_5_OR_NEWER` mögé kerül, mert ezt a dotnet nem definiálja. Hogy a típusra vagy az egyes tagokra kell-e tenni, azt a P05-ben fordítással kell eldönteni: a `Unity.Analyzers.LongLiving` egyik üzenete a tagszintű elhelyezést kéri **[ELLENŐRIZENDŐ: P05]**. Új statikus tagnál ez kötelező minta lesz (a `CODING_STANDARDS.md` a P05-ben frissül).
+- **Megvalósítva és igazolva (2026-11-28, P05-T01):**
+  - **Típusszintű elhelyezés.** A UAL0010 üzenete a típust nevezi meg („A type … must have … attribute”), a 6000.6.11f1 és a 7000.0.0a22 is elfogadja a típusra tett `[NoAutoStaticsCleanup]`-ot. Tagszintű elhelyezés nem kell. Az **[ELLENŐRIZENDŐ: P05]** lezárva.
+  - **Piros:** `Spikes/p03-unity7/run-spike.ps1 -Name p05-t01-red` → `importExit=1`, 15 egyedi UAL0010/0013 hiba a `Nexyl.Core`-ban; a dotnet `StaticsCleanupAttributeScanTests` 5 típust jelzett.
+  - **Zöld:** `… -Name p05-t01-green -SkipIl2Cpp` → 0 UAL, 0 Nexyl-diagnosztika, mind a 10 Nexyl-assembly fordul; a megmaradt hiba csak a `com.unity.ide.rider` 3.1.0 (K-10, P05-T02). A 6.6-on EditMode 17/17, PlayMode 5/5; dotnet 96 + 7.
+  - A szabály a `CODING_STANDARDS.md` 7. fejezetében van, és a dotnet-teszt kikényszeríti.
 
 ### D-053 – P05 indítás és az indítókérdések
 - **Státusz:** Javasolt **[FELTÉTELEZÉS]**. A tulajdonos 2026-11-28-án jóváhagyta a P05 tervét, a handoff 6. fejezetének kérdéseire nem válaszolt, ezért a dokumentált alapértelmezések érvényesek.

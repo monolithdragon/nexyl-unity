@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - Performance baseline tests (category `Performance`, excluded by default).
 
+### Fixed
+- Unity 7 compatibility: `NexylLog`, `NexylLifecycle`, `RotatingFileLogSink` and the internal lifecycle hooks declare `[NoAutoStaticsCleanup]`, because their static state is reset by `NexylLifecycle`. The Unity 7 UAL0010/UAL0013 analyzers no longer break the build.
+
 ### Changed
 - `EditorLoggingBootstrap.Install` is internal (it was private) so that the performance tests can call it. No public API change.
 

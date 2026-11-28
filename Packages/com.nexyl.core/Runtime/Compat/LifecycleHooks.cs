@@ -16,6 +16,8 @@ namespace Nexyl.Core.Lifecycle
     /// <para>The class is <c>partial</c> because Unity 6.5+ generates the registration of lifecycle methods into
     /// the declaring type (compiler error UAC0031 otherwise, KNOWN_ISSUES K-06).</para>
     /// </remarks>
+    // Immutable profiler markers only; the lifecycle state lives in NexylLifecycle (D-052).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal static partial class LifecycleHooks
     {
         private static readonly ProfilerMarker ResetMarker = new ProfilerMarker("Nexyl.Core.Lifecycle.Reset");

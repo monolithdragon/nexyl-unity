@@ -10,6 +10,10 @@ namespace Nexyl.Core.Logging
     /// <see cref="Write"/> only queues the formatted line; <see cref="Flush"/> appends the queue to disk.
     /// The owner must call <see cref="Flush"/> regularly (for example once per editor update) and before code unloads.
     /// </summary>
+#if UNITY_6000_5_OR_NEWER
+    // Static state is reset by NexylLifecycle, not by Unity (D-052, K-09).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public sealed class RotatingFileLogSink : ILogSink
     {
         /// <summary>Default size limit of one file in bytes.</summary>

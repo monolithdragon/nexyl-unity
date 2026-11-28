@@ -108,10 +108,12 @@ UnityEngine.Debug.Log(message);
 - A statikus konstruktornak nem lehet mellékhatása. Konstans és `static readonly` érték megengedett, ha immutábilis.
 - A `Type`-, `MemberInfo`- és `UnityEngine.Object`-hivatkozást tartó cache-t kódkiürítés előtt üríteni kell.
 - **Kötelező tesztminta:** két egymást követő play mode-belépés után nincs maradék állapot.
+- **UAL-megfelelés (`D-052`, K-09):** minden típus, amelynek statikus mezője (a `const` kivételével), statikus auto-property-je vagy statikus eseménye van, **típusszinten** `[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]` jelölést kap. A resetet a `NexylLifecycle` végzi, nem a Unity. A `Pure/` fájlokban az attribútum `#if UNITY_6000_5_OR_NEWER` mögött áll, mert a dotnet ezt a szimbólumot nem definiálja. Az `[AutoStaticsCleanup]` csak `partial` típuson megengedett (K-01), és a Nexyl-kód nem használja. A UAL-t `-nowarn`-nal elnémítani tilos. Ellenőrzi: `StaticsCleanupAttributeScanTests` (dotnet).
 - A Unity 6.5+ Lifecycle Management attribútumait (`[OnCodeUnloading]` stb.) csak `partial` típusban szabad használni (UAC0031, `KNOWN_ISSUES.md` K-06). Ezek a `Compat/` mappába kerülnek.
 
 ```csharp
 // ✅
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 internal static class RecentItems
 {
     private static readonly List<string> Items = new List<string>();
