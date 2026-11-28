@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles every Packages/**/Pure/** source file outside Unity (D-014).
+    There are no Unity references here, so a Unity type in a Pure/ file fails this build.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Nexyl.Pure</AssemblyName>
+    <RootNamespace>Nexyl</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);NEXYL_PURE;NEXYL_LOG_VERBOSE</DefineConstants>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(NexylRepoRoot)/Packages/**/Pure/**/*.cs" LinkBase="Packages" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nexyl.Pure.Tests" />
+  </ItemGroup>
+</Project>
