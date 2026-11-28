@@ -55,6 +55,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-039 | 2026-11-28 | Stabil hash: FNV-1a 64 bit UTF-8-on, fagyasztva | Javasolt |
 | D-040 | 2026-11-28 | Naplózás: a sinkek a kódtartomány élettartamáig élnek, play mode-belépéskor csak a szintbeállítás resetelődik | Javasolt |
 | D-041 | 2026-11-28 | A generátor-DLL helye a `Runtime/Analyzers/` mappa, a generátor maga is ellenőrzi a hivatkozást; a DLL reprodukálható | Javasolt (módosítja az `ARCHITECTURE.md` 11. fejezetét) |
+| D-042 | 2026-11-28 | Figyelmeztetés = hiba: assemblynkénti `csc.rsp`, kiegészítve a tiszta import naplóelemzésével | Javasolt |
 
 ## 2. Részletek
 
@@ -266,6 +267,19 @@ Jelölések: lásd `PROJECT_STATE.md`.
 
 
 
+### D-042 – Figyelmeztetés = hiba a Unity-assemblykben (P02-T11, `A-17`)
+- **Státusz:** Javasolt.
+- **Döntés:**
+  1. Minden Nexyl-asmdef mellett `csc.rsp` áll (`-warnaserror+` és `-nullable:enable`). Ez a csomagokra, a tesztekre és a Sandbox-assemblykre is vonatkozik. Új asmdef nem kerülhet be `csc.rsp` nélkül.
+  2. Kiegészítő kapu: a `tools/verify-clean-import.ps1` friss klónban megnyitja a Sandboxot, és a naplóból keres fordítói és Console-hibát és -figyelmeztetést. Ez a Unity-eredetű (nem fordítói) figyelmeztetéseket is megfogja, ha van managed stack trace-ük.
+  3. A `tools/verify-warnings-as-errors.ps1` megismételhető próba. A P03-ban a 6.3 LTS-en is le kell futtatni.
+- **Bizonyíték (2026-11-28, 6000.6.11f1):**
+  - A csomag-assemblyben (`Nexyl.Core`) a CS0219 és a CS8600 is hibaként jelent meg, a próba után pedig tiszta lett a fordítás.
+  - A Bee-fordítási paraméterekben megjelenik a `-warnaserror+` és a `-nullable:enable`.
+- **Elvetett opció:** csak naplóelemzés. Ez lassabb visszajelzést ad, és a hiba nem állítja meg a fordítást.
+
+## 3. Feltételezések
+
 | ID | Feltételezés | Típus | Mi történik, ha téves | Ellenőrzés |
 |---|---|---|---|---|
 | A-01 | 1 fejlesztő, kb. 1 FTE | [FELTÉTELEZÉS] | A becslések arányosan nőnek | **2026-11-28 (P02):** nincs eltérő válasz → az alapértelmezés (1 FTE) érvényes **[FELTÉTELEZÉS]** |
@@ -282,9 +296,9 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | A-12 | A saját játék Unity 6.3 LTS-en vagy újabbon fut | Igazolva | Régebbi verzióhoz a minimumot újra kell gondolni | **2026-11-28 (P02):** a tulajdonos szerint a játék a 6.6-on vagy újabbon fut. A 6.3-as minimum (`D-005`) felülvizsgálata a P03 kapun nyitott pont |
 | A-13 | Az editor UI és a publikus dokumentáció angol | [FELTÉTELEZÉS] | Lokalizációs réteg kell | P04 előtt |
 | A-14 | UPM git-függőség `?path=` és `#tag` paraméterrel monorepóból | [ELLENŐRIZENDŐ: P02] | Csomagonkénti repó vagy registry kell | P02 |
-| A-15 | A `file:` relatív útvonal a manifest mappájához viszonyul | [ELLENŐRIZENDŐ: P02] | Útvonal-korrekció | P02 |
+| A-15 | A `file:` relatív útvonal a manifest mappájához viszonyul | **Igazolva (2026-11-28)** | Útvonal-korrekció | P02-T05: a `Sandbox/UnityLatest/Packages/manifest.json` hivatkozása `file:../../../Packages/com.nexyl.core` (a `Packages/` mappához képest). A `packages-lock.json` szerint `source: local`, a csomag lefordul, és a friss klónban is működik (`verify-clean-import`) |
 | A-16 | A Pipeline-adapter Version Defines-szal feltételesen fordítható | [ELLENŐRIZENDŐ: P03] | Reflection-alapú regisztráció kell (de nem belső API!) | P03 |
-| A-17 | Assemblynkénti `csc.rsp` (warnaserror, nullable) működik csomagban | [ELLENŐRIZENDŐ: P02] | Figyelmeztetés-ellenőrzés CI-szkriptből | P02 |
+| A-17 | Assemblynkénti `csc.rsp` (warnaserror, nullable) működik csomagban | **Igazolva (2026-11-28, 6000.6.11f1)**; a 6.3-on **[ELLENŐRIZENDŐ: P03]** | Figyelmeztetés-ellenőrzés CI-szkriptből | P02-T11: a `tools/verify-warnings-as-errors.ps1` szerint a CS0219 és a CS8600 hiba lett a `Nexyl.Core`-ban → `D-042` |
 | A-18 | A GTK és a Unity-csomagok licence engedi a függőséget fizetős termékben | [ELLENŐRIZENDŐ: P03] | Más gráf-szerkesztő stratégia | P03 |
 | A-19 | Publikus API-val megoldható a globális Nexyl-inspector | [ELLENŐRIZENDŐ: P06] | Opt-in modell (alaposztály vagy attribútum) | P06 spike |
 | A-20 | A „Nexyl” név szabadon használható (védjegy, domain) | [ELLENŐRIZENDŐ: P03] | Névváltás | P03 |
