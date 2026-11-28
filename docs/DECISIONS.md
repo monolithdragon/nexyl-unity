@@ -66,6 +66,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-050 | 2026-11-28 | Első vertikális modul: dialógus- és narratívagráf (FR-GR-04), feltételesen | Javasolt (P03 kapu; a P08 elején megerősítendő) |
 | D-051 | 2026-11-28 | Fázissorrend a P03 után: P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12 | Javasolt (P03 kapu) |
 | D-052 | 2026-11-28 | A Nexyl saját statikus állapota a Unity statikus analyzereivel (UAL) összhangban: `[NoAutoStaticsCleanup]` | Javasolt (P03 kapu; megvalósítás a P05 elején) |
+| D-053 | 2026-11-28 | P05 indítás: az indítókérdések alapértelmezései, FR-CORE-09 nélkül, batchmode-os parancsfuttatás | Javasolt **[FELTÉTELEZÉS]** (a tulajdonos a tervet jóváhagyta, a kérdésekre nem válaszolt) |
 
 ## 2. Részletek
 
@@ -417,6 +418,19 @@ Jelölések: lásd `PROJECT_STATE.md`.
   | Előny | Egy sor | Kifejezi a valóságot: a resetet a `NexylLifecycle` végzi; a Unity eszközei is értik | Nincs statikus állapot |
   | Hátrány | Elfedi a valódi hibákat | A `Pure/` kód dotnet alatt is fordul, ezért feltételes fordítás kell | Nagy munka, kevés haszon |
 - **Döntés:** B. A `Pure/` fájlokban az attribútum `#if UNITY_6000_5_OR_NEWER` mögé kerül, mert ezt a dotnet nem definiálja. Hogy a típusra vagy az egyes tagokra kell-e tenni, azt a P05-ben fordítással kell eldönteni: a `Unity.Analyzers.LongLiving` egyik üzenete a tagszintű elhelyezést kéri **[ELLENŐRIZENDŐ: P05]**. Új statikus tagnál ez kötelező minta lesz (a `CODING_STANDARDS.md` a P05-ben frissül).
+
+### D-053 – P05 indítás és az indítókérdések
+- **Státusz:** Javasolt **[FELTÉTELEZÉS]**. A tulajdonos 2026-11-28-án jóváhagyta a P05 tervét, a handoff 6. fejezetének kérdéseire nem válaszolt, ezért a dokumentált alapértelmezések érvényesek.
+- **Döntés:**
+  1. A P03 kapu döntései (`D-045`…`D-052`) „Javasolt” státuszban érvényesek (`D-024`).
+  2. Nincs fájdalomnapló és nincs top 3 lista (U-01). A Workflow sorrendje a ROADMAP-é: FR-WF-01 → 02 → 03. A P05-T06 naplósablont ad, és két hét naplózást indít.
+  3. A Setup-profil formátuma ScriptableObject (U-05): Unity-natív, Undo és Inspector jár hozzá. A végleges lezárás a P05-T07-ben, bizonyítékkal.
+  4. A Unity 7 Preview még nem jelent meg (S-34 újraellenőrizve, S-41). A `Sandbox/Unity7` a 7000.0.0a22-n fut, tájékoztató jelleggel.
+  5. A `com.nexyl.serialization` tagje a P05 végén készül, a core-ral együtt.
+  6. A saját játék projektjének útvonala nem ismert: a P05-T09 bemásolható telepítési utasítás, és a 4. befejezési feltétel nyitva marad.
+  7. Az FR-CORE-09 (beállítás-szkópok) nem része a P05-nek. A Setup-profil és a konstans-konfiguráció ScriptableObject-asset, így nem kell hozzá szkóp-szolgáltatás. Ha később kell, külön döntés jön.
+  8. A Pipeline nélküli gépi parancsfuttatás (FR-SET-05, FR-AGT-01) a Unity batchmode `-executeMethod` belépési pontján és egy `tools/` szkripten át történik. Ez nem önálló CLI-termék, ezért nem ütközik a `D-035`-tel.
+- **Felülvizsgálat:** ha a tulajdonos bármelyik pontra válaszol, az új döntés felváltja az adott pontot.
 
 ## 3. Feltételezések
 
