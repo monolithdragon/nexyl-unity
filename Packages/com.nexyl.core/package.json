@@ -1,0 +1,16 @@
+{
+  "name": "com.nexyl.core",
+  "displayName": "Nexyl Core",
+  "version": "0.1.0",
+  "unity": "6000.3",
+  "description": "Foundation of the Nexyl framework: logging, diagnostics, lifecycle management for code without domain reload, stable hashing and package path resolution. No third-party dependencies, works fully offline.",
+  "keywords": [
+    "nexyl",
+    "framework",
+    "editor",
+    "tooling"
+  ],
+  "author": {
+    "name": "Nexyl"
+  }
+}
