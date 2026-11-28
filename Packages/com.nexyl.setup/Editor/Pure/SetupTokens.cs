@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Nexyl.Core.Editor.Text;
 
 namespace Nexyl.Setup.Editor
 {
@@ -62,36 +63,7 @@ namespace Nexyl.Setup.Editor
         /// </summary>
         /// <param name="projectName">The project folder name.</param>
         /// <returns>A valid namespace identifier; <c>Game</c> when nothing is left.</returns>
-        public static string ToNamespace(string projectName)
-        {
-            var builder = new StringBuilder(projectName.Length);
-            var upperNext = true;
-            for (var i = 0; i < projectName.Length; i++)
-            {
-                var c = projectName[i];
-                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
-                {
-                    builder.Append(upperNext ? char.ToUpperInvariant(c) : c);
-                    upperNext = false;
-                }
-                else
-                {
-                    upperNext = true;
-                }
-            }
-
-            if (builder.Length == 0)
-            {
-                return "Game";
-            }
-
-            if (builder[0] >= '0' && builder[0] <= '9')
-            {
-                builder.Insert(0, '_');
-            }
-
-            return builder.ToString();
-        }
+        public static string ToNamespace(string projectName) => Identifiers.ToPascal(projectName, "Game");
 
         /// <summary>Creates the standard token set for a project.</summary>
         /// <param name="projectName">The project folder name.</param>

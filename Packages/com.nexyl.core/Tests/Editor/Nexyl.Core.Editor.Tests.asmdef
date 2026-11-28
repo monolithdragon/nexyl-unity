@@ -4,6 +4,7 @@
   "references": [
     "Nexyl.Core",
     "Nexyl.Core.Editor",
+    "Nexyl.Core.Tests",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

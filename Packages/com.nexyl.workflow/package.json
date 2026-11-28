@@ -1,0 +1,19 @@
+{
+  "name": "com.nexyl.workflow",
+  "displayName": "Nexyl Workflow",
+  "version": "0.1.0",
+  "unity": "6000.6",
+  "description": "Everyday editor workflow: type-safe constants for tags, layers, sorting layers and scenes, Play from a bootstrap scene, and a scene switcher. Every tool is also a command. Editor only, no third-party dependencies.",
+  "keywords": [
+    "nexyl",
+    "workflow",
+    "editor",
+    "tooling"
+  ],
+  "author": {
+    "name": "Nexyl"
+  },
+  "dependencies": {
+    "com.nexyl.core": "0.1.0"
+  }
+}
