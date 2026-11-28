@@ -49,6 +49,9 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-033 | 2026-11 | Szöveges, verziózott formátum stabil típusazonosítókkal | Javasolt (korábbi tervezetből) |
 | D-034 | 2026-11 | Hierarchy: nincs saját ablak, adatvezérelt dekorátorok két backenddel | Javasolt (korábbi tervezetből) |
 | D-035 | 2026-11 | Amit nem építünk meg (a Unity már megoldja, vagy telített a piac) | Javasolt (korábbi tervezetből) |
+| D-036 | 2026-11-28 | P02 eszközkörnyezet: a telepített Unity 6000.6.11f1 és Windows PowerShell 5.1; a Sandbox a `Sandbox/UnityLatest` | Elfogadva (tulajdonos) |
+| D-037 | 2026-11-28 | A `tools/` szkriptek Windows PowerShell 5.1 és PowerShell 7 alatt is futnak | Javasolt |
+| D-038 | 2026-11-28 | A repó: privát `monolithdragon/nexyl-unity` | Elfogadva (tulajdonos) |
 
 ## 2. Részletek
 
@@ -198,22 +201,52 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-034 | Hierarchy: nincs saját ablak; a dekorációk adatok; két backend (régi callback és új `Unity.Hierarchy`); az elválasztók `EditorOnly` taget kapnak |
 | D-035 | Nem építjük: referenciakereső, natív Dictionary-szerializáció (6.6+ Unity; a 6.3-hoz a P10 kezeli), Input Action wrapper, saját CLI vagy MCP-szerver |
 
+### D-036 – P02 eszközkörnyezet: a telepített eszközök
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-28, a P02 indításakor).
+- **Kontextus:** a felmérés szerint a gépen nincs Unity 6.3 LTS (csak 6000.6.11f1 és 7000.0.0a22) és nincs PowerShell 7. A tulajdonos úgy döntött, hogy a telepített eszközöket használjuk, és nem telepítünk újat.
+- **Döntés:**
+  - A P02 Sandbox a `Sandbox/UnityLatest` (6000.6.11f1). Ez az `ARCHITECTURE.md` 11. fejezetében már szerepel („most 6.6”).
+  - A `Sandbox/Unity63LTS` és minden 6.3-as ellenőrzés (megnyitás, tesztek, a 6.3–6.4-es életciklus-ág) a P03-ba kerül **[ELLENŐRIZENDŐ: P03]**.
+  - A csomagok minimuma (`"unity": "6000.3"`, `D-005`) nem változik.
+  - A szkriptek a Windows PowerShell 5.1-en futnak (`D-037`).
+- **Következmények:**
+  - A ROADMAP P02 1. befejezési feltétele 6000.6.11f1-re vonatkozik.
+  - A Unity 6.5+ életciklus-ágat valóban teszteljük; a 6.3-as ágat csak a P03-ban.
+  - A 6.3-ban nem támogatott C# 9 elemeket a Unity nem fogja meg a 6.6-on. Ezért egy szöveges tiltólista-teszt fut a dotnet-tesztek között (`R-24`).
+- **Elvetett opciók:** a 6000.3.29f1 telepítése (a tulajdonos nem kérte), illetve a 6.6-os Sandbox `Unity63LTS` néven (félrevezető lenne).
+
+### D-037 – PowerShell 5.1 és 7 kompatibilis szkriptek
+- **Státusz:** Javasolt.
+- **Döntés:**
+  - A `tools/` szkriptjei a Windows PowerShell 5.1 és a PowerShell 7 közös részhalmazát használják. Tilos: `??`, `?.`, `?:`, `&&`/`||` a pipeline-ban, `ConvertFrom-Json -AsHashtable`, `-Parallel`.
+  - A forrásfájlok ASCII-k, mert az 5.1 a BOM nélküli UTF-8 szkriptet ANSI-ként olvassa.
+  - Kimenet: UTF-8 BOM nélkül, .NET API-val (`[IO.File]::WriteAllText` és `UTF8Encoding($false)`).
+  - Futtatás Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.ps1`. Linuxon és macOS-en: `pwsh -File …`.
+- **Indoklás:** a tulajdonos gépén nincs pwsh 7 (`D-036`). A CI Linux-runnerén viszont csak a pwsh 7 van, ezért mindkettőn futnia kell. A CI a `verify-pure-isolation.ps1`-et pwsh 7-tel futtatja, így a kompatibilitást folyamatosan ellenőrzi.
+- **Felülvizsgálat:** ha a pwsh 7 felkerül a gépre, a szabály egyszerűsíthető.
+
+### D-038 – A repó helye
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-28).
+- **Döntés:** privát GitHub-repó: `monolithdragon/nexyl-unity`, alapág: `main`. Push csak a tulajdonos kérésére történik.
+- **Indoklás:** a `monolithdragon/nexyl` egy másik, nyilvános projekt. A névütközés kizárja az `A-03` szerinti alapértelmezett nevet.
+- **Következmény:** a UPM git URL-je `https://github.com/monolithdragon/nexyl-unity.git?path=/Packages/<csomag>#<tag>` (`A-14`).
+
 ## 3. Feltételezések
 
 | ID | Feltételezés | Típus | Mi történik, ha téves | Ellenőrzés |
 |---|---|---|---|---|
-| A-01 | 1 fejlesztő, kb. 1 FTE | [FELTÉTELEZÉS] | A becslések arányosan nőnek | A tulajdonos megerősíti (P02 indításakor) |
-| A-02 | A fejlesztői gép OS-e ismeretlen, ezért a szkriptek platformfüggetlenek (PowerShell 7) | [FELTÉTELEZÉS] | Ha csak Windows: egyszerűsíthető | P02 indításakor |
-| A-03 | GitHub, privát repó | [FELTÉTELEZÉS] | Más szolgáltatónál a CI-t át kell írni | P02 indításakor |
-| A-04 | Unity Personal licenc | [FELTÉTELEZÉS] | Pro licenccel a `D-026` C opció olcsóbb | P02 indításakor |
-| A-05 | .NET 10 SDK (LTS) a fejlesztői gépen | [FELTÉTELEZÉS] | Más SDK-verzióval a `global.json` módosul | P02 |
+| A-01 | 1 fejlesztő, kb. 1 FTE | [FELTÉTELEZÉS] | A becslések arányosan nőnek | **2026-11-28 (P02):** nincs eltérő válasz → az alapértelmezés (1 FTE) érvényes **[FELTÉTELEZÉS]** |
+| A-02 | A fejlesztői gép OS-e ismeretlen, ezért a szkriptek platformfüggetlenek (PowerShell 7) | Igazolva, módosítva | Ha csak Windows: egyszerűsíthető | **2026-11-28 (P02):** Windows 11 Pro (felmérés). A PowerShell 7 nincs telepítve; a tulajdonos a Windows PowerShell 5.1-et választotta. A szkriptek az 5.1-en és a pwsh 7-en is futnak (a CI Linuxon pwsh-t használ) → `D-037` |
+| A-03 | GitHub, privát repó | Igazolva, módosítva | Más szolgáltatónál a CI-t át kell írni | **2026-11-28 (P02):** a `monolithdragon/nexyl` egy másik, nyilvános projekt, ezért a repó neve `monolithdragon/nexyl-unity` (privát) → `D-038` |
+| A-04 | Unity Personal licenc | Igazolva | Pro licenccel a `D-026` C opció olcsóbb | **2026-11-28 (P02):** a Hub licencfájlja Personal jogosultságot tartalmaz (felmérés). A `D-026` A opció marad |
+| A-05 | .NET 10 SDK (LTS) a fejlesztői gépen | Igazolva | Más SDK-verzióval a `global.json` módosul | **2026-11-28 (P02):** a 10.0.404 telepítve, a `global.json`-ban rögzítve (`rollForward: latestFeature`) |
 | A-06 | Unity 7 Preview 2026 decemberében, teljes kiadás 2027 Q1-ben | [SZOLGÁLTATÓFÜGGŐ] | A Reload Doctor időablaka változik | Folyamatos (S-17) |
 | A-07 | A GTK API kísérleti és változik | [SZOLGÁLTATÓFÜGGŐ] | A Graph ütemterve csúszik | P03 spike |
 | A-08 | A fizetős UPM Asset Store-on való elérhetősége bizonytalan | [SZOLGÁLTATÓFÜGGŐ] | A fizetős termék `.unitypackage`-ként jelenik meg | P03 (regisztrációs kutatás) |
 | A-09 | Asset Store technikai név: `com.publisher.product[.package]` | [SZOLGÁLTATÓFÜGGŐ] | `D-008` | P03 |
 | A-10 | A Unity 7 source generator-követelménye (Roslyn 4.3, netstandard2.0) változhat | [SZOLGÁLTATÓFÜGGŐ] | A generátor újrafordítása vagy elágaztatása | P03 (Unity 7 Preview) |
 | A-11 | Az NFR-04 teljesítménycéljai kezdeti értékek | [FELTÉTELEZÉS] | Átkalibrálás | P02 referenciamérés |
-| A-12 | A saját játék Unity 6.3 LTS-en vagy újabbon fut | [FELTÉTELEZÉS] | Régebbi verzióhoz a minimumot újra kell gondolni | P02 indításakor |
+| A-12 | A saját játék Unity 6.3 LTS-en vagy újabbon fut | Igazolva | Régebbi verzióhoz a minimumot újra kell gondolni | **2026-11-28 (P02):** a tulajdonos szerint a játék a 6.6-on vagy újabbon fut. A 6.3-as minimum (`D-005`) felülvizsgálata a P03 kapun nyitott pont |
 | A-13 | Az editor UI és a publikus dokumentáció angol | [FELTÉTELEZÉS] | Lokalizációs réteg kell | P04 előtt |
 | A-14 | UPM git-függőség `?path=` és `#tag` paraméterrel monorepóból | [ELLENŐRIZENDŐ: P02] | Csomagonkénti repó vagy registry kell | P02 |
 | A-15 | A `file:` relatív útvonal a manifest mappájához viszonyul | [ELLENŐRIZENDŐ: P02] | Útvonal-korrekció | P02 |

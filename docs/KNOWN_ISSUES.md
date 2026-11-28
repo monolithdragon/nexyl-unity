@@ -39,14 +39,18 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | R-20 | Az Asset Store-review elutasít (pl. konzolfigyelmeztetés, AI-közzététel hiánya) | K | K | Kiadási checklist (`ARCHITECTURE.md` 10.4); `D-030` | – |
 | R-21 | Egy fő kiesése vagy kapacitáscsökkenése | K | M | Minden állapot dokumentálva; kis fázisok; folytatható handoffok | – |
 | R-22 | **Az AI felhőkörnyezetében nincs Unity Editor és Unity-licenc**, ezért a Unity-függő ellenőrzéseket nem tudja maga lefuttatni | M | K | Gépileg olvasható kimenetet adó szkriptek (`tools/`); a tulajdonos futtatja, és visszaküldi az eredményt; a Unity-független logika `dotnet test`-tel fut (`D-014`); ha a chat a tulajdonos gépéhez kapcsolódik, az AI is futtathatja (handoff 3.1). **Helyi módban** (Claude Code a tulajdonos gépén, pl. VS Code) a kockázat nem áll fenn | Unity-tesztet igénylő feltétel bizonyíték nélkül „kész” státuszt kapna |
+| R-23 | A Unity Hub MSIX-változata a licencet a csomag virtualizált mappájában tárolja (`%LOCALAPPDATA%\Packages\UnityTechnologies.UnityHub_…\LocalCache\Local\Unity\licenses`). Előfordulhat, hogy a Hubon kívülről indított batchmode Unity nem találja | K | M | A P02-T05 első lépése licencpróba; batchmode alatt a Hub fusson (licenckliens); hiba esetén az Editor egyszeri megnyitása a Hubból | A batchmode-napló licenchibát jelez |
+| R-24 | A 6.3 LTS-t a P02-ben nem ellenőrizzük (`D-036`), így a 6.3-specifikus fordítási és viselkedési hibák (a 6.3-ban nem támogatott C# 9 elemek, a 6.3–6.4-es életciklus-ág) csak a P03-ban derülnek ki | K | K | Szöveges tiltólista-teszt a dotnet-tesztekben; a `Sandbox/Unity63LTS` és a 6.3-as futtatás a P03 első lépése | Fordítási hiba a 6.3-on a P03-ban |
+| R-25 | A Unity IL2CPP-toolchainje nem ismeri fel a Visual Studio 2026-ot (csak ez van a gépen) | K | K | A P02-T07 kipróbálja; ha elbukik, a VS 2022 Build Tools telepítése (a tulajdonos engedélyével) | Az IL2CPP build „no C++ toolchain” hibával áll le |
+| R-26 | A Unity 6.5+ Lifecycle Management API pontos alakja nem ismert, és változhat **[SZOLGÁLTATÓFÜGGŐ]** | K | K | Implementálás előtt a hivatalos dokumentáció; a `Compat/` mappában elszigetelve; a régi hookok a 6.5+-on is léteznek (tartalék) | Elavulási figyelmeztetés vagy fordítási hiba a 6.6-on |
 
 ## 3. Ismeretlenek
 
 | ID | Kérdés | Alapértelmezés addig | Kitől vagy honnan | Mikorra |
 |---|---|---|---|---|
 | U-01 | A saját játék: műfaj, Unity-verzió, csapatméret, a három legnagyobb időrabló az editorban | Fájdalomnapló indul; 6.3 LTS+ (`A-12`) | Tulajdonos | P03 kapu |
-| U-02 | A fejlesztői gép OS-e és a heti időkeret | Platformfüggetlen szkriptek; 1 FTE (`A-01`, `A-02`) | Tulajdonos | P02 indításakor |
-| U-03 | Unity-licenc típusa | Personal (`A-04`), `D-026` A | Tulajdonos | P02 indításakor |
+| U-02 | A fejlesztői gép OS-e és a heti időkeret | Platformfüggetlen szkriptek; 1 FTE (`A-01`, `A-02`) | Tulajdonos | **Lezárva 2026-11-28:** Windows 11; 1 FTE (alapértelmezés) |
+| U-03 | Unity-licenc típusa | Personal (`A-04`), `D-026` A | Tulajdonos | **Lezárva 2026-11-28:** Personal (felmérés) |
 | U-04 | A globális Nexyl-inspector mechanizmusa publikus API-val | Opt-in tartalék | P06 spike | P06 |
 | U-05 | A Setup-profil formátuma (ScriptableObject vagy JSON) | – | P05 | P05 |
 | U-06 | A Reload Doctor forráshely-meghatározása | – | P03 spike | P03 |
@@ -73,3 +77,4 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | Dátum | Fázis | Változás |
 |---|---|---|
 | 2026-11-28 | P01 | Első változat |
+| 2026-11-28 | P02 indítás | Új: R-23…R-26 (környezeti felmérés, `D-036`) |
