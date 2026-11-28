@@ -47,9 +47,8 @@ jobs:
         shell: pwsh
         run: ./tools/verify-pure-isolation.ps1
 
-      - name: Generator DLL reproducibility (informational)
+      - name: Committed generator DLL is up to date (D-041)
         shell: pwsh
-        continue-on-error: true
         run: ./tools/build-generators.ps1 -Verify
 
       - name: Upload results

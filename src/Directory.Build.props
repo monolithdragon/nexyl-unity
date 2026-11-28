@@ -9,6 +9,9 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <!-- Keep machine-specific paths out of build outputs. -->
     <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/_/</PathMap>
+    <!-- The SDK would append the git commit to AssemblyInformationalVersion, so every commit would change the
+         generator DLL (K-08). Keep outputs reproducible across commits and machines. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <NexylRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</NexylRepoRoot>
   </PropertyGroup>
 </Project>
