@@ -1,0 +1,7 @@
+{
+  "name": "Spike.Hierarchy.Editor",
+  "rootNamespace": "Spike.Hierarchy",
+  "references": [],
+  "includePlatforms": [ "Editor" ],
+  "autoReferenced": false
+}
