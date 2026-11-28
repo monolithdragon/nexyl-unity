@@ -1,0 +1,16 @@
+{
+  "name": "Spike.Statics.Corpus",
+  "rootNamespace": "Spike.Statics.Corpus",
+  "references": [
+    "Spike.Statics.Annotations"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

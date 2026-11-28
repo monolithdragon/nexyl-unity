@@ -1,0 +1,27 @@
+{
+  "name": "Spike.Statics.Tests",
+  "rootNamespace": "Spike.Statics.Tests",
+  "references": [
+    "Spike.Statics.Annotations",
+    "Spike.Statics.Corpus",
+    "Spike.Statics.Corpus.Editor",
+    "Spike.Statics.Editor",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
