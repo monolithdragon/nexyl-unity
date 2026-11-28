@@ -1,0 +1,43 @@
+# Normalize all text files to LF in the repository and in the working tree.
+* text=auto eol=lf
+
+# Source
+*.cs        text eol=lf diff=csharp
+*.csproj    text eol=lf
+*.props     text eol=lf
+*.targets   text eol=lf
+*.sln       text eol=lf
+*.json      text eol=lf
+*.md        text eol=lf
+*.ps1       text eol=lf
+*.psm1      text eol=lf
+*.yml       text eol=lf
+*.rsp       text eol=lf
+*.asmdef    text eol=lf
+*.asmref    text eol=lf
+
+# Unity YAML (force text so diffs and merges work)
+*.meta      text eol=lf
+*.unity     text eol=lf
+*.prefab    text eol=lf
+*.asset     text eol=lf
+*.mat       text eol=lf
+*.anim      text eol=lf
+*.controller text eol=lf
+*.physicMaterial text eol=lf
+*.preset    text eol=lf
+*.uss       text eol=lf
+*.uxml      text eol=lf
+
+# Binary
+*.dll       binary
+*.exe       binary
+*.pdb       binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.psd       binary
+*.ttf       binary
+*.otf       binary
+*.zip       binary

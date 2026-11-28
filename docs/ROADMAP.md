@@ -1,0 +1,196 @@
+# Nexyl – Roadmap
+
+Állapot: P01, 2026-11-28. A becslések 1 FTE-re vonatkoznak **[FELTÉTELEZÉS]** `A-01`; részmunkaidőnél arányosan nőnek. Jelölések: lásd `PROJECT_STATE.md`.
+
+## 1. Áttekintés
+
+| Fázis | Név | Cél röviden | Becslés | Függ | Kimenet |
+|---|---|---|---|---|---|
+| P01 | Követelmények és architektúra | Tartós terv, amelyből bármelyik chat folytatni tudja | – | – | `docs/` ✅ |
+| P02 | Fejlesztői alapok és toolchain | Repo, Sandbox, Core-primitívek, generátor-toolchain, tesztek, CI | 1–2 hét | P01 | Zöld CI, működő generátor-váz |
+| P03 | Technikai spike-ok és döntési kapu | A legnagyobb ismeretlenek felszámolása | 1–2 hét munka (+ várakozás a Unity 7 Preview-ra) | P02 | Kapu-memó, döntések |
+| P04 | Reload Doctor MVP és első nyilvános kiadás | Ingyenes belépő termék a Unity 7 előtt | 3–4 hét | P03 (go) | Nyilvános 0.x kiadás |
+| P05 | Setup és Workflow alapcsomag | A saját játékfejlesztés első mérhető gyorsítása | 2–3 hét | P02, P03 (fájdalomnapló) | Belső 0.x kiadás |
+| P06 | Inspector C1 | Property tree, Unity-forrás, drawer-lánc, 1. hullám | 3–5 hét | P02 | Belső 0.x kiadás |
+| P07 | Inspector C2 és 2. hullám | Property-k, metódusok, kifejezések, 2. hullám attribútumai | 3–4 hét | P06 | Belső 0.x kiadás |
+| P08 | Graph Runtime MVP | GTK-gráf → runtime executor → debug | 5–8 hét | P03 (GTK go), P02 | Előzetes kiadás |
+| P09 | Első vertikális modul és kereskedelmi kiadás | Fizetős termék az Asset Store-on | 4–6 hét | P08 | Kereskedelmi 1.0 |
+| P10 | Nexyl Serialization (C3) | Saját szerializáló generátorral, migrációkkal | 6–10 hét | P07 | Belső 0.x kiadás |
+| P11 | Hierarchy modul | Adatvezérelt dekorátorok két backenddel | 2–3 hét | P02, P03 | Belső vagy nyilvános kiadás |
+| P12 | Inspector C4, publikus drawer API, Projekt-validátor | Az inspector teljessé tétele és nyilvános API-ja | 4–6 hét | P10 | 1.0-s inspector |
+
+```mermaid
+flowchart LR
+  P01 --> P02 --> P03
+  P03 -->|RD: go| P04
+  P03 -->|fájdalomnapló| P05
+  P02 --> P06 --> P07 --> P10 --> P12
+  P03 -->|GTK: go| P08 --> P09
+  P03 --> P11
+  P05 -.kapacitás.-> P06
+  P07 -.kapacitás.-> P08
+  P09 -.kapacitás.-> P10
+  P10 -.kapacitás.-> P11
+```
+A folytonos nyíl technikai függőség, a szaggatott csak a kapacitás miatti sorrend. Az utóbbi a P03 kapunál átrendezhető.
+
+### 1.1 Indikatív naptár (1 FTE, indulás 2026-12-01) **[FELTÉTELEZÉS]**
+| Fázis | Időszak |
+|---|---|
+| P02 | 2026-12-01 – 12-12 |
+| P03 | 2026-12-14 – 2027-01-08 (az ünnepek és a Unity 7 Preview **[SZOLGÁLTATÓFÜGGŐ]** miatt naptárban hosszabb) |
+| P04 | 2027-01-11 – 02-05 |
+| P05 | 2027-02-08 – 02-26 |
+| P06 | 2027-03-01 – 04-02 |
+| P07 | 2027-04-05 – 04-30 |
+| P08 | 2027-05-03 – 06-25 |
+| P09 | 2027-06-28 – 08-06 |
+| P10 | 2027-08-09 – 10-15 |
+| P11 | 2027-10-18 – 11-05 |
+| P12 | 2027-11-08 – 12-17 |
+
+Figyelem: a 6.3 LTS támogatása 2027 decemberében lejár (S-02). A P12 környékén a minimum valószínűleg a 6.7 LTS-re emelkedik (`D-005` felülvizsgálata a P11 elején).
+
+## 2. Minden fázisra érvényes szabályok
+
+**Indítás:**
+1. A `docs/handoffs/` legutóbbi átadásának elolvasása, utána a `PROJECT_STATE.md`.
+2. A gyorsan változó források (Unity 7, GTK, Pipeline, Asset Store) újraellenőrzése, ha 90 napnál régebbiek (`DATA_SOURCES.md` 8. fejezet).
+3. A nem blokkoló kérdések feltétele; ha nincs válasz, az alapértelmezések érvényesek.
+
+**Zárás (Definition of Done a fázisra):**
+1. Minden elfogadási feltétel teljesül, és bizonyítékkal alá van támasztva (tesztkimenet, mérés, képernyőkép vagy fájl).
+2. Frissítve: `PROJECT_STATE.md`, `DECISIONS.md` (új vagy módosított döntések), `KNOWN_ISSUES.md`, `ROADMAP.md` (ha a terv változott).
+3. Létrejön a `docs/phases/phase-NN-<név>.md` (kezdőbarát leírás) és a `docs/handoffs/phase-NN-handoff.md`.
+4. Ha a fázis kódot szállít: CHANGELOG, verzióemelés és tag.
+
+---
+
+## P01 – Követelmények és architektúra ✅
+- **Cél:** olyan tartós tervezési alap, amelyből egy új chat a korábbi beszélgetés ismerete nélkül folytatni tudja a munkát.
+- **Határ:** nincs kód.
+- **Befejezési feltétel:** a 10 dokumentum elkészült (`PROJECT_STATE.md` 5. fejezet), minden bizonytalanság jelölve van, és a tulajdonos átnézte a javasolt döntéseket (ennek hiányában `D-024` érvényes).
+
+## P02 – Fejlesztői alapok és toolchain
+- **Cél:** működő, tesztelt fejlesztői gerinc, amelyre minden további csomag ráépülhet.
+- **Benne:**
+  - Git-repo: `.gitignore` (Unity és dotnet), `.gitattributes`, `.editorconfig`, `global.json`, README, ideiglenes LICENSE (minden jog fenntartva, `D-027`).
+  - A `Packages/com.nexyl.core` teljes váza és a `Packages/com.nexyl.serialization` váza (csak a generátor-próbához).
+  - `Sandbox/Unity63LTS` projekt: helyi `file:` hivatkozások, Enter Play Mode Options domain reload nélkül, .NET Standard 2.1.
+  - Core-primitívek: FR-CORE-01 (naplózás), FR-CORE-02 (diagnosztika), FR-CORE-03 (életciklus), FR-CORE-04 (stabil hash), FR-CORE-05 (útvonal-feloldás).
+  - Generátor-toolchain: „hello world” source generator (netstandard2.0, Roslyn 4.3), build-szkript, DLL és `.meta` a csomagban, hatókör-teszt, IL2CPP build.
+  - Tesztinfra: `src/Nexyl.Pure` és `src/tests` (L1, L2), UTF EditMode- és PlayMode-assemblyk (L3, L4), `tools/run-unity-tests`.
+  - CI: `ci-dotnet` (L0–L2).
+  - `docs/CODING_STANDARDS.md` (elnevezés, láthatóság, nullable, allokációs szabályok, tiltott API-k).
+  - Teljesítmény-referenciamérés (`A-11`): a gép specifikációja és egy üres Sandbox alapideje.
+- **Nincs benne:** parancsréteg (P04), bármely termék vagy modul funkciója, Unity-tesztek a CI-ban (`D-026` A opció), a 6.6 és Unity 7 Sandbox (P03).
+- **Függőség:** P01.
+- **Befejezési feltételek:**
+  1. Friss klón → a `Sandbox/Unity63LTS` megnyitása 6.3 LTS-ben → 0 hiba és 0 figyelmeztetés a konzolon.
+  2. A `dotnet test` zöld lokálisan és a CI-ban (L1, L2).
+  3. Az UTF EditMode- és PlayMode-tesztek zöldek lokálisan, egy paranccsal futtathatók; az eredmény XML-ben az `artifacts/` mappában.
+  4. A generátor egyetlen paranccsal épül. A generált kód **csak** a `Nexyl.Serialization`-re hivatkozó assemblyben jelenik meg (pozitív és negatív teszt).
+  5. A Sandbox IL2CPP buildje lefut, és a buildben a generált kód működik (smoke teszt).
+  6. FR-CORE-03: két egymást követő play mode-belépés után nincs maradék állapot (teszt).
+  7. Egy `Pure/` fájlba szándékosan tett Unity-hivatkozás elbuktatja a dotnet buildet (negatív próba, utána visszaállítva).
+  8. Az `A-14`, `A-15`, `A-17` igazolva vagy cáfolva, és a `DECISIONS.md` frissítve.
+- **Kockázatok:** `R-15` (generátor-debug), `R-10` (licenc), `R-14` (AI-konzisztencia).
+- **Becslés:** 1–2 hét.
+
+## P03 – Technikai spike-ok és döntési kapu
+- **Cél:** a legnagyobb ismeretlenek felszámolása, mielőtt termékkódba fektetünk.
+- **Benne (spike-onként legfeljebb 1–3 nap, eldobható kód a `Spikes/` mappában):**
+  1. **GTK-spike:** minimális importer és executor 6.3 LTS-en, 6.6-on (vagy 6.7-en) és a Unity 7 Preview-n; az API-változás mérése; licenc ellenőrzése (`A-07`, `A-18`, `U-09`).
+  2. **Statikus-állapot spike:** scan egy valós projekten; forráshely-meghatározás (`U-06`); a play mode pillanatkép-diff ötlet kipróbálása; az `[AutoStaticsCleanup]` csapda (K-01).
+  3. **Hierarchy API spike:** melyik verziótól stabil az új API; működik-e a régi callback a Unity 7 Preview-n (`U-07`).
+  4. **Pipeline-adapter spike:** feltételes fordítás Version Defines-szal; a `[CliCommand]` regisztráció (`A-16`, `U-08`).
+  5. **Unity 7 Preview kompatibilitás:** a P02 Sandbox és generátor a Preview-n (`A-10`).
+  6. **Asset Store-kutatás (nem kód):** UPM-publisher regisztráció feltételei, namespace, fizetős UPM, AI-közzététel (`A-08`, `A-09`, `D-008`, `D-025`).
+  7. **Név- és domainellenőrzés:** „Nexyl” védjegy- és domain-elérhetőség (`A-20`).
+  8. **Piaci validáció:** a GTK- és static-cleanup fórumszálak végigolvasása; 20 konkrét felhasználási eset; a versenytársak 1–2 csillagos értékeléseinek elemzése.
+  9. **Fájdalomnapló kiértékelése** (a P02 alatt gyűjtve).
+- **Nincs benne:** termékkód, nyilvános kiadás.
+- **Függőség:** P02. A Unity 7 Preview megjelenése **[SZOLGÁLTATÓFÜGGŐ]**: ha késik, az 1., 3. és 5. spike Unity 7 része a P04 közben pótolható, és nem blokkolja a kaput.
+- **Befejezési feltétel (kapu-memó a `docs/phases/phase-03-…md`-ben, döntésekkel):**
+  1. A Reload Doctor go/no-go döntése indoklással. No-go esetén a P04 kimarad, és a P05 lép előre.
+  2. A GTK go/no-go döntése, és a Graph minimum Unity-verziója.
+  3. A `D-005` megerősítése, illetve a `D-008` és a `D-025` lezárása.
+  4. A Workflow-funkciók sorrendje a fájdalomnapló alapján (P05 hatóköre).
+  5. Az első vertikális modul kiválasztása (FR-GR-04).
+  6. A fázissorrend felülvizsgálata. **Alternatíva:** ha a bevétel elsőbbséget kap, a P08–P09 a P06 elé hozható.
+  7. Minden spike eredménye 1 oldalban dokumentálva, a `KNOWN_ISSUES.md` frissítve.
+- **Becslés:** 1–2 hét munka.
+
+## P04 – Reload Doctor MVP és első nyilvános kiadás
+- **Cél:** ingyenes, „Unity 7-ready” belépő termék, amely egyben az egész kiadási láncot is kipróbálja.
+- **Benne:** FR-CORE-06 (parancsréteg), FR-CORE-07 (Pipeline-adapter, ha a P03 igazolta), FR-CORE-09, FR-AGT-01, FR-RD-01…04; a kiadási pipeline (`ARCHITECTURE.md` 10); a `D-027` lezárása; a nyilvános dokumentáció.
+- **Nincs benne:** FR-RD-05 és FR-RD-06 (stretch, ha marad idő), fizetős funkció.
+- **Függőség:** a P03 „go” döntése, a `D-008`, `D-025`, `D-027`.
+- **Befejezési feltételek:**
+  1. Egy referenciaprojekten a scan eredménye egyezik a kézi listával; a besorolási szabályok tesztelve.
+  2. Az alkalmazott javítás után a projekt fordul 6.3-on és 6.5+-on is (a CS0260 csapda kezelve).
+  3. A scan és az export CLI-ből is fut, JSON kimenettel.
+  4. A kiadási checklist (`ARCHITECTURE.md` 10.4) minden pontja teljesül.
+  5. A csomag elérhető a választott nyilvános csatornán.
+  6. Teljesítmény: 5 000 típusos scan legfeljebb 5 másodperc (NFR-04).
+- **Kockázatok:** `R-11` (időablak), `R-04`, `R-05`.
+- **Becslés:** 3–4 hét. **Időkritikus:** a Unity 7 teljes kiadása előtt **[SZOLGÁLTATÓFÜGGŐ]**.
+
+## P05 – Setup és Workflow alapcsomag
+- **Cél:** az első mérhető gyorsítás a saját játékfejlesztésben (S1).
+- **Benne:** FR-SET-01…03 és 05; FR-SET-04 csak belső buildben (`D-029`); FR-CORE-08 (`SceneReference`); FR-WF-01…03, a fájdalomnapló sorrendjében; a `U-05` lezárása.
+- **Nincs benne:** opcionális Workflow-funkciók (FR-WF-04…06), hacsak a fájdalomnapló nem emeli be őket.
+- **Befejezési feltételek:**
+  1. Egy új üres projekt egy profillal, dry-run után, megerősítéssel beállítható. A második futtatás 0 műveletet tervez.
+  2. A dry-run után a fájlrendszer változatlan (teszt). Hibánál a rollback visszaállít (teszt).
+  3. A konstansgenerálás determinisztikus, és csak változáskor ír.
+  4. A saját játékban legalább 2 hétig használva; a fájdalomnapló-tételek újramérve.
+- **Becslés:** 2–3 hét.
+
+## P06 – Inspector C1
+- **Cél:** az inspector alapja Unity-szerializációra, helyes Undo, prefab és multi-edit kezeléssel.
+- **Benne:** spike az `U-04`-ről (első 2–3 nap), FR-INS-01…05, teljesítménytesztek (L7 innentől blokkoló).
+- **Nincs benne:** property-k és metódusok (C2), saját szerializáció (C3).
+- **Befejezési feltételek:**
+  1. Az 1. hullám minden attribútuma EditMode-teszttel lefedve: Undo/Redo, prefab override, többobjektumos szerkesztés.
+  2. Egy hibás drawer nem dönti le az inspectort (izolációs teszt).
+  3. NFR-04 inspector-költségvetések teljesülnek.
+  4. A saját játék egy éles komponense Nexyl-attribútumokkal működik.
+- **Becslés:** 3–5 hét.
+
+## P07 – Inspector C2 és 2. hullám
+- **Benne:** FR-INS-06…08; a kifejezésnyelv nyelvtana és biztonsági korlátai (T4).
+- **Befejezési feltételek:** a kifejezés-parser az L1-ben ≥ 90%-ban lefedve; a nem szerializált tagok szerkesztése Undo-képes; a 2. hullám attribútumai teszteltek.
+- **Becslés:** 3–4 hét.
+
+## P08 – Graph Runtime MVP
+- **Cél:** a fizetős zászlóshajó technikai magja.
+- **Benne:** FR-GR-01…03 és 05; GTK-integráció külön Editor assemblyben; allokációmentes executor.
+- **Nincs benne:** vertikális modul (P09); saját szerializáció (`D-020`).
+- **Befejezési feltételek:** egy minta-gráf szerkeszthető, importálható és futtatható 6.3-on és a legújabb verzión; a tick 1 000 csomópontnál legfeljebb 0,5 ms és 0 alloc; IL2CPP build zöld; a debug-kiemelés működik.
+- **Kockázatok:** `R-02` (GTK-változások).
+- **Becslés:** 5–8 hét.
+
+## P09 – Első vertikális modul és kereskedelmi kiadás
+- **Benne:** FR-GR-04 (a P03-ban kiválasztott modul); minták; dokumentáció; Asset Store-beküldés (UPM vagy `.unitypackage`, `A-08`); AI-közzététel (`D-030`); saját csatorna (devlog, Discord, a nyílt mag GitHubon).
+- **Befejezési feltételek:** az Asset Store elfogadta; a kiadási checklist teljesül; a saját játék a modult használja.
+- **Becslés:** 4–6 hét.
+
+## P10 – Nexyl Serialization (C3)
+- **Benne:** FR-SER-01…06, FR-INS-09; round-trip, golden, fuzz és migrációs tesztek; IL2CPP build-tesztek a CI-ban.
+- **Befejezési feltételek:** az L8 teljes és blokkoló; 0 adatvesztés a fuzz-tesztekben; az ismeretlen adat megmarad; a formátum dokumentált (`DATA_DICTIONARY.md`); a saját játék egy valós rendszere használja.
+- **Kockázatok:** `R-07` (adatvesztés).
+- **Becslés:** 6–10 hét.
+
+## P11 – Hierarchy modul
+- **Benne:** FR-HIE-01…03; backend-választás a P03 spike alapján (`U-07`).
+- **Befejezési feltételek:** a régi backenden és, ha stabil, az új API-n is működik; költségvetés legfeljebb 0,05 ms látható soronként; az elválasztók nem kerülnek a buildbe.
+- **Becslés:** 2–3 hét. **Előrehozható**, ha a fájdalomnapló a top 3-ba sorolja.
+
+## P12 – Inspector C4, publikus drawer API, Projekt-validátor
+- **Benne:** FR-INS-10…13, FR-VAL-01; API-jóváhagyási teszt a publikus drawer API-ra; a minimum Unity-verzió felülvizsgálata (6.3 LTS támogatásának vége).
+- **Befejezési feltételek:** elemenkénti prefab override tesztelve; a publikus API dokumentált és stabil (1.0); a validátor CLI-ből is fut.
+- **Becslés:** 4–6 hét.
+
+## 3. Ütemezés nélküli, opcionális tételek
+FR-WF-04…06, FR-AGT-02, további vertikális modulok, automatizált játékmenet-tesztelés. Csak validált igény esetén kerülnek fázisba (`D-004`).

@@ -1,0 +1,224 @@
+# Nexyl – Döntési napló
+
+Formátum: könnyített ADR. Az új döntés a táblázat végére és a részletek közé kerül. Döntést nem törlünk: ha megváltozik, **Felváltva** státuszt kap, és hivatkozik az utódjára.
+
+**Státuszok**
+- **Elfogadva:** a tulajdonos kifejezetten jóváhagyta.
+- **Javasolt:** alapértelmezés. Érvényes és követendő, amíg a tulajdonos felül nem bírálja (`D-024`).
+- **Nyitott:** döntés kell, határidővel. Addig az ott megadott alapértelmezés él.
+- **Felváltva:** már nem érvényes.
+
+Jelölések: lásd `PROJECT_STATE.md`.
+
+## 1. Index
+
+| ID | Dátum | Cím | Státusz |
+|---|---|---|---|
+| D-001 | 2026-11-28 | Nexyl Inspector: C modell (teljes Odin-modell saját szerializációval) | Elfogadva |
+| D-002 | 2026-11 | A szállított csomagokban nincs harmadik féltől származó függőség | Elfogadva |
+| D-003 | 2026-11-28 | A fejlesztői eszközökben megengedett harmadik féltől származó eszköz | Javasolt |
+| D-004 | 2026-11-28 | Dogfooding-szabály és fájdalomnapló | Javasolt |
+| D-005 | 2026-11-28 | Minimum Unity 6.3 LTS, CI-mátrix | Javasolt (P03-ban megerősítendő) |
+| D-006 | 2026-11-28 | Nyelvi szint: C# 9, .NET Standard 2.1 API | Javasolt |
+| D-007 | 2026-11-28 | Monorepo, csomagonkénti SemVer, belső terjesztés git URL-lel | Javasolt |
+| D-008 | 2026-11-28 | `com.nexyl.*` csomagnév munkanévként | Nyitott (határidő: P03 kapu) |
+| D-009 | 2026-11-28 | Saját parancsréteg, opcionális Unity Pipeline-adapter | Javasolt |
+| D-010 | 2026-11-28 | Csak publikus Unity API | Javasolt |
+| D-011 | 2026-11-28 | Domain reload nélkül helyes kód; életciklus-szolgáltatás | Javasolt |
+| D-012 | 2026-11-28 | Unity 7-biztos API-tilalmak | Javasolt |
+| D-013 | 2026-11-28 | Az inspector-attribútumok a `com.nexyl.inspector` runtime assemblyjében vannak | Javasolt (módosítja a korábbi tervezetet) |
+| D-014 | 2026-11-28 | Kétszintű tesztelés (`dotnet test` és UTF), `Pure/` mappakonvenció | Javasolt |
+| D-015 | 2026-11-28 | Saját vékony naplózási réteg | Javasolt |
+| D-016 | 2026-11-28 | Cache-szabályok | Javasolt |
+| D-017 | 2026-11-28 | Adattárolási helyek | Javasolt |
+| D-018 | 2026-11-28 | Teljes offline működés, nincs telemetria | Javasolt |
+| D-019 | 2026-11-28 | Biztonsági alapszabályok | Javasolt |
+| D-020 | 2026-11 | Graph Runtime v1: `[SerializeReference]` | Javasolt (korábbi tervezetből) |
+| D-021 | 2026-11 | A szerializáló opt-in, és csak azt kezeli, amit a Unity nem | Javasolt (korábbi tervezetből) |
+| D-022 | 2026-11-28 | Editor UI: UI Toolkit | Javasolt |
+| D-023 | 2026-11-28 | Dokumentáció nyelve | Javasolt **[FELTÉTELEZÉS]** |
+| D-024 | 2026-11-28 | Fázisstruktúra; a javasolt döntések alapértelmezésként élnek | Javasolt |
+| D-025 | 2026-11-28 | Terjesztési csatorna az első nyilvános kiadáshoz | Nyitott (határidő: P03 kapu) |
+| D-026 | 2026-11-28 | Unity-licenc stratégia a CI-hoz | Nyitott (alapértelmezés: A opció) |
+| D-027 | 2026-11-28 | Az ingyenes csomagok licence | Nyitott (határidő: P04 előtt) |
+| D-028 | 2026-11-28 | A csomagok a `Packages/` és az `Assets/` alól is működnek | Javasolt |
+| D-029 | 2026-11-28 | Setup: projektmódosítás csak opt-in; csomagtelepítés nincs az Asset Store-buildben | Javasolt |
+| D-030 | 2026-11-28 | Az AI-közreműködés közzététele az Asset Store-on | Javasolt (megfelelés) |
+| D-031 | 2026-11 | Prefab override az 1. verzióban egész mező szintjén | Javasolt (korábbi tervezetből) |
+| D-032 | 2026-11 | Source generator a runtime reflection helyett | Javasolt (korábbi tervezetből) |
+| D-033 | 2026-11 | Szöveges, verziózott formátum stabil típusazonosítókkal | Javasolt (korábbi tervezetből) |
+| D-034 | 2026-11 | Hierarchy: nincs saját ablak, adatvezérelt dekorátorok két backenddel | Javasolt (korábbi tervezetből) |
+| D-035 | 2026-11 | Amit nem építünk meg (a Unity már megoldja, vagy telített a piac) | Javasolt (korábbi tervezetből) |
+
+## 2. Részletek
+
+### D-001 – Nexyl Inspector: C modell
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-28).
+- **Döntés:** az inspector a teljes Odin-modellt követi: property tree, drawer-lánc, attribútum-processzorok, kifejezések, és saját szerializáció arra, amit a Unity nem tud (interfészek, generikusok, polimorf null, property-k).
+- **Következmény:** a zászlóshajó kb. 2–3 hónappal később jön, mint egy könnyebb modellel. Ezt a `D-020` ellensúlyozza. Az inspector az `IValueSource` absztrakcióval a szerializáló előtt is használható (C1–C2).
+
+### D-002 – Nincs harmadik féltől származó függőség a szállított csomagokban
+- **Státusz:** Elfogadva (tulajdonos). **Hatókör:** a felhasználóhoz kerülő csomagok tartalma és `package.json`-függőségei.
+- **Megengedett:** Unity Registry-csomagok (pl. Graph Toolkit, opcionálisan Pipeline). Aszinkron kódhoz a beépített `Awaitable` elég.
+- **Indoklás:** kontroll, licenctisztaság, az Asset Store 5.2.c függőségi szabályával is összhangban van.
+
+### D-003 – Fejlesztői eszközökben megengedett harmadik féltől származó eszköz
+- **Státusz:** Javasolt. **Döntés:** csak fejlesztési időben, a csomagokba nem kerülve: .NET SDK, NuGet tesztkönyvtárak (NUnit, Roslyn-tesztkönyvtárak, MIT-licencűek), GitHub Actions, és opcionálisan közösségi Unity-aktiváló Action.
+- **Indoklás:** saját tesztkeretet és CI-t írni nem ad üzleti értéket. A `D-002` célja a felhasználói függőségek kizárása, nem a fejlesztői eszközöké.
+- **Feltétel:** permisszív licenc (MIT, BSD, Apache-2.0), rögzített verzió, és a csomagba semmi nem kerül belőle.
+
+### D-004 – Dogfooding-szabály és fájdalomnapló
+- **Döntés:** egy funkció akkor kerül be, ha a saját munkában legalább háromszor szükség volt rá, vagy szerepel a validált terméklistán. A Workflow-eszközök sorrendjét egy kéthetes fájdalomnapló dönti el (P02–P03 alatt, párhuzamosan).
+- **Indoklás:** a legnagyobb kockázat a hatókör elszabadulása (`R-01`).
+
+### D-005 – Minimum Unity 6.3 LTS, CI-mátrix
+- **Döntés:** minden csomag minimuma 6.3 LTS (`"unity": "6000.3"`). A Graph magasabbat is kérhet, ha a GTK-spike ezt indokolja. CI-mátrix: 6.3 LTS és a legújabb támogatott verzió (most 6.6, majd 6.7 LTS), mindkettő blokkoló. A Unity 7 Preview tájékoztató.
+- **Indoklás:** a 6.3 LTS 2027 decemberéig támogatott (S-02). A 6.0 LTS támogatása lejárt. A GTK 6.2+-t igényel (S-20). Az Asset Store 2022.3+-t vár (S-22).
+- **Opciók:**
+  | | A: csak 6.3 LTS | **B: 6.3 LTS és a legújabb (ajánlott)** | C: 6.3, 6.6, 6.7 és 7 |
+  |---|---|---|---|
+  | Előny | Leggyorsabb CI | Lefedi az LTS-t és a jövőt; elkapja az obsolete-figyelmeztetéseket (2.5.i) | Teljes lefedettség |
+  | Hátrány | A legújabb verzió hibái későn derülnek ki | Kétszeres CI-idő | 3–4-szeres CI-idő, nagy karbantartási teher |
+  | Kockázat | Asset Store-elutasítás (obsolete-figyelmeztetés) | Alacsony | Egy főnek fenntarthatatlan |
+
+### D-006 – Nyelvi szint: C# 9, .NET Standard 2.1 API
+- **Döntés:** C# 9, a 6.3-ban nem támogatott elemek nélkül (S-03). Csak .NET Standard 2.1 API-k. A dotnet-projektek `LangVersion` beállítása 9.
+- **Következmény:** a Unity 7 .NET 10 / C# 14 támogatása után új döntés kell; addig nincs nyelvi elágazás.
+
+### D-007 – Monorepo, csomagonkénti SemVer
+- **Döntés:** egy repó, a `Packages/com.nexyl.*` mappákkal. Minden csomagnak saját verziója és CHANGELOG-ja van. Belső fogyasztás: git URL, `path` és tag (`A-14`).
+- **Indoklás:** egy főnek egy repó a legolcsóbb. Az atomikus, csomagokon átívelő változások így egyszerűek.
+
+### D-008 – `com.nexyl.*` munkanév
+- **Státusz:** Nyitott. **Határidő:** a P03 kapu (az első nyilvános kiadás előtt, mert később a névváltás minden fogyasztónak törő változás).
+- **Kontextus:** az Asset Store UPM-ben a technikai név `com.publisher.product[.package]` alakú. A publisher-namespace a publisher domainjének fordított DNS-alakja, és a mappanévnek meg kell egyeznie a `package.json` `name` mezőjével (S-24). A `com.nexyl` a `nexyl.com` domainre utal. Ennek elérhetősége és birtoklása nem ismert (`U-12`).
+- **Opciók:**
+  | | A: marad a `com.nexyl.*` | **B: termék-namespace a publisher alatt (ajánlott, ha UPM-en publikálunk)** | C: két név (belső és Asset Store) |
+  |---|---|---|---|
+  | Előny | Nincs munka | Megfelel az Asset Store-szabálynak | Rugalmas |
+  | Hátrány | Csak a `nexyl.com` birtoklásával érvényes az Asset Store-on | Átnevezés a P03-ban (olcsó, mert még nincs külső fogyasztó) | Kettős karbantartás, zavaros |
+- **Alapértelmezés addig:** `com.nexyl.*`.
+
+### D-009 – Saját parancsréteg, opcionális Pipeline-adapter
+- **Döntés:** a Core saját parancsabsztrakciót ad (azonosító, argumentumok, dry-run, eredmény, JSON). A `[CliCommand]`-integráció külön levél-assemblyben van, és csak akkor fordul, ha a `com.unity.pipeline` telepítve van (S-07, S-18).
+- **Indoklás:** a Pipeline kísérleti csomag, és a parancsnév-konvenciója a 0.9.0-exp.1-ben már változott. Kemény függőség ezért törékeny lenne, és a `D-002` szellemével is ütközne.
+
+### D-010 – Csak publikus Unity API
+- **Döntés:** belső editor API-t reflectionnel nem érünk el. Kivétel csak külön ADR-rel lehet, elszigetelve, tartalék úttal, és Asset Store-terjesztésben soha.
+- **Indoklás:** az Asset Store 2.5.g ezt tiltja (S-22), és a belső API a verziók között a leggyakoribb törési pont.
+- **Következmény:** az Odin-szintű inspector egyes trükkjei nem érhetők el. A mechanizmust a P06 spike-ja rögzíti (`U-04`, `R-06`).
+
+### D-011 – Domain reload nélkül helyes kód
+- **Döntés:** a Nexyl-kód code reload és Fast Enter Play Mode mellett is helyes. Statikus állapot csak regisztrált resettel létezhet (FR-CORE-03, `ARCHITECTURE.md` 8.7). A Sandbox mindig domain reload nélkül fut.
+- **Indoklás:** a Unity 7-ben nincs domain reload, és a statikus változók nem nullázódnak (S-14). Az Asset Store a 6.6-tól megköveteli (2.5.h).
+
+### D-012 – Unity 7-biztos API-tilalmak
+- **Döntés:** az `ARCHITECTURE.md` 6. fejezetének táblázata kötelező. Később saját analyzer kényszeríti ki.
+
+### D-013 – Az inspector-attribútumok helye
+- **Döntés:** az attribútumok a `com.nexyl.inspector` csomag `Nexyl.Inspector` runtime assemblyjében vannak, `[Conditional("UNITY_EDITOR")]` jelöléssel. **Ez módosítja** a korábbi tervezetet, amely a `com.nexyl.core`-ba tette őket.
+- **Indoklás:** így a Core vékony marad, és az attribútumok az őket értelmező inspectorral együtt verziózódnak.
+
+### D-014 – Kétszintű tesztelés, `Pure/` mappakonvenció
+- **Döntés:** a Unity-független logika a `Runtime/Pure/` és `Editor/Pure/` mappákba kerül. Ezeket a `dotnet test` Unity-licenc nélkül futtatja a CI-ban. A Unity-függő részeket a UTF teszteli. Részletek: `ARCHITECTURE.md` 9.
+- **Indoklás:** a CI így a Unity-licenc kérdésének (`D-026`) eldőlése előtt is valódi védelmet ad, és a tiszta logika gyorsan tesztelhető.
+
+### D-015 – Saját vékony naplózási réteg
+- **Döntés:** `NexylLog` szintekkel, kategóriákkal, valamint Console-, fájl- és memória-sinkkel (`ARCHITECTURE.md` 8.1). A Console alapból csak Warning és Error szintet kap.
+
+### D-016 – Cache-szabályok
+- **Döntés:** `ARCHITECTURE.md` 8.3. A lényeg: a cache újraszámolható és bármikor törölhető, a kulcsa stabil hash, és a memória-cache-t kódkiürítés előtt üríteni kell.
+
+### D-017 – Adattárolási helyek
+- **Döntés:** `ARCHITECTURE.md` 8.4. Az `EditorPrefs`-et projekt-specifikus adatra nem használjuk.
+
+### D-018 – Teljes offline működés, nincs telemetria
+- **Döntés:** egyetlen csomag sem kezdeményez hálózati kapcsolatot. Jövőbeli hálózati funkció csak opt-in lehet, külön assemblyben.
+
+### D-019 – Biztonsági alapszabályok
+- **Döntés:** `ARCHITECTURE.md` 8.6: allowlist-alapú típusfeloldás, útvonal-validáció, deklaratív profilok, korlátozott kifejezésnyelv, dry-run alapértelmezés destruktív parancsoknál, titkok kezelése.
+
+### D-020 – Graph Runtime v1: `[SerializeReference]`
+- **Döntés:** a fizetős termék első verziója Unity-szerializációt használ. Saját szerializálóra csak akkor váltunk, ha az már hónapok óta stabilan fut a saját játékban.
+- **Indoklás:** a fizetős ügyfél adatai nem lehetnek kísérleti formátumban.
+
+### D-021 – A szerializáló opt-in
+- **Döntés:** a `NexylBehaviour` és a `NexylScriptableObject` alaposztályon keresztül működik. Minden, amit a Unity tud, Unity-szerializációban marad, így a prefab, az Undo és a merge működik.
+
+### D-022 – Editor UI: UI Toolkit
+- **Döntés:** az új editor UI UI Toolkitben készül. IMGUI csak ott, ahol a Unity API megköveteli. A logika tiszta C# osztályokban van.
+
+### D-023 – Dokumentáció nyelve **[FELTÉTELEZÉS]** `A-13`
+- **Döntés:** a belső tervezési dokumentumok (`docs/`) magyarok. A kód, az azonosítók, a kommentek, az editor UI és a publikus dokumentáció (`Documentation~`) angol.
+
+### D-024 – Fázisstruktúra és a javasolt döntések érvénye
+- **Döntés:** a `ROADMAP.md` 12 fázisa érvényes. Minden fázis handoff-dokumentummal zárul. A „Javasolt” döntések jóváhagyás nélkül is alapértelmezésként érvényesek. Eltérést a tulajdonos jelez, és az új döntés felváltja a régit.
+
+### D-025 – Terjesztési csatorna az első nyilvános kiadáshoz
+- **Státusz:** Nyitott. **Határidő:** P03 kapu. **[SZOLGÁLTATÓFÜGGŐ]**
+- **Kontextus:** az Asset Store UPM-publikálás regisztrációhoz és ID-ellenőrzéshez kötött. A namespace-szabály és az 5.2.c függőségi szabály a monorepo csomagtopológiáját is érinti. A fizetős UPM elérhetősége a források alapján nem egyértelmű (S-24, `A-08`).
+- **Opciók:**
+  | | A: GitHub (nyilvános repó + git URL) | **B: Asset Store UPM (ingyenes) és GitHub (ajánlott)** | C: Asset Store, OpenUPM és saját weboldal |
+  |---|---|---|---|
+  | Előny | Azonnal mehet, nulla adminisztráció | Felfedezhetőség, aláírt csomag, frissítés a Package Managerből | Maximális elérés |
+  | Hátrány | Kicsi a felfedezhetőség | Regisztráció, review-idő, namespace-igazítás (`D-008`) | Három csatorna karbantartása; az OpenUPM harmadik fél |
+  | Költség | 0 | Néhány nap adminisztráció | Folyamatos teher |
+  | Kockázat | Alacsony | Review-elutasítás; szabályváltozás | Szétaprózódás |
+
+### D-026 – Unity-licenc stratégia a CI-hoz
+- **Státusz:** Nyitott. **Alapértelmezés: A.** **[SZOLGÁLTATÓFÜGGŐ]**
+- **Kontextus:** Personal licencnél a kézi (.ulf) aktiválás nem támogatott. Online aktiválás közösségi Actionökkel lehetséges, de ez törékeny (S-27). A licenc típusa nem ismert (`U-03`).
+- **Opciók:**
+  | | **A: CI-ban csak dotnet-tesztek, a Unity-tesztek lokálisan, kiadási kapuként (alapértelmezés)** | B: Unity-tesztek CI-ban online aktiválással (Personal) | C: Pro licenc vagy Unity Build Automation |
+  |---|---|---|---|
+  | Előny | Nincs licencgond, gyors | Automatikus L3–L6 minden PR-en | Stabil, támogatott |
+  | Hátrány | Az L3–L6 a fejlesztő gépén fut | Az aktiválás törhet; 2FA-kezelés kell | Költség |
+  | Kockázat | Elfelejtett lokális futtatás (a tagelési szkript kikényszeríti) | Közepes | Alacsony |
+
+### D-027 – Az ingyenes csomagok licence
+- **Státusz:** Nyitott. **Határidő:** P04 előtt. **Javaslat:** MIT a `core`-ra és a `reload-doctor`-ra (a lehető legkisebb súrlódás, Asset Store-kompatibilis). A fizetős csomagokra az Asset Store standard EULA vonatkozik. **Addig:** minden jog fenntartva, privát repó.
+
+### D-028 – Működés a `Packages/` és az `Assets/` alól is
+- **Döntés:** beégetett csomagútvonal nincs; a feloldás GUID vagy `PackageInfo` alapján történik (FR-CORE-05).
+- **Indoklás:** a `.unitypackage`-terjesztés az `Assets/` alá importál (`D-025` C opció, fizetős tartalék).
+
+### D-029 – Setup: projektmódosítás csak opt-in
+- **Döntés:** minden projektmódosítás dry-run után, megerősítéssel történik. A csomag hozzáadása és eltávolítása (FR-SET-04) csak belső terjesztésben érhető el, és feltételes fordítással kimarad az Asset Store-buildből.
+- **Indoklás:** a Package Guidelines opt-int ír elő, az Asset Store 2.5.1.e pedig tiltja a csomagmódosítást (S-22, S-23).
+
+### D-030 – Az AI-közreműködés közzététele
+- **Döntés:** minden Asset Store-beküldéskor kitöltjük az „AI description” mezőt. Mivel a fejlesztés AI-támogatással folyik, ez kötelező (1.6.a–c), és nem használunk olyan megfogalmazást, amely kizárólag emberi munkát sugall.
+
+### D-031…D-035 – A korábbi tervezetből átvett döntések
+| ID | Döntés |
+|---|---|
+| D-031 | Prefab override az 1. verzióban egész mező szintjén; elemenkénti override a C4-ben |
+| D-032 | Source generator a runtime reflection helyett (AOT/IL2CPP-biztos, gyorsabb, fordításkori hibák) |
+| D-033 | Szöveges, verziózott formátum: Unity-szerializált stringben, git-diffelhető, stabil `[NexylTypeId]` típusazonosítókkal, formátumverzióval, migrációs hookkal és külön Unity-objektumreferencia-listával |
+| D-034 | Hierarchy: nincs saját ablak; a dekorációk adatok; két backend (régi callback és új `Unity.Hierarchy`); az elválasztók `EditorOnly` taget kapnak |
+| D-035 | Nem építjük: referenciakereső, natív Dictionary-szerializáció (6.6+ Unity; a 6.3-hoz a P10 kezeli), Input Action wrapper, saját CLI vagy MCP-szerver |
+
+## 3. Feltételezések
+
+| ID | Feltételezés | Típus | Mi történik, ha téves | Ellenőrzés |
+|---|---|---|---|---|
+| A-01 | 1 fejlesztő, kb. 1 FTE | [FELTÉTELEZÉS] | A becslések arányosan nőnek | A tulajdonos megerősíti (P02 indításakor) |
+| A-02 | A fejlesztői gép OS-e ismeretlen, ezért a szkriptek platformfüggetlenek (PowerShell 7) | [FELTÉTELEZÉS] | Ha csak Windows: egyszerűsíthető | P02 indításakor |
+| A-03 | GitHub, privát repó | [FELTÉTELEZÉS] | Más szolgáltatónál a CI-t át kell írni | P02 indításakor |
+| A-04 | Unity Personal licenc | [FELTÉTELEZÉS] | Pro licenccel a `D-026` C opció olcsóbb | P02 indításakor |
+| A-05 | .NET 10 SDK (LTS) a fejlesztői gépen | [FELTÉTELEZÉS] | Más SDK-verzióval a `global.json` módosul | P02 |
+| A-06 | Unity 7 Preview 2026 decemberében, teljes kiadás 2027 Q1-ben | [SZOLGÁLTATÓFÜGGŐ] | A Reload Doctor időablaka változik | Folyamatos (S-17) |
+| A-07 | A GTK API kísérleti és változik | [SZOLGÁLTATÓFÜGGŐ] | A Graph ütemterve csúszik | P03 spike |
+| A-08 | A fizetős UPM Asset Store-on való elérhetősége bizonytalan | [SZOLGÁLTATÓFÜGGŐ] | A fizetős termék `.unitypackage`-ként jelenik meg | P03 (regisztrációs kutatás) |
+| A-09 | Asset Store technikai név: `com.publisher.product[.package]` | [SZOLGÁLTATÓFÜGGŐ] | `D-008` | P03 |
+| A-10 | A Unity 7 source generator-követelménye (Roslyn 4.3, netstandard2.0) változhat | [SZOLGÁLTATÓFÜGGŐ] | A generátor újrafordítása vagy elágaztatása | P03 (Unity 7 Preview) |
+| A-11 | Az NFR-04 teljesítménycéljai kezdeti értékek | [FELTÉTELEZÉS] | Átkalibrálás | P02 referenciamérés |
+| A-12 | A saját játék Unity 6.3 LTS-en vagy újabbon fut | [FELTÉTELEZÉS] | Régebbi verzióhoz a minimumot újra kell gondolni | P02 indításakor |
+| A-13 | Az editor UI és a publikus dokumentáció angol | [FELTÉTELEZÉS] | Lokalizációs réteg kell | P04 előtt |
+| A-14 | UPM git-függőség `?path=` és `#tag` paraméterrel monorepóból | [ELLENŐRIZENDŐ: P02] | Csomagonkénti repó vagy registry kell | P02 |
+| A-15 | A `file:` relatív útvonal a manifest mappájához viszonyul | [ELLENŐRIZENDŐ: P02] | Útvonal-korrekció | P02 |
+| A-16 | A Pipeline-adapter Version Defines-szal feltételesen fordítható | [ELLENŐRIZENDŐ: P03] | Reflection-alapú regisztráció kell (de nem belső API!) | P03 |
+| A-17 | Assemblynkénti `csc.rsp` (warnaserror, nullable) működik csomagban | [ELLENŐRIZENDŐ: P02] | Figyelmeztetés-ellenőrzés CI-szkriptből | P02 |
+| A-18 | A GTK és a Unity-csomagok licence engedi a függőséget fizetős termékben | [ELLENŐRIZENDŐ: P03] | Más gráf-szerkesztő stratégia | P03 |
+| A-19 | Publikus API-val megoldható a globális Nexyl-inspector | [ELLENŐRIZENDŐ: P06] | Opt-in modell (alaposztály vagy attribútum) | P06 spike |
+| A-20 | A „Nexyl” név szabadon használható (védjegy, domain) | [ELLENŐRIZENDŐ: P03] | Névváltás | P03 |

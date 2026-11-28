@@ -1,0 +1,63 @@
+# ---- Build and test output (all tools) ----
+/artifacts/
+
+# ---- Unity (Sandbox, Spikes and any Unity project in the repo) ----
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+Sandbox/**/*.csproj
+Sandbox/**/*.sln
+Sandbox/**/*.slnx
+Sandbox/**/*.unityproj
+Sandbox/**/*.pidb
+Sandbox/**/*.booproj
+Sandbox/**/*.userprefs
+Sandbox/**/*.svd
+Sandbox/**/*.pdb
+Sandbox/**/*.mdb
+Sandbox/**/*.opendb
+Sandbox/**/*.VC.db
+Sandbox/**/.vsconfig
+Spikes/**/*.csproj
+Spikes/**/*.sln
+Spikes/**/*.slnx
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+
+# ---- Unity licence files and secrets (never commit) ----
+*.ulf
+*.alf
+*.ulf.*
+*.pfx
+*.p12
+.env
+.env.*
+
+# ---- dotnet ----
+src/**/bin/
+src/**/obj/
+*.user
+*.suo
+TestResults/
+
+# ---- IDE and OS ----
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json

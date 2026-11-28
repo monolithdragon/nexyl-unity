@@ -1,0 +1,94 @@
+# Nexyl – Adatforrások, korlátok és licenc-megjegyzések
+
+Állapot: P01, 2026-11-28. Minden forrás **2026-11-28-án ellenőrizve**, hacsak másként nem jelöljük.
+Megbízhatóság: **H** = hivatalos Unity-dokumentáció vagy hivatalos Unity-közlemény · **HS** = hivatalos fórumposzt Unity-munkatárstól (élő dokumentum, változhat) · **K** = közösségi vagy harmadik féltől származó forrás (csak tájékoztató) · **B** = belső projektdokumentum.
+
+## 1. Unity Engine – hivatalos dokumentáció
+
+| ID | Forrás | Mire használjuk | Megb. | Megjegyzés |
+|---|---|---|---|---|
+| S-01 | [System requirements for Unity 6.3](https://docs.unity.com/en-us/engine/6000.3/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements) | Editor OS-, CPU-, GPU- és RAM-követelmények; IL2CPP-előfeltételek | H | `ARCHITECTURE.md` 3. |
+| S-02 | [Unity 6 release support](https://unity.com/releases/unity-6/support) | 6.3 LTS támogatás 2027 decemberéig; 6.0 LTS 2026 októberéig; LTS-modell | H | Verzióstratégia (`D-005`) |
+| S-03 | [C# compiler and language version reference (6.3)](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/overview-of-dot-net-in-unity/csharp-compiler) | C# 9, nem támogatott nyelvi elemek, record-korlát | H | `D-006` |
+| S-04 | [.NET profile support](https://docs.unity3d.com/Manual/dotnetProfileSupport.html) · [EditorAssembliesCompatibilityLevel (6.3)](https://docs.unity3d.com/ScriptReference/EditorAssembliesCompatibilityLevel.html) | .NET Standard 2.1, illetve .NET Framework 4.8 profil | H | `D-006` |
+| S-05 | [Create and use a source generator (6.3)](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/roslyn-analyzers/create-source-generator) · [6.6-os változat](https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/roslyn-analyzers/create-source-generator) | netstandard2.0, `Microsoft.CodeAnalysis.CSharp` 4.3, `RoslynAnalyzer` label | H | Generátor-toolchain (P02) |
+| S-06 | [Analyzer scope and rule set files](https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/roslyn-analyzers/analyzer-scope-and-diagnostics) | Az asmdef-mappában lévő analyzer csak az adott és a rá hivatkozó assemblykre hat | H | `ARCHITECTURE.md` 5.2 |
+| S-07 | [Conditionally including assemblies](https://docs.unity.com/en-us/engine/6000.7/manual/programming-environment/script-compilation/assembly-definition-files/includes) | Version Defines és Define Constraints, csomagverzió szerinti feltételes fordítás | H | `D-009`, opcionális integrációk |
+| S-08 | [Package layout (6.3)](https://docs.unity.com/en-us/engine/6000.3/manual/packages-list/cus-pkg-lp/cus-pkg-development/cus-pkg-structure/cus-layout) | Mappastruktúra, asmdef-elnevezés, `~` mappák | H | `ARCHITECTURE.md` 11. |
+| S-09 | [Package manifest reference (6.3)](https://docs.unity3d.com/Manual/upm-manifestPkg.html) | `package.json` kötelező és ajánlott mezői; SemVer; a függőségeknél nincs tartomány-szintaxis | H | Kiadási checklist |
+| S-10 | [Testing your code / Unity Test Framework (6.3)](https://docs.unity3d.com/Manual/test-framework/test-framework-introduction.html) | A UTF core csomag, a Unity saját NUnit 3.5-alapú változata | H | `ARCHITECTURE.md` 9. |
+| S-11 | [TypeCache (6.3)](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityeditor/typecache) | Gyors típus- és attribútumfelderítés editorban | H | `D-012` |
+| S-12 | [Enter Play mode without domain reload (6.7)](https://docs.unity.com/en-us/engine/6000.7/manual/scripting/compilation-and-code-reload/code-reloading-editor/domain-reloading) · [AutoStaticsCleanupAttribute (6.5)](https://docs.unity3d.com/ScriptReference/Unity.Scripting.LifecycleManagement.AutoStaticsCleanupAttribute.html) | Lifecycle Management API (6.5+), a `partial` követelmény, UAL-analyzerek | H | `D-011`, Reload Doctor |
+| S-13 | [CoreCLR scripting back end (7000.0)](https://docs.unity.com/en-us/engine/7000.0/manual/programming-environment/scripting-backends/coreclr) | A CoreCLR code reload modellje | H | Unity 7-felkészülés |
+
+## 2. Unity – hivatalos közlemények és fórumposztok
+
+| ID | Forrás | Mire használjuk | Megb. | Megjegyzés |
+|---|---|---|---|---|
+| S-14 | [Path to CoreCLR, 2026: Upgrade Guide](https://discussions.unity.com/t/path-to-coreclr-2026-upgrade-guide/1714279) | Code reload, a statikus állapot nem nullázódik, `GetAssemblies`/`Location`/`DomainUnload` alternatívák, `BinaryFormatter`, `string.GetHashCode`, statikus konstruktorok | HS | **Élő dokumentum.** A régebbi szövegrészek a Mono kiváltását a „6.8”-hoz kötik. Az S-15 szerint a CoreCLR editor a 7.0 alphában jelent meg; **értelmezésünk szerint** a „6.8” az azóta Unity 7-ként bejelentett verzió. A P03-ban ellenőrizendő |
+| S-15 | [CoreCLR, Scripting, and .NET Update, October 2026](https://discussions.unity.com/t/coreclr-scripting-and-net-update-october-2026/1738338) | A 7.0 alpha 2026-10-05-től; C# 9 / .NET Standard 2.1; .NET 10 / C# 14 dátum nélkül; 6.7 LTS-paritás; MSBuild-irány | HS | `PROJECT_STATE.md` 8. |
+| S-16 | [Unity 7.0 alpha is now available](https://discussions.unity.com/t/unity-7-0-alpha-is-now-available/1738310) | Alpha-állapot | HS | **Közvetett:** a GameFromScratch összefoglalója hivatkozik rá; közvetlenül nem olvastuk |
+| S-17 | [Unite Seoul 2026 keynote recap](https://unity.com/blog/unite-seoul-keynote-2026-recap) | Unity 7 Preview 2026 decemberében, teljes kiadás 2027 Q1-ben | H | **[SZOLGÁLTATÓFÜGGŐ]** `A-06` |
+| S-18 | [Define and name Unity CLI commands](https://docs.unity.com/en-us/unity-cli/command-name-conventions/define-command) · [Command naming conventions](https://docs.unity.com/en-us/unity-cli/command-name-conventions) | `[CliCommand]`, snake_case csoport- és parancsnevek; a konvenció a `com.unity.pipeline` 0.9.0-exp.1-től érvényes | H | `D-009` |
+| S-19 | [Unity Pipeline package & CLI walkthrough](https://unity.com/resources/unity-pipeline-cli-technical-walkthrough) · [Meet the Unity CLI](https://unity.com/blog/meet-the-unity-cli) | A Pipeline HTTP/JSON API-ja, Unity 6.0+, kísérleti, localhost | H | T5 fenyegetés |
+| S-20 | [Graph Toolkit – Introduction](https://docs.unity3d.com/Packages/com.unity.graphtoolkit@0.1/manual/introduction.html) · [GTK experimental release (6.2)](https://discussions.unity.com/t/unity-s-graph-toolkit-experimental-available-today-in-unity-6-2/1664909) · [GTK update in 6.7 beta](https://discussions.unity.com/t/graph-toolkit-update-in-unity-6-7-beta/1735612) | Nincs runtime-backend; minimum 6.2; kísérleti; 6.7 béta: State Machine, polimorf portok; a vizualizációs API instabil | H/HS | `R-02`, P08 |
+| S-21 | [Hierarchy window reference (6.4)](https://docs.unity3d.com/6000.4/Documentation/Manual/hierarchy-reference.html) · [New Hierarchy window (6.7 alpha)](https://docs.unity.cn/6000.7/Documentation/Manual/new-hierarchy.html) · [HierarchyWindow API (6.6)](https://docs.unity.cn/6000.6/Documentation/ScriptReference/Unity.Hierarchy.Editor.HierarchyWindow.html) | Az új Hierarchy preview; `Unity.Hierarchy.Editor` API | H | `U-07`, P11 |
+
+## 3. Asset Store és csomagszabályok
+
+| ID | Forrás | Mire használjuk | Megb. |
+|---|---|---|---|
+| S-22 | [Asset Store Submission Guidelines](https://assetstore.unity.com/publishing/submission-guidelines) | Kötelező: 1.1.b (nincs hiba vagy figyelmeztetés), 1.2 (harmadik fél licencei; GPL/LGPL tilos), 1.3.a (2022.3+), 1.5.e (opt-in analitika), 1.6 (AI-közzététel), 2.1.e (150 karakteres útvonal), 2.3 (dokumentáció), 2.5.a (namespace), 2.5.g (belső API reflection tilos), 2.5.h (Fast Enter Play Mode 6.6-tól), 2.5.i (nincs obsolete-figyelmeztetés), 2.5.1.a (menük), 2.5.1.e (csomagmódosítás tilos), 5.2.c (UPM-függőség), 5.2.e (manifest), 5.2.i (author = publisher) | H |
+| S-23 | [Unity Package Guidelines](https://unity.com/legal/terms-of-service/software/package-guidelines) | Opt-in adatgyűjtés és projektmódosítás; reklám és vásárlásra ösztönzés tilos az editorban; Unity-védjegy nem használható. Az oldal 2020-11-04-i dátumú, és az editoron keresztül terjesztett csomagokra vonatkozik | H |
+| S-24 | [UPM publishing on the Asset Store](https://assetstore.unity.com/publishing/upm-publishing) · [Create a Publisher Portal product draft](https://docs.unity.com/en-us/asset-store/publishing/upm-packages/create-draft) · [UPM product revenue and sales](https://docs.unity.com/en-us/asset-store/publishing/upm-packages/revenue) | Namespace-séma (`com.publisher.product[.package]`); a mappanév egyezik a `name` mezővel; ID- és szelfi-ellenőrzés; aláírt csomagok; a fizetős UPM státusza nem egyértelmű | H, **[SZOLGÁLTATÓFÜGGŐ]** |
+| S-25 | [Unity Core Standards](https://unity.com/core-standards) | A csomagok aláírása; a UPM-publikálás korai hozzáférésben | H |
+
+## 4. Közösségi és egyéb források (csak tájékoztató)
+
+| ID | Forrás | Mire használjuk | Megb. |
+|---|---|---|---|
+| S-26 | [Unity Issue Tracker: UAL0010/UAL0013 fix → CS0260](https://issuetracker.unity.com/issues/24221/statics-analyzers-prescribed-fix-breaks-the-build-ual0010ual0013-tell-you-to-add-an-attribute-and-doing-exactly-that-produces-cs0260) | Ha a javasolt attribútumot `partial` nélkül alkalmazzuk, a build eltörik | H (hibajegy) |
+| S-27 | [Unity no longer supports manual activation of Personal licenses](https://discussions.unity.com/t/unity-no-longer-supports-manual-activation-of-personal-licenses/926760) | A CI-licencelés korlátja | K |
+| S-28 | [Graph Toolkit fórumtag](https://discussions.unity.com/tag/graph-toolkit/159610) | Verziótörések jelei (pl. GTK 0.4.0-exp.2 hibás a 6.3.23-on) | K |
+
+## 5. Belső források
+
+| ID | Forrás | Tartalom |
+|---|---|---|
+| S-29 | `claude/nexyl-piackutatas-2026-11.md` (projektdokumentum) | Piaci rések, versenytársak, javasolt stratégia, a validálás lépései |
+| S-30 | `claude/nexyl-architektura.md` (projektdokumentum) | A korábbi architektúra-tervezet; a `docs/ARCHITECTURE.md` felváltja |
+
+## 6. Futás közbeni adatforrások (amit a Nexyl olvas és ír)
+
+Csak publikus Unity API (`D-010`).
+
+| Adat | Forrás (publikus API) | Modul | Korlát |
+|---|---|---|---|
+| Szerializált mezők | `SerializedObject`, `SerializedProperty` | Inspector | Főszál; az írás `ApplyModifiedProperties`-szel |
+| Típusok és attribútumok | `TypeCache` (editor), generált regiszter (runtime) | Core, Inspector, Reload Doctor | `TypeCache` csak editorban |
+| Assemblyk listája | `CompilationPipeline` | Reload Doctor | Csak editor |
+| Assetek és útvonalak | `AssetDatabase`, `PackageManager.PackageInfo` | Core, Setup, Workflow | Főszál; tömeges írás batch-elve |
+| Tagek és layerek | `ProjectSettings/TagManager.asset` `SerializedObject`-en át, `LayerMask.LayerToName` | Workflow, Hierarchy | A pontos API-választás P05-ben |
+| Sorting layerek | `SortingLayer.layers` | Workflow | – |
+| Build-jelenetek | `EditorBuildSettings.scenes` | Workflow | – |
+| Animator-paraméterek | `UnityEditor.Animations.AnimatorController` | Workflow (később) | – |
+| Hierarchy-sorok | `EditorApplication.hierarchyWindowItemOnGUI`; `Unity.Hierarchy` (preview) | Hierarchy | IMGUI-callback; az új API preview |
+| GTK-gráfok | `Unity.GraphToolkit.Editor` | Graph | Kísérleti |
+| Fordítói üzenetek | `CompilationPipeline.assemblyCompilationFinished` | Reload Doctor (lehetséges forráshely, `U-06`) | Csak editor |
+
+## 7. Licenc-megjegyzések
+
+| Tétel | Licenc / feltétel | Teendő |
+|---|---|---|
+| Unity-dokumentáció | A Unity felhasználási feltételei | Nem másolunk belőle szöveget a saját dokumentációba; csak hivatkozunk rá |
+| Unity Registry-csomagok (GTK, Pipeline, Test Framework, Performance Testing, Code Coverage) | Unity csomaglicencek **[ELLENŐRIZENDŐ: P03]** `A-18` | A P03-ban minden használt csomag `LICENSE.md`-jét ellenőrizni kell; különösen a GTK-t fizetős termékfüggőségként |
+| Fejlesztői eszközök (.NET SDK, Roslyn NuGet, NUnit NuGet, Roslyn-tesztkönyvtárak) | MIT (a felhasználás előtt csomagonként ellenőrizendő) | Csak fejlesztéshez; a csomagokba nem kerülnek (`D-003`) |
+| GitHub Actions (hivatalos és közösségi) | Az adott Action licence | SHA-ra pinelve; csak permisszív licenc |
+| Nexyl saját csomagjai | Még nincs döntés (`D-027`); addig minden jog fenntartva | Minden csomagban `LICENSE.md` és `Third Party Notices.md` (harmadik fél nélkül: „None”) |
+| Asset Store-korlát | GPL/LGPL és nyílt forrást kikényszerítő függő licenc tilos (1.2.b) | A `D-002` ezt eleve kizárja |
+
+## 8. Forrásfrissítési szabály
+- **Gyorsan változó témák** (Unity 7, CoreCLR, GTK, Pipeline, új Hierarchy, Asset Store-szabályok): minden fázis indításakor újraellenőrizni, ha a legutóbbi ellenőrzés 90 napnál régebbi.
+- **Stabil témák** (csomagformátum, asmdef, C#-nyelvi szint): főverzió-váltáskor ellenőrizni.
+- Új forrás felvétele: ID, link, ellenőrzés dátuma, megbízhatóság, és melyik döntést vagy követelményt támasztja alá.
+- Ha egy forrás ellentmond a dokumentációnak: a `KNOWN_ISSUES.md`-be új tétel kerül, és az érintett döntés felülvizsgálatra jelölődik.
