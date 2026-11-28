@@ -15,6 +15,13 @@ namespace Nexyl.Sandbox.Editor
 
         internal const EnterPlayModeOptions RequiredPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
 
+#if UNITY_7000_0_OR_NEWER
+        // Unity 7 migrates every project to the .NET profile (KNOWN_ISSUES K-11).
+        internal const ApiCompatibilityLevel ExpectedApiCompatibility = ApiCompatibilityLevel.NET;
+#else
+        internal const ApiCompatibilityLevel ExpectedApiCompatibility = ApiCompatibilityLevel.NET_Standard;
+#endif
+
         public static void Apply()
         {
             // Domain reload is always disabled in the sandbox, so static state bugs surface immediately.
@@ -24,7 +31,7 @@ namespace Nexyl.Sandbox.Editor
             PlayerSettings.companyName = "Nexyl";
             PlayerSettings.productName = "NexylSandbox";
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);
-            PlayerSettings.SetApiCompatibilityLevel(NamedBuildTarget.Standalone, ApiCompatibilityLevel.NET_Standard);
+            PlayerSettings.SetApiCompatibilityLevel(NamedBuildTarget.Standalone, ExpectedApiCompatibility);
 
             EnsureMainScene();
             AssetDatabase.SaveAssets();

@@ -4,7 +4,7 @@ using UnityEditor.Build;
 
 namespace Nexyl.Sandbox.Editor.Tests
 {
-    /// <summary>Guards the sandbox rules: domain reload stays disabled (D-011), IL2CPP and .NET Standard 2.1.</summary>
+    /// <summary>Guards the sandbox rules: domain reload stays disabled (D-011), IL2CPP and the expected API compatibility level.</summary>
     internal sealed class SandboxSettingsTests
     {
         [Test]
@@ -23,10 +23,11 @@ namespace Nexyl.Sandbox.Editor.Tests
         }
 
         [Test]
-        public void StandaloneApiCompatibility_IsNetStandard()
+        public void StandaloneApiCompatibility_IsExpectedForUnityVersion()
         {
+            // Unity 7 migrates projects to ApiCompatibilityLevel.NET (KNOWN_ISSUES K-11); 6.x keeps .NET Standard 2.1.
             Assert.That(PlayerSettings.GetApiCompatibilityLevel(NamedBuildTarget.Standalone),
-                Is.EqualTo(ApiCompatibilityLevel.NET_Standard));
+                Is.EqualTo(SandboxSetup.ExpectedApiCompatibility));
         }
     }
 }
