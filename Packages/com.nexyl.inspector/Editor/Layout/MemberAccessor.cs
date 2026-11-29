@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Reflection;
 
 namespace Nexyl.Inspector.Editor.Layout
 {
     /// <summary>
     /// Reads bool conditions and calls parameterless methods of one inspected type. Uses the generated accessors when
-    /// they cover the member, otherwise cached reflection (non-partial types with private members, D-058 2.).
+    /// they cover the member, otherwise reflection (non-partial types with private members, D-058 2.): bool readers are
+    /// compiled once into typed delegates, so a read never allocates.
     /// Read-only access to the object's own members; it never writes fields (FR-INS-05).
     /// </summary>
     internal sealed class MemberAccessor
@@ -17,6 +19,7 @@ namespace Nexyl.Inspector.Editor.Layout
         private readonly GeneratedLayout? _generated;
         private readonly Dictionary<string, MemberInfo?> _bools = new Dictionary<string, MemberInfo?>();
         private readonly Dictionary<string, MethodInfo?> _methods = new Dictionary<string, MethodInfo?>();
+        private readonly Dictionary<string, Func<object, bool>?> _readers = new Dictionary<string, Func<object, bool>?>();
 
         public MemberAccessor(Type type, GeneratedLayout? generated)
         {
@@ -39,25 +42,53 @@ namespace Nexyl.Inspector.Editor.Layout
                 return true;
             }
 
-            // The results are object? on Unity 7 (annotated CoreCLR BCL) and oblivious on 6.6 (K-16, K-24): pattern-match.
-            var member = ResolveBool(name);
-            switch (member)
+            var reader = BoolReader(name);
+            if (reader == null)
             {
-                case FieldInfo f:
-                    value = f.GetValue(f.IsStatic ? null : target) is bool fieldValue && fieldValue;
-                    return true;
-                case PropertyInfo p:
-                    var getter = p.GetMethod;
-                    value = getter != null && p.GetValue(getter.IsStatic ? null : target) is bool propertyValue && propertyValue;
-                    return true;
-                case MethodInfo m:
-                    value = m.Invoke(m.IsStatic ? null : target, null) is bool methodValue && methodValue;
-                    return true;
-                default:
-                    value = false;
-                    return false;
+                value = false;
+                return false;
             }
+
+            value = reader(target);
+            return true;
         }
+
+        // A typed delegate compiled once per member (editor only): no boxing per read, also on CoreCLR where
+        // FieldInfo.GetValue boxes the bool every time (K-25), and private members of non-partial types work.
+        private Func<object, bool>? BoolReader(string name)
+        {
+            if (_readers.TryGetValue(name, out var cached))
+            {
+                return cached;
+            }
+
+            Func<object, bool>? reader = null;
+            var member = ResolveBool(name);
+            if (member != null)
+            {
+                var target = Expression.Parameter(typeof(object), "target");
+                var instance = IsStatic(member) ? null : Expression.Convert(target, member.DeclaringType ?? _type);
+                Expression read = member switch
+                {
+                    FieldInfo f => Expression.Field(instance, f),
+                    PropertyInfo p => Expression.Property(instance, p),
+                    MethodInfo m => Expression.Call(instance, m),
+                    _ => Expression.Constant(false),
+                };
+                reader = Expression.Lambda<Func<object, bool>>(read, target).Compile();
+            }
+
+            _readers.Add(name, reader);
+            return reader;
+        }
+
+        private static bool IsStatic(MemberInfo member) => member switch
+        {
+            FieldInfo f => f.IsStatic,
+            PropertyInfo p => p.GetMethod?.IsStatic == true,
+            MethodInfo m => m.IsStatic,
+            _ => false,
+        };
 
         /// <summary>Calls a parameterless method; a static method ignores <paramref name="target"/>. Throws what the method throws.</summary>
         public bool TryInvoke(object target, string name)

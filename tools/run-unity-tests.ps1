@@ -8,10 +8,14 @@
       artifacts/unity/<platform>.log           Unity log
     and artifacts/unity/summary.json with the totals.
     The exit code is 0 only if every requested platform ran and had no failures.
+    -Graphics runs batchmode with a graphics device (no -nographics): needed by tests that open an EditorWindow
+    panel, such as the inspector performance tests (D-058 8., K-22).
     Compatible with Windows PowerShell 5.1 and PowerShell 7 (D-037).
 
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-unity-tests.ps1 -Project Sandbox/UnityLatest -Platform All
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-unity-tests.ps1 -Platform EditMode -Category Performance -Graphics -ArtifactsDir artifacts/perf
 #>
 [CmdletBinding()]
 param(
@@ -22,7 +26,8 @@ param(
     [string]$Category = '!Performance',
     [string]$TestFilter,
     [string]$ArtifactsDir = 'artifacts/unity',
-    [int]$TimeoutMinutes = 30
+    [int]$TimeoutMinutes = 30,
+    [switch]$Graphics
 )
 
 Set-StrictMode -Version 2.0
@@ -48,8 +53,9 @@ foreach ($p in $platforms) {
     $log = Join-Path $artifacts "$name.log"
     if (Test-Path $xml) { Remove-Item -Force $xml }
 
-    $unityArgs = @('-batchmode', '-nographics', '-projectPath', $projectPath, '-runTests', '-testPlatform', $p,
+    $unityArgs = @('-batchmode', '-projectPath', $projectPath, '-runTests', '-testPlatform', $p,
         '-testResults', $xml, '-logFile', $log)
+    if (-not $Graphics) { $unityArgs = @('-nographics') + $unityArgs }
     if ($Category) { $unityArgs += @('-testCategory', $Category) }
     if ($TestFilter) { $unityArgs += @('-testFilter', $TestFilter) }
 
@@ -103,6 +109,7 @@ $summary = [ordered]@{
     project      = $Project
     unityVersion = $unityVersion
     category     = $Category
+    graphics     = [bool]$Graphics
     success      = $allOk
     timestampUtc = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
     runs         = $runs

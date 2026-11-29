@@ -82,7 +82,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 | dotnet build és tesztek (L1, L2) | `dotnet test src/Nexyl.sln` | ✅ P02 |
 | Generátor build | `tools/build-generators.ps1` (`-Verify`: csak összehasonlítja a commitolt DLL-lel) | ✅ P02 |
 | Unity EditMode/PlayMode tesztek | `tools/run-unity-tests.ps1 -Project Sandbox/UnityLatest -Platform All` | ✅ P02 |
-| Teljesítmény-referencia | `tools/run-unity-tests.ps1 -Platform EditMode -Category Performance -ArtifactsDir artifacts/perf` | ✅ P02 |
+| Teljesítmény-referencia és L7 (az inspector-mérés grafikus eszközt kér: `-Graphics`, K-22) | `tools/run-unity-tests.ps1 -Platform EditMode -Category Performance -Graphics -ArtifactsDir artifacts/perf` | ✅ P02, P06 |
 | Tiszta import (friss klón, 0 hiba és 0 figyelmeztetés) | `tools/verify-clean-import.ps1` | ✅ P02 |
 | IL2CPP smoke (Win64) | `tools/build-il2cpp-smoke.ps1` (`-Clean`: teljes újraépítés) | ✅ P02 |
 | `Pure/`-izoláció (negatív próba) | `tools/verify-pure-isolation.ps1` | ✅ P02 |
