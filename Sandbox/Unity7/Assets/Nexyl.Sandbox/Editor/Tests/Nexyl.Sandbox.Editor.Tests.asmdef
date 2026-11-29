@@ -3,6 +3,7 @@
   "rootNamespace": "Nexyl.Sandbox.Editor.Tests",
   "references": [
     "Nexyl.Sandbox.Editor",
+    "Nexyl.Sandbox.Gameplay",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

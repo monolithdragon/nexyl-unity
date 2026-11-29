@@ -1,0 +1,16 @@
+{
+  "name": "Nexyl.Sandbox.Gameplay",
+  "rootNamespace": "Nexyl.Sandbox.Gameplay",
+  "references": [
+    "Nexyl.Inspector"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
