@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Nexyl.Inspector.Editor.Layout;
+using Nexyl.Inspector.Editor.Processors;
 using Nexyl.Inspector.Editor.Values;
 using Unity.Profiling;
 using UnityEditor;
@@ -102,46 +103,128 @@ namespace Nexyl.Inspector.Editor.Tree
 
         private void AddChildren(InspectorNode parent, LayoutNode layout)
         {
+            AddChildren(parent, layout, Type, string.Empty, null, 0);
+        }
+
+        // prefix: the property path of the nested object ("stats."), empty for the inspected type itself; context: the
+        // nested class's processor context, null for the inspected type. Members of nested classes are serialized fields
+        // only (buttons and [ShowInInspector] there are not supported yet, D-065).
+        private void AddChildren(InspectorNode parent, LayoutNode layout, InspectedType type, string prefix, ProcessorContext? context, int depth)
+        {
             for (var i = 0; i < layout.Children.Count; i++)
             {
                 var child = layout.Children[i];
                 InspectorNode node;
+                var nestedLayout = (LayoutNode?)null;
                 if (child is GroupLayoutNode group)
                 {
-                    node = new GroupNode(group);
+                    node = new GroupNode(prefix.Length == 0 ? group : new GroupLayoutNode(group.Kind, prefix + group.Path, group.Label, group.Spec));
                 }
                 else
                 {
                     var member = (MemberLayoutNode)child;
                     if (member.IsMethod)
                     {
+                        if (context != null)
+                        {
+                            continue;
+                        }
+
                         var label = member.Spec?.Find(AttributeKind.Button)?.Arg0;
-                        var parameters = Type.Access.ButtonMethod(member.Name)?.GetParameters();
+                        var parameters = type.Access.ButtonMethod(member.Name)?.GetParameters();
                         // Method nodes are created only for [Button] members of the layout, so Spec is never null here.
                         node = new ButtonNode(member.Name, label ?? ObjectNames.NicifyVariableName(member.Name), member.Spec!, parameters);
                     }
                     else if (member.IsShownMember)
                     {
-                        var access = Type.Access.Member(member.Name);
+                        var access = context == null ? type.Access.Member(member.Name) : null;
                         if (access == null)
                         {
-                            continue; // the layout names a member that no longer exists; nothing to show
+                            continue; // a member that no longer exists, or one inside a nested class: nothing to show
                         }
 
                         node = new PropertyNode(member.Name, ObjectNames.NicifyVariableName(member.Name), member.Spec, new MemberSource(SerializedObject, access));
                     }
                     else
                     {
-                        var source = new UnitySerializedSource(SerializedObject, member.Name);
+                        var path = prefix + member.Name;
+                        var source = new UnitySerializedSource(SerializedObject, path);
                         _sources.Add(source);
-                        node = new PropertyNode(member.Name, source.Property.displayName, member.Spec, source);
+                        var nested = depth < MaxNestingDepth ? NestedType(type, member.Name, source.Property) : null;
+                        if (nested != null)
+                        {
+                            var groupLayout = new GroupLayoutNode(GroupKind.Foldout, path, source.Property.displayName, null);
+                            node = new GroupNode(groupLayout, member.Spec) { IsNestedObject = true };
+                            nestedLayout = BuildNested(nested, source.Property, out var nestedContext, path);
+                            node.Context = context;
+                            parent.Add(node);
+                            _nodes.Add(node);
+                            AddChildren(node, nestedLayout, nested, path + ".", nestedContext, depth + 1);
+                            continue;
+                        }
+
+                        node = new PropertyNode(path, source.Property.displayName, member.Spec, source, context == null ? null : type.Type, member.Name);
                     }
                 }
 
+                node.Context = context;
                 parent.Add(node);
                 _nodes.Add(node);
-                AddChildren(node, child);
+                AddChildren(node, child, type, prefix, context, depth);
             }
+        }
+
+        /// <summary>Nested serializable classes deeper than this are drawn by Unity (recursion guard).</summary>
+        public const int MaxNestingDepth = 4;
+
+        private readonly List<ProcessorContext> _nestedContexts = new List<ProcessorContext>();
+
+        /// <summary>The contexts of nested serializable classes; their targets are re-read before every refresh.</summary>
+        public IReadOnlyList<ProcessorContext> NestedContexts => _nestedContexts;
+
+        // A field drawn as a group of its own Nexyl-attributed members: a [Serializable] class (not a struct: reading it
+        // would box on every refresh), not a Unity object, not an array or list, whose type has Nexyl attributes.
+        private static InspectedType? NestedType(InspectedType owner, string fieldName, SerializedProperty property)
+        {
+            if (property.propertyType != SerializedPropertyType.Generic || property.isArray)
+            {
+                return null;
+            }
+
+            var field = FieldPath.Find(owner.Type, fieldName);
+            var fieldType = field?.FieldType;
+            if (fieldType == null || fieldType.IsValueType || fieldType.IsAbstract || fieldType.IsGenericType || typeof(Object).IsAssignableFrom(fieldType))
+            {
+                return null;
+            }
+
+            var nested = InspectedTypeCache.Get(fieldType);
+            return nested.HasNexylAttributes ? nested : null;
+        }
+
+        private GroupLayoutNode BuildNested(InspectedType nested, SerializedProperty property, out ProcessorContext context, string path)
+        {
+            var fields = new List<string>();
+            var child = property.Copy();
+            var end = property.GetEndProperty();
+            var enter = true;
+            while (child.NextVisible(enter) && !SerializedProperty.EqualContents(child, end))
+            {
+                enter = false;
+                fields.Add(child.name);
+            }
+
+            var issues = new List<LayoutIssue>();
+            var root = LayoutTreeBuilder.Build(nested.Layout.TypeName, fields, nested.Layout, issues);
+            for (var i = 0; i < issues.Count; i++)
+            {
+                nested.Report(issues[i]);
+            }
+
+            var reader = FieldPath.Compile(Type.Type, path.Split('.'), out _) ?? (_ => null);
+            context = ProcessorContext.ForNested(nested, SerializedObject.targetObjects, reader);
+            _nestedContexts.Add(context);
+            return root;
         }
     }
 }

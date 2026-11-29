@@ -27,6 +27,11 @@ namespace Nexyl.Inspector.Editor.Tree
         /// </summary>
         public static int NotifyValueChanged(InspectorTree tree, PropertyNode node)
         {
+            if (node.Context != null)
+            {
+                return 0; // members of nested classes: OnValueChanged is not supported yet (the method would be looked up on the wrong type)
+            }
+
             var calls = 0;
             var attributes = node.Attributes;
             for (var i = 0; i < attributes.Count; i++)

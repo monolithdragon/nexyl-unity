@@ -32,6 +32,12 @@ namespace Nexyl.Inspector.Editor.Tree
 
         public NodeState State { get; } = new NodeState();
 
+        /// <summary>
+        /// The processor context of a member of a nested serializable class (P07-T04): its conditions are evaluated on the
+        /// nested instances. Null for members of the inspected type itself (the tree's context is used).
+        /// </summary>
+        public Processors.ProcessorContext? Context { get; set; }
+
         /// <summary>Visible itself and all its ancestors are visible.</summary>
         public bool IsEffectivelyVisible
         {

@@ -26,7 +26,7 @@ namespace Nexyl.Inspector.Editor.Drawing
             var property = (PropertyNode)node;
             var serialized = property.Source.Property!; // CanDraw checked it.
             var notify = HasOnValueChanged(node);
-            if (!property.IsScriptField && !HasUnityPropertyAttribute(context.Tree.Type.Type, property.Name))
+            if (!property.IsScriptField && !HasUnityPropertyAttribute(property.OwnerType ?? context.Tree.Type.Type, property.FieldName))
             {
                 switch (serialized.propertyType)
                 {

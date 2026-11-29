@@ -114,7 +114,7 @@ namespace Nexyl.Inspector.Editor.Ui
 
         private void StartPolling()
         {
-            if (_poll == null && (_refreshers.Count > 0 || NeedsPolling(Tree.Type)))
+            if (_poll == null && (_refreshers.Count > 0 || NeedsPolling(Tree.Type) || NestedNeedsPolling()))
             {
                 _poll = schedule.Execute(Refresh).Every(PollIntervalMs);
             }
@@ -130,6 +130,20 @@ namespace Nexyl.Inspector.Editor.Ui
         // A condition or a [ShowInInspector] member may read a property, a method or a non-serialized field, which change without a serialized change
         // (TrackSerializedObjectValue would miss them). Any type with conditions is therefore polled; the poll is cheap
         // and allocation-free.
+        private bool NestedNeedsPolling()
+        {
+            var nested = Tree.NestedContexts;
+            for (var i = 0; i < nested.Count; i++)
+            {
+                if (NeedsPolling(nested[i].Type))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static bool NeedsPolling(InspectedType type)
         {
             var members = type.Layout.Members;

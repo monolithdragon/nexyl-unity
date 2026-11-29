@@ -33,10 +33,17 @@ namespace Nexyl.Inspector.Editor.Processors
         {
             using (RefreshMarker.Auto())
             {
+                var nested = _tree.NestedContexts;
+                for (var i = 0; i < nested.Count; i++)
+                {
+                    nested[i].RefreshTargets();
+                }
+
                 var nodes = _tree.Nodes;
                 for (var i = 0; i < nodes.Count; i++)
                 {
-                    Evaluate(nodes[i], _context, _reported);
+                    var node = nodes[i];
+                    Evaluate(node, node.Context ?? _context, _reported);
                 }
             }
         }

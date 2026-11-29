@@ -129,7 +129,8 @@ Your own `CustomEditor` for a type always wins.
 
 Configuration warnings are reported once per type and editor session.
 
-## Limitations (0.1)
+## Limitations (0.2)
 
-- Members of nested serializable classes are drawn by Unity; on them only `ReadOnly`, `Required` and `InfoBox` without `VisibleIf` apply.
+- A field of a `[Serializable]` class whose members have Nexyl attributes is drawn as a foldout of its members; their conditions refer to the nested object (`[ShowIf(nameof(enabled))]` reads the nested class's `enabled`). Up to 4 levels. `[Button]`, `[ShowInInspector]` and `[OnValueChanged]` work only on the inspected type itself.
+- Nested structs, arrays and lists are drawn by Unity; on their members only `ReadOnly`, `Required` and `InfoBox` without `VisibleIf` apply.
 - No public drawer API yet; no separate static inspector window (static members are shown read-only on the type's inspector).

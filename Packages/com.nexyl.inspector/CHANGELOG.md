@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `[ShowInInspector]` (FR-INS-06): properties and non-serialized fields in the inspector, editable with Undo also for non-serialized state (hidden Undo record, D-064), prefab overrides for serialized fields a setter writes, multi-object editing. Static members, getter-only members and unsupported types are read-only.
 - `[Button]` methods with parameters (int, long, float, double, bool, string, enum, Unity object).
 - Wave 1 condition, `ReadOnly`, `InfoBox`, `OnValueChanged` and group attributes can be placed on properties.
+- Nexyl attributes on members of nested `[Serializable]` classes (up to 4 levels): a foldout of the members, conditions and expressions relative to the nested object, Undo, prefab overrides and multi-object editing on the nested paths.
 
 ### Changed
 - NXL2003 is no longer reported.

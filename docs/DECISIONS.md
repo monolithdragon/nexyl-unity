@@ -78,6 +78,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-062 | 2026-11-29 | Inspector-kifejezésnyelv (FR-INS-07): A szintű nyelvtan, biztonsági korlátok, allokációmentes kiértékelés, NXL2008/2009 | Elfogadva (tulajdonos, a P07 tervével) |
 | D-063 | 2026-11-29 | FR-INS-06 hatóköre: minimális `[ShowInInspector]` a P07-ben; statikus tagok csak olvashatóan; a statikus ablak és a listakeresés a P12-ben | Elfogadva (tulajdonos, a P07 tervével) |
 | D-064 | 2026-11-29 | Nem szerializált tag írása Undo-val: rejtett `ScriptableObject`-proxy és `Undo.undoRedoEvent` | Elfogadva (tulajdonos, a P07 tervével); tartalék: csak olvasható |
+| D-065 | 2026-11-29 | Beágyazott szerializált osztályok tagjai (P07-T04): osztály igen, struct, tömb- és listaelem nem; reflection-elrendezés; gomb, `ShowInInspector`, `OnValueChanged` csak a vizsgált típuson | Javasolt (eltérés a P07 tervétől) |
 
 ## 2. Részletek
 
@@ -636,6 +637,17 @@ Jelölések: lásd `PROJECT_STATE.md`.
   4. Támogatott értéktípusok: `int`, `long`, `float`, `double`, `bool`, `string`, enum és `UnityEngine.Object`. Minden más tag csak olvasható, és egy Info-szintű tippet kap.
   5. Reflection-írás csak a `MemberSource`-ban lehet, és előtte `Undo.RecordObjects` áll (az `InspectorWriteRuleScanTests` kikényszeríti).
 - **Következmény:** a szerializált backing field-del rendelkező property-k a Unity saját Undo-jával is helyesek. A proxy csak a tisztán nem szerializált állapotot pótolja.
+- **Megvalósítva (2026-11-29, P07-T03):** `MemberSource`, `MemberUndoState`, `MemberAccess`. A bukó L3 (`UndoRedo_Member…("PureTarget")`) egy csapdát tárt fel: Undo után a null objektumreferencia „fake null” (K-26). Ennek javítása után 6 tagfajta × 3 ág zöld a 6.6-on és a 7-en; a tartalék (A opció) nem kellett.
+
+### D-065 – Beágyazott szerializált osztályok tagjai (P07-T04)
+- **Státusz:** Javasolt (2026-11-29). Eltér a P07 tervétől, amely a tömb- és listaelemeket és a generált elrendezést is a T04-be tette.
+- **Kontextus:** a `D-060` 4. pontja szerint a beágyazott osztály tagjain a C1-ben csak a tag nélküli attribútumok hatnak. A P07-ben a feltételeknek is a beágyazott példányon kell működniük, Undóval, prefabbal, multi-edittel. A tömbelemeknél a listák kirajzolása (újrarendezés, hozzáadás) teljes saját listadrawert kívánna; az FR-INS-13 (listakeresés, lapozás) a P12-ben jön.
+- **Döntés:**
+  1. Egy `[Serializable]` **osztály** típusú mező csoport lesz (foldout), ha a típusának vannak Nexyl-attribútumai. A tagjai saját `ProcessorContext`-et kapnak; a feltételek és a kifejezések a beágyazott példányon értékelődnek ki (lefordított mezőlánc, `FieldPath`). A mező saját attribútumai (például a `ShowIf`) a vizsgált típuson oldódnak fel, és az egész csoportra hatnak. Legfeljebb 4 szint.
+  2. A beágyazott **struct**ot, a tömböt és a listát a Unity rajzolja, mint a C1-ben (a structot olvasni minden frissítéskor boxolás lenne, NFR-04).
+  3. A beágyazott típus elrendezése reflectionből jön (lefordított delegáltakkal olvasva); a generátor csak `MonoBehaviour`- és `ScriptableObject`-típusokra fut.
+  4. Beágyazott osztályban a `[Button]`, a `[ShowInInspector]` és az `[OnValueChanged]` nem működik (a metódust a vizsgált típuson keresné); a `NotifyValueChanged` ilyenkor nem hív semmit.
+- **Következmény:** a tömb- és listaelemek attribútumai a P12-ig a Unity rajzolására maradnak (FR-INS-13 mellett tervezendő). Felülvizsgálat: ha a saját játékban háromszor hiányzik (`D-004`).
 
 ## 3. Feltételezések
 
