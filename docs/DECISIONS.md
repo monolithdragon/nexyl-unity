@@ -64,12 +64,15 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-048 | 2026-11-28 | Csomagnév: a `com.nexyl.*` belső munkanév; az Asset Store-on publisher-namespace; a „Nexyl” nem nyilvános márka | Javasolt (P03 kapu; lezárja a `D-008`-at) |
 | D-049 | 2026-11-28 | Első nyilvános kiadás: a P09 fizetős terméke az Asset Store-on (UPM, ha a fizetős UPM elérhető, különben `.unitypackage`) | Javasolt (P03 kapu; lezárja a `D-025`-öt) |
 | D-050 | 2026-11-28 | Első vertikális modul: dialógus- és narratívagráf (FR-GR-04), feltételesen | Javasolt (P03 kapu; a P08 elején megerősítendő) |
-| D-051 | 2026-11-28 | Fázissorrend a P03 után: P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12 | Javasolt (P03 kapu) |
+| D-051 | 2026-11-28 | Fázissorrend a P03 után: P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12 | Elfogadva (tulajdonos, 2026-11-29, `D-057`) |
 | D-052 | 2026-11-28 | A Nexyl saját statikus állapota a Unity statikus analyzereivel (UAL) összhangban: `[NoAutoStaticsCleanup]` | Javasolt (P03 kapu; megvalósítva P05-T01, típusszinten) |
 | D-053 | 2026-11-28 | P05 indítás: az indítókérdések alapértelmezései, FR-CORE-09 nélkül, batchmode-os parancsfuttatás | Javasolt **[FELTÉTELEZÉS]** (a tulajdonos a tervet jóváhagyta, a kérdésekre nem válaszolt) |
 | D-054 | 2026-11-28 | Setup: ScriptableObject-profil és beépített alapprofil; az FR-SET-04 és a `Merge` fájlmód nem készül el a P05-ben | Javasolt |
 | D-055 | 2026-11-28 | `Sandbox/Unity7`: az `Assets/` másolata egyezőség-teszttel (nem közös csomag) | Javasolt (eltérés a P05 tervétől) |
 | D-056 | 2026-11-28 | `SceneReference`: GUID és tárolt útvonal; frissítés paranccsal, build előtti figyelmeztetés, nincs szerializációs callback | Javasolt |
+| D-057 | 2026-11-29 | P06 indítás: az indítókérdések válaszai és alapértelmezései | Elfogadva (tulajdonos: 2., 3.) / Javasolt **[FELTÉTELEZÉS]** (1.) |
+| D-058 | 2026-11-29 | Inspector-mechanizmus publikus API-val (U-04): kirajzolási szintek | Nyitott (P06-T01 spike) |
+| D-059 | 2026-11-29 | Inspector C architektúra az 1. hullám hatókörével: generált típusonkénti editor, generált elrendezés, bővíthető `internal` pipeline | Elfogadva (tulajdonos) |
 
 ## 2. Részletek
 
@@ -407,7 +410,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 - **Korlát:** a piaci minta kicsi; a 20 felhasználási eset hipotézis (`docs/private/`). A P08 előtt 5–10 fórumszál és 3 interjú szükséges.
 
 ### D-051 – Fázissorrend a P03 után
-- **Státusz:** Javasolt (P03 kapu, 2026-11-28).
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-29, a P06 indításakor: „a P06 Inspector marad”, `D-057` 2.). Korábban: Javasolt (P03 kapu, 2026-11-28).
 - **Döntés:** P05 → P06 → P07 → P08 → P09 → P10 → P11 → P12; a P04 kimarad (`D-046`).
 - **Alternatíva (a tulajdonos döntése):** ha a bevétel elsőbbséget kap, a P08–P09 a P05 után, a P06 elé jön. Ezt a P05 végén, a fájdalomnapló alapján érdemes eldönteni.
 - **Indoklás:** az elsődleges cél a saját játék gyorsítása (S1). A Graph go döntése nem sürgős; a `D-049` szerint úgyis a P09 az első kiadás.
@@ -474,6 +477,33 @@ Jelölések: lásd `PROJECT_STATE.md`.
   | Kockázat | Magas | Alacsony | Közepes |
 - **Döntés:** B. A frissítés: a drawer beállításkor ír; a `nexyl.core.refresh_scene_references` (dry-run, Undo) a ScriptableObject- és prefab-assetekben és a jelenetekben frissít (a jelenetet additívan nyitja meg, a mentetlen nyitott jelenetet kihagyja); a build előtti hook csak figyelmeztet, nem ír.
 - **Következmény:** ha a felhasználó átnevezés után nem futtatja a parancsot, a build figyelmeztet (Warning a Console-on). A C opció a P08 előtt újragondolható, ha a Graph runtime-nak GUID-alapú jelenetbetöltés kell.
+
+### D-057 – P06 indítás és az indítókérdések
+- **Státusz:** a 2. és a 3. pont Elfogadva (tulajdonos, 2026-11-29). Az 1. pont Javasolt **[FELTÉTELEZÉS]**. A 4. és az 5. pontot a felmérés döntötte el.
+- **Döntés (a `docs/handoffs/phase-05-handoff.md` 6. fejezete szerint):**
+  1. **A saját játék útvonala:** a tulajdonos „később adja meg”. A P06-T07 a fázis végére kerül. Ha addig nincs útvonal, a demó a `Sandbox/UnityLatest`-ben készül, a ROADMAP P06 4. feltétele és a P05-T09 pedig nyitva marad. Fájdalomnapló nincs (U-01 nyitva).
+  2. **Fázissorrend:** a P06 Inspector marad (`D-051` → Elfogadva).
+  3. **Más inspector-csomag:** a tulajdonos nem használ Odint vagy más inspectort. Az U-04 spike tiszta projekten fut, egy szimulált konkurens globális editorral.
+  4. **Unity 7 Preview:** nem jelent meg (S-42, 2026-11-29). A `Sandbox/Unity7` a 7000.0.0a22-n marad, tájékoztató jelleggel.
+  5. **Push:** a P05 (`main` és a négy tag) pusholva van (`git ls-remote --tags origin`, 2026-11-29). A git URL-es telepítés működik.
+- **Felülvizsgálat:** ha a tulajdonos megadja a játék útvonalát, a T07 azon fut, és az 1. pont lezárul.
+
+### D-058 – Inspector-mechanizmus publikus API-val (U-04)
+- **Státusz:** Nyitott. A P06-T01 spike (`Spikes/p06-inspector`) dönti el, bizonyítékkal.
+- **Tervezett döntés (`D-059` szerint):** 1. szint a generált, típusonkénti editor; 2. szint a fallback editor; 3. szint a `PropertyDrawer`-tartalék. A tartalékutak: B (fallback és `PropertyDrawer`), A (opt-in).
+
+### D-059 – Inspector C architektúra az 1. hullám hatókörével
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-29, a P06 tervének jóváhagyásakor: „C architektúra, 1. hullám”).
+- **Kontextus:** a P06 hatóköre az 1. hullám 10 attribútuma (FR-INS-04). A tulajdonos olyan alapot kért, amelyre a P07 (C2) és a P12 (publikus drawer API) Odin-szintű, illetve annál jobb funkciói átírás nélkül ráférnek.
+- **Opciók:**
+  | | A: opt-in (alaposztály vagy attribútum) | B: fallback editor és `PropertyDrawer` | **C: B + generált típusonkénti editor és elrendezés (választott)** |
+  |---|---|---|---|
+  | Előny | Egyszerű, nincs ütközés | Minden típusra működik, kevés kód | Idegen globális inspector mellett is nyer; nincs reflection a forró úton (`D-032`); a P07 és a P12 bővítési pontjai készen állnak |
+  | Hátrány | A felhasználónak módosítania kell a kódját | Egy idegen nem fallback globális editor felülírhatja (R-06) | Második generátor-DLL; generált kód a felhasználói assemblyben (`#if UNITY_EDITOR`) |
+  | Költség | – | – | Kb. +1 hét a P06-ban |
+  | Kockázat | Alacsony | Közepes (R-06) | Közepes (R-15), a reflection-tartalék csökkenti |
+- **Döntés:** C, a funkciók köre nem bővül (a 2. hullám a P07-ben, a publikus API a P12-ben marad). A drawer-, processzor- és értékforrás-interfészek `internal`-ok, de stabil szerződésként épülnek. A generátor-DLL a `D-041` mintáját követi.
+- **Következmény:** a `tools/build-generators.ps1` két DLL-t épít és ellenőriz. A konkrét kirajzolási szinteket a `D-058` rögzíti.
 
 ## 3. Feltételezések
 

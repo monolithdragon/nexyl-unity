@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Utolsó frissítés** | 2026-11-28 |
-| **Aktuális fázis** | PHASE 05 – Setup és Workflow alapcsomag (**a kód kész**; a 4. feltétel, a 2 hét saját használat, nyitott; bizonyítékok: `docs/phases/phase-05-setup-workflow.md`) |
-| **Következő fázis** | PHASE 06 – Inspector C1 (indítás: `docs/handoffs/phase-05-handoff.md`) |
+| **Utolsó frissítés** | 2026-11-29 |
+| **Aktuális fázis** | PHASE 06 – Inspector C1 (**folyamatban**, indítva 2026-11-29; C architektúra az 1. hullám hatókörével, `D-059`). A P05 4. feltétele (2 hét saját használat) továbbra is nyitott |
+| **Következő fázis** | PHASE 07 – Inspector C2 és 2. hullám |
 | **Repó** | `https://github.com/monolithdragon/nexyl-unity` (nyilvános, de nem nyílt forrású: minden jog fenntartva, `D-043`), ág: `main` |
 | **Kódbázis** | `com.nexyl.core` 0.2.0, `com.nexyl.serialization` 0.2.0, `com.nexyl.setup` 0.1.0, `com.nexyl.workflow` 0.1.0 (tagek helyben, push a tulajdonos kérésére); `Sandbox/UnityLatest`, `Sandbox/Unity7`, `src/` (dotnet), `tools/`, `Spikes/p03-*` (eldobható) |
 | **Felelős** | a projekt tulajdonosa (1 fő, AI-támogatással) |
@@ -104,11 +104,11 @@ src/, tools/, .github/workflows/   dotnet-tesztek (L1, L2), 9 ellenőrző szkrip
 
 ## 6. Következő 5 lépés
 
-1. **Push a tulajdonos kérésére:** `git push origin main --tags` (a git URL-es telepítéshez kell).
-2. **P05-T09:** a csomagok telepítése a saját játékba és két hét fájdalomnapló (`docs/handoffs/phase-05-handoff.md` 7. fejezet).
-3. **P06 indítása** új chatben, a `docs/handoffs/phase-05-handoff.md` indító promptjával; elsőként az U-04 spike.
-4. **A `D-051` felülvizsgálata** a P06 elején: Inspector vagy Graph előre.
-5. **A Unity 7 Preview figyelése** **[SZOLGÁLTATÓFÜGGŐ]**: megjelenéskor a `Sandbox/Unity7` átállítása és a P03 spike-jainak megismétlése.
+1. **P06 (folyamatban, 2026-11-29):** a P05 pusholva (`main` és a négy tag); a `D-051` elfogadva; az indítás döntései: `D-057`, `D-059`. Kiindulás: dotnet 197 + 7, a 6.6-on és a 7-en 42/42 és 5/5.
+2. **P06-T01:** az U-04 spike (`Spikes/p06-inspector`) → `D-058`.
+3. **P06-T02…T06:** `com.nexyl.inspector` 0.1.0 (property tree, drawer-lánc, 1. hullám, NFR-04).
+4. **P05-T09 / P06-T07:** a saját játék útvonalát a tulajdonos később adja meg (`D-057` 1.); addig Sandbox-demó.
+5. **A Unity 7 Preview figyelése** **[SZOLGÁLTATÓFÜGGŐ]** (S-42: még nem jelent meg): megjelenéskor a `Sandbox/Unity7` átállítása és a P03 spike-jainak megismétlése.
 
 ## 7. Dokumentumtérkép
 
