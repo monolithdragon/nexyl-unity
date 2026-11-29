@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Nexyl.Serialization.Generator/Nexyl.Serialization.Generator.csproj" />
+    <ProjectReference Include="../../Nexyl.Inspector.Generator/Nexyl.Inspector.Generator.csproj" />
   </ItemGroup>
 </Project>

@@ -276,7 +276,11 @@ namespace Nexyl.Inspector.Generator
                 var invokeNames = new List<string>();
                 foreach (var declaring in hierarchy)
                 {
-                    foreach (var member in declaring.GetMembers())
+                    // Fields first, then methods, each in declaration order: the editor's reflection reader produces the
+                    // same order, so generated and reflected layouts are comparable row by row.
+                    var ordered = declaring.GetMembers().Where(m => m is IFieldSymbol)
+                        .Concat(declaring.GetMembers().Where(m => m is IMethodSymbol));
+                    foreach (var member in ordered)
                     {
                         if (member.IsImplicitlyDeclared)
                         {
