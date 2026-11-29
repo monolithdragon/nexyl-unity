@@ -12,7 +12,7 @@
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IsPackable>false</IsPackable>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- No PDB: keeps the DLL byte-for-byte reproducible and free of machine paths. -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>

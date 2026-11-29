@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 ### Added
 - Expressions in conditions (`"@..."`, D-062): members, nested field paths, literals, enum values, `! && ||`, comparisons; compiled once per type, allocation-free, no reflection on the hot path. Diagnostics NXL2008 (syntax) and NXL2009 (binding).
 - Generated layout format 2: typed readers for expression members and `property` rows (formats 1 and 2 are read).
