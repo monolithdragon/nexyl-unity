@@ -169,7 +169,12 @@ sequenceDiagram
 ```
 **Írási szabály:** Unity-szerializált adatot kizárólag `SerializedProperty`-n át írunk. Gomb- és metódushívás előtt `Undo.RecordObjects` fut az összes kijelölt objektumra. Ha egy drawer hibát dob, az adott csomópont a Unity alap `PropertyField`-jére esik vissza, hibajelzéssel, és a többi csomópont tovább működik.
 
-**Nyitott (P06):** hogyan kapja meg a Nexyl az összes objektum kirajzolását publikus API-val (pl. tartalék `CustomEditor`)? **[ELLENŐRIZENDŐ: P06]** `A-19`
+**Kirajzolási szintek (P06-T01, `D-058`, az A-19 igazolva):**
+1. generált, típusonkénti `CustomEditor` a Nexyl-attribútumos típusokra (`#if UNITY_EDITOR`, a típus assemblyjében, hookkal a `Nexyl.Inspector.Editor` felé);
+2. fallback editor (`isFallback = true`) a generátor nélküli Nexyl-típusokra; a nem Nexyl-típusok a Unity alap inspectorát kapják;
+3. `PropertyDrawer`-tartalék a mező szintű attribútumokra, felhasználói vagy idegen editor alatt.
+
+A felhasználó saját editora mindig nyer. A drawerek konkrét vezérlőket építenek szinkron `BindProperty`-vel; a `PropertyField` csak tartalék (K-21).
 
 ### 7.2 Nexyl Serialization (C3)
 1. **Írás:** Unity-szerializálás → `OnBeforeSerialize` → generált író → szöveges payload (string mező) és objektumreferencia-lista (Unity-szerializált lista) → a Unity menti.

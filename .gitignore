@@ -25,6 +25,9 @@ Sandbox/**/*.opendb
 Sandbox/**/*.VC.db
 Sandbox/**/.vsconfig
 Spikes/**/*.csproj
+# Hand-written dotnet helper projects of the P06 spike (not Unity-generated).
+!Spikes/p06-inspector/Generator/*.csproj
+!Spikes/p06-inspector/PlayerCheck/*.csproj
 Spikes/**/*.sln
 Spikes/**/*.slnx
 sysinfo.txt

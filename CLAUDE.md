@@ -88,7 +88,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 | `Pure/`-izoláció (negatív próba) | `tools/verify-pure-isolation.ps1` | ✅ P02 |
 | Figyelmeztetés = hiba próba (`A-17`) | `tools/verify-warnings-as-errors.ps1` | ✅ P02 |
 | CI | `.github/workflows/ci-dotnet.yml` (push a `main`-re, PR) | ✅ P02 |
-| P03 spike-ok megismétlése (eldobható, pl. a Unity 7 Preview-n) | `Spikes/p03-<név>/run-spike.ps1` (a `-UnityVersion` paraméter másolaton fut; lásd a mappa `README.md`-jét) | ✅ P03 |
+| Spike-ok megismétlése (eldobható, pl. a Unity 7 Preview-n) | `Spikes/p03-<név>/run-spike.ps1`, `Spikes/p06-inspector/run-spike.ps1` (a `-UnityVersion` paraméter másolaton fut; lásd a mappa `README.md`-jét) | ✅ P03, P06 |
 | Unity 7 (tájékoztató): tesztek, tiszta import, IL2CPP | a fenti szkriptek `-Project Sandbox/Unity7` paraméterrel (`-ArtifactsDir artifacts/unity7…`) | ✅ P05 |
 | Nexyl-parancs futtatása batchmode-ban (JSON az `artifacts/commands/` alá) | `tools/run-nexyl-command.ps1 -Command <id> [-Arg name=value,name=value] [-Project …]`; lista: `-Command nexyl.core.list_commands` | ✅ P05 |
 | Pipeline-adapter ellenőrzése (csomaggal és nélküle) | `tools/verify-pipeline-adapter.ps1` | ✅ P05 |

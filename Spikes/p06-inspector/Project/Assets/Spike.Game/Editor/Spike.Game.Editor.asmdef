@@ -1,0 +1,7 @@
+{
+  "name": "Spike.Game.Editor",
+  "rootNamespace": "Spike.Game.Editor",
+  "references": [ "Spike.Game", "Spike.Inspector" ],
+  "includePlatforms": [ "Editor" ],
+  "autoReferenced": false
+}

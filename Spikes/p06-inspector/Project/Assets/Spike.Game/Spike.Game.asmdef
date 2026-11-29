@@ -1,0 +1,6 @@
+{
+  "name": "Spike.Game",
+  "rootNamespace": "Spike.Game",
+  "references": [ "Spike.Inspector" ],
+  "autoReferenced": false
+}
