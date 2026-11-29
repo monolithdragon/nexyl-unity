@@ -15,9 +15,14 @@ namespace Nexyl.Inspector.Editor.Values
     {
         private readonly SerializedObject _serializedObject;
 
+        // targetObjects returns a new array on every call; the targets of a SerializedObject never change, so the
+        // refresh path reads this copy and does not allocate (NFR-04).
+        private readonly Object[] _targets;
+
         public MemberSource(SerializedObject serializedObject, MemberAccess access)
         {
             _serializedObject = serializedObject;
+            _targets = serializedObject.targetObjects;
             Access = access;
         }
 
@@ -27,7 +32,7 @@ namespace Nexyl.Inspector.Editor.Values
 
         public SerializedProperty? Property => null;
 
-        public int TargetCount => _serializedObject.targetObjects.Length;
+        public int TargetCount => _targets.Length;
 
         public bool IsReadOnly => !Access.CanWrite;
 
@@ -54,7 +59,7 @@ namespace Nexyl.Inspector.Editor.Values
             }
         }
 
-        public Object GetTarget(int index) => _serializedObject.targetObjects[index];
+        public Object GetTarget(int index) => _targets[index];
 
         public object? GetValue(int targetIndex) => Access.GetBoxed(GetTarget(targetIndex));
 
@@ -69,7 +74,7 @@ namespace Nexyl.Inspector.Editor.Values
 
             // The UI may hold unapplied serialized changes; apply them before the setter runs.
             _serializedObject.ApplyModifiedProperties();
-            var targets = _serializedObject.targetObjects;
+            var targets = _targets;
             var proxy = MemberUndoState.Instance;
             proxy.Capture(targets, Access);
 
