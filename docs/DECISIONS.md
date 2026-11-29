@@ -73,7 +73,8 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-057 | 2026-11-29 | P06 indítás: az indítókérdések válaszai és alapértelmezései | Elfogadva (tulajdonos: 2., 3.) / Javasolt **[FELTÉTELEZÉS]** (1.) |
 | D-058 | 2026-11-29 | Inspector-mechanizmus publikus API-val (U-04): generált típusonkénti editor, fallback editor, `PropertyDrawer`-tartalék; konkrét vezérlők a `PropertyField` helyett | Javasolt (P06-T01 spike, bizonyítékkal) |
 | D-059 | 2026-11-29 | Inspector C architektúra az 1. hullám hatókörével: generált típusonkénti editor, generált elrendezés, bővíthető `internal` pipeline | Elfogadva (tulajdonos) |
-| D-060 | 2026-11-29 | Inspector C1 részletszabályai: multi-edit feltétel, OnValueChanged és Undo, vezérlőválasztás, beágyazott mezők, a generátor diagnosztikái, az első kirajzolás definíciója | Javasolt **[FELTÉTELEZÉS]** (1., 6.) |
+| D-060 | 2026-11-29 | Inspector C1 részletszabályai: multi-edit feltétel, OnValueChanged és Undo, vezérlőválasztás, beágyazott mezők, a generátor diagnosztikái, az első kirajzolás definíciója | Javasolt **[FELTÉTELEZÉS]** (6.); az 1. pont Elfogadva (`D-061` 3.) |
+| D-061 | 2026-11-29 | P07 indítás: az indítókérdések válaszai (`file:` telepítés, multi-edit szabály, kifejezésnyelv A szint, a 2. hullám sorrendje) | Elfogadva (tulajdonos: 1–5.) / Javasolt **[FELTÉTELEZÉS]** (1.: a játék útvonala) |
 
 ## 2. Részletek
 
@@ -535,6 +536,19 @@ Jelölések: lásd `PROJECT_STATE.md`.
   6. **Az NFR-04 „első kirajzolás” definíciója:** egy új inspector-példány felépítése és panelre csatolása meleg editorban, 10 minta mediánja. A processz legelső kirajzolását (JIT, stílusbetöltés: 111–127 ms) a teszt jelenti, de nem kapu (A-11).
   7. **Reflection a forró úton:** a reflection-tartalék egyszer lefordított, típusos delegáltakkal olvas (K-25); a frissítés minden úton allokációmentes.
 - **Következmény:** a P07 a 4. pontot (beágyazott tagok), a kifejezéseket (FR-INS-07) és a `MemberSource`-t (FR-INS-06) ugyanerre a fára és processzorláncra építi.
+- **Megerősítve (2026-11-29, P07-T00, `D-061` 3.):** az 1. pont (multi-edit) a tulajdonos döntésével Elfogadva, és a P07 kifejezéseire is érvényes.
+
+### D-061 – P07 indítás és az indítókérdések
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-29, a `docs/handoffs/phase-06-handoff.md` 6. fejezetének kérdéseire). Az 1. pont útvonal-része Javasolt **[FELTÉTELEZÉS]**: a tulajdonos a telepítés módját megadta, a játék projektjének útvonalát nem.
+- **Felmérés (2026-11-29):** a `main` = `origin/main` (`373a21a`, pusholva); a `com.nexyl.inspector/v0.1.0` tag csak helyben van (`git ls-remote --tags origin`). Telepítve: 6000.6.11f1 és 7000.0.0a22; .NET 10.0.404; a Hub fut. A kiindulás zöld: dotnet 224 + 17; 6.6 és 7: EditMode 106/106, PlayMode 6/6; Performance (`-Graphics`) 7/7 mindkettőn (`artifacts/p07-baseline/`).
+- **Döntés:**
+  1. **Saját játék:** a csomagok `file:` hivatkozással kerülnek a játék manifestjébe; push nem kell hozzá. Amíg az útvonal nincs meg, a P07-T07 blokkolt, és a P06 4. és a P05 4. feltétele nyitva marad (helyettesítő: a Sandbox-demó). Fájdalomnapló nincs (U-01 nyitva).
+  2. **Push:** a tulajdonos nem kérte; a `com.nexyl.inspector/v0.1.0` tag helyben marad.
+  3. **Multi-edit:** marad a „minden objektumon igaz” szabály (`D-060` 1. → Elfogadva), a kifejezésekre is.
+  4. **Kifejezésnyelv:** A szint: tagok, literálok, logikai és összehasonlító operátorok; nincs aritmetika és nincs metódushívás argumentummal (részletek: `D-062`).
+  5. **A 2. hullám sorrendje:** ValueDropdown → polimorf típusválasztó → ValidateInput, utána a ROADMAP sorrendje (TabGroup, InlineEditor, AssetsOnly/SceneObjectsOnly, MinMaxSlider, PreviewField).
+  6. **Unity 7 Preview:** nem jelent meg (S-44, 2026-11-29). A `Sandbox/Unity7` a 7000.0.0a22-n marad, tájékoztató jelleggel.
+- **Felülvizsgálat:** ha a tulajdonos megadja a játék útvonalát, a T07 azon fut, és az 1. pont lezárul.
 
 ## 3. Feltételezések
 

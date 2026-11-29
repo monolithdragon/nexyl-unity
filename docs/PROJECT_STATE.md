@@ -3,8 +3,9 @@
 | | |
 |---|---|
 | **Utolsó frissítés** | 2026-11-29 |
-| **Aktuális fázis** | PHASE 06 – Inspector C1 (**a kód kész**, 2026-11-29; C architektúra az 1. hullám hatókörével, `D-059`). Nyitott: a P06 4. feltétele (a saját játék egy éles komponense) és a P05 4. feltétele (2 hét saját használat); bizonyítékok: `docs/phases/phase-06-inspector-c1.md` |
-| **Következő fázis** | PHASE 07 – Inspector C2 és 2. hullám (indítás: `docs/handoffs/phase-06-handoff.md`) |
+| **Aktuális fázis** | PHASE 07 – Inspector C2 és 2. hullám (**folyamatban**, indítva 2026-11-29; `D-061`). Átvett nyitott tételek: a P06 4. és a P05 4. feltétele (a játék útvonala még nincs meg) |
+| **Előző fázis** | PHASE 06 – Inspector C1 (a kód kész, 2026-11-29; bizonyítékok: `docs/phases/phase-06-inspector-c1.md`) |
+| **Következő fázis** | PHASE 08 – Graph Runtime MVP |
 | **Repó** | `https://github.com/monolithdragon/nexyl-unity` (nyilvános, de nem nyílt forrású: minden jog fenntartva, `D-043`), ág: `main` |
 | **Kódbázis** | `com.nexyl.core` 0.2.0, `com.nexyl.serialization` 0.2.0, `com.nexyl.setup` 0.1.0, `com.nexyl.workflow` 0.1.0 (pusholva), `com.nexyl.inspector` 0.1.0 (tag helyben, push a tulajdonos kérésére); `Sandbox/UnityLatest`, `Sandbox/Unity7`, `src/` (dotnet, két generátor), `tools/`, `Spikes/p03-*`, `Spikes/p06-inspector` (eldobható) |
 | **Felelős** | a projekt tulajdonosa (1 fő, AI-támogatással) |
