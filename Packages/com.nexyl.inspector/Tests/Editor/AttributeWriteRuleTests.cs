@@ -19,7 +19,8 @@ namespace Nexyl.Inspector.Editor.Tests
     {
         private const string Folder = "Assets/NexylInspectorTests_Temp";
 
-        public static readonly string[] Attributes =
+        // A method, not a static field: no static state (D-052).
+        private static string[] Attributes() => new[]
         {
             "ShowIf", "HideIf", "EnableIf", "DisableIf", "ReadOnly", "Button", "FoldoutGroup", "BoxGroup", "HorizontalGroup",
             "Required", "InfoBox", "OnValueChanged",
