@@ -102,6 +102,22 @@ namespace Nexyl.Inspector.Editor.Layout
                     return Row(member, attribute, button.Label, null, null);
                 case ShowInInspectorAttribute _:
                     return Row(member, attribute, null, null, null);
+                case ValueDropdownAttribute v:
+                    return Row(member, attribute, v.ValuesMember, null, null);
+                case ValidateInputAttribute v:
+                    return Row(member, attribute, v.Condition, v.Message, null);
+                case TabGroupAttribute tab:
+                    return Row(member, attribute, tab.GroupPath, tab.Tab, null);
+                case InlineEditorAttribute inline:
+                    return Row(member, attribute, inline.Expanded ? "true" : "false", null, null);
+                case MinMaxSliderAttribute m:
+                    return Row(member, attribute, m.Min.ToString("R", CultureInfo.InvariantCulture), m.Max.ToString("R", CultureInfo.InvariantCulture), null);
+                case PreviewFieldAttribute preview:
+                    return Row(member, attribute, preview.Height.ToString("R", CultureInfo.InvariantCulture), null, null);
+                case TypePickerAttribute _:
+                case AssetsOnlyAttribute _:
+                case SceneObjectsOnlyAttribute _:
+                    return Row(member, attribute, null, null, null);
                 default:
                     return null;
             }

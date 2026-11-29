@@ -264,6 +264,46 @@ namespace Nexyl.Inspector.Editor.Layout
             return null;
         }
 
+        private readonly Dictionary<string, Func<object, System.Collections.IEnumerable?>?> _values = new Dictionary<string, Func<object, System.Collections.IEnumerable?>?>();
+
+        /// <summary>
+        /// [ValueDropdown]: reads a field, property or parameterless method that returns an array or list (not a string),
+        /// compiled once; null when there is no such member.
+        /// </summary>
+        public Func<object, System.Collections.IEnumerable?>? ValuesReader(string name)
+        {
+            if (_values.TryGetValue(name, out var cached))
+            {
+                return cached;
+            }
+
+            Func<object, System.Collections.IEnumerable?>? reader = null;
+            var member = FindFirstMember(name);
+            var type = member == null ? null : ValueType(member);
+            if (member != null && type != null && type != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(type))
+            {
+                var target = Expression.Parameter(typeof(object), "target");
+                var isStatic = member switch
+                {
+                    FieldInfo f => f.IsStatic,
+                    PropertyInfo p => p.GetMethod?.IsStatic == true,
+                    MethodInfo m => m.IsStatic,
+                    _ => false,
+                };
+                var instance = isStatic ? null : Expression.Convert(target, member.DeclaringType ?? _type);
+                Expression read = member switch
+                {
+                    FieldInfo f => Expression.Field(instance, f),
+                    PropertyInfo p => Expression.Property(instance, p),
+                    _ => Expression.Call(instance, (MethodInfo)member),
+                };
+                reader = Expression.Lambda<Func<object, System.Collections.IEnumerable?>>(Expression.Convert(read, typeof(System.Collections.IEnumerable)), target).Compile();
+            }
+
+            _values.Add(name, reader);
+            return reader;
+        }
+
         // ---- expressions (D-062) ----
 
         private readonly List<Func<object, ExprValue>> _slots = new List<Func<object, ExprValue>>();

@@ -28,7 +28,7 @@ namespace Nexyl.Inspector.Editor.Layout
 
         public string? Arg2 { get; }
 
-        /// <summary>The condition or method member name for ShowIf, HideIf, EnableIf, DisableIf, OnValueChanged; InfoBox.VisibleIf.</summary>
+        /// <summary>The condition or method member name for ShowIf, HideIf, EnableIf, DisableIf, OnValueChanged, ValidateInput; InfoBox.VisibleIf.</summary>
         public string? ReferencedMember
         {
             get
@@ -40,6 +40,7 @@ namespace Nexyl.Inspector.Editor.Layout
                     case AttributeKind.EnableIf:
                     case AttributeKind.DisableIf:
                     case AttributeKind.OnValueChanged:
+                    case AttributeKind.ValidateInput:
                         return Arg0;
                     case AttributeKind.InfoBox:
                         return Arg2;
@@ -49,7 +50,7 @@ namespace Nexyl.Inspector.Editor.Layout
             }
         }
 
-        public bool IsGroup => Kind == AttributeKind.FoldoutGroup || Kind == AttributeKind.BoxGroup || Kind == AttributeKind.HorizontalGroup;
+        public bool IsGroup => Kind == AttributeKind.FoldoutGroup || Kind == AttributeKind.BoxGroup || Kind == AttributeKind.HorizontalGroup || Kind == AttributeKind.TabGroup;
 
         /// <summary>
         /// Display text computed once by the UI (for example the default Required message), so a refresh does not
@@ -65,6 +66,16 @@ namespace Nexyl.Inspector.Editor.Layout
             }
 
             return string.Equals(Arg1, "true", StringComparison.Ordinal) || (!string.Equals(Arg1, "false", StringComparison.Ordinal) && defaultValue);
+        }
+
+        public float Arg0AsFloat(float defaultValue)
+        {
+            return Arg0 != null && float.TryParse(Arg0, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : defaultValue;
+        }
+
+        public bool Arg0AsBool(bool defaultValue)
+        {
+            return Arg0 == null ? defaultValue : string.Equals(Arg0, "true", StringComparison.Ordinal) || (!string.Equals(Arg0, "false", StringComparison.Ordinal) && defaultValue);
         }
 
         public float Arg1AsFloat(float defaultValue)
@@ -99,6 +110,15 @@ namespace Nexyl.Inspector.Editor.Layout
                 case "HorizontalGroup": return AttributeKind.HorizontalGroup;
                 case "Button": return AttributeKind.Button;
                 case "ShowInInspector": return AttributeKind.ShowInInspector;
+                case "ValueDropdown": return AttributeKind.ValueDropdown;
+                case "TypePicker": return AttributeKind.TypePicker;
+                case "ValidateInput": return AttributeKind.ValidateInput;
+                case "TabGroup": return AttributeKind.TabGroup;
+                case "InlineEditor": return AttributeKind.InlineEditor;
+                case "AssetsOnly": return AttributeKind.AssetsOnly;
+                case "SceneObjectsOnly": return AttributeKind.SceneObjectsOnly;
+                case "MinMaxSlider": return AttributeKind.MinMaxSlider;
+                case "PreviewField": return AttributeKind.PreviewField;
                 default: return AttributeKind.Unknown;
             }
         }

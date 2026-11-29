@@ -29,5 +29,11 @@ namespace Nexyl.Inspector.Editor.Diagnostics
 
         /// <summary>An expression names an unknown member or compares incompatible types (Warning, D-062 6.).</summary>
         public const string ExpressionBinding = "NXL2009";
+
+        /// <summary>[ValueDropdown] names a member that is not an array or list of values (Warning).</summary>
+        public const string ValuesNotFound = "NXL2010";
+
+        /// <summary>A wave 2 attribute is on a field of the wrong type, for example [MinMaxSlider] on a float (Warning).</summary>
+        public const string WrongFieldType = "NXL2011";
     }
 }

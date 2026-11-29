@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Nexyl.Inspector.Editor.Diagnostics;
 using Nexyl.Inspector.Editor.Layout;
 using Nexyl.Inspector.Editor.Processors;
 using Nexyl.Inspector.Editor.Values;
@@ -163,6 +164,7 @@ namespace Nexyl.Inspector.Editor.Tree
                             continue;
                         }
 
+                        CheckFieldType(type, member.Name, member.Spec, source.Property);
                         node = new PropertyNode(path, source.Property.displayName, member.Spec, source, context == null ? null : type.Type, member.Name);
                     }
                 }
@@ -171,6 +173,42 @@ namespace Nexyl.Inspector.Editor.Tree
                 parent.Add(node);
                 _nodes.Add(node);
                 AddChildren(node, child, type, prefix, context, depth);
+            }
+        }
+
+        // NXL2011 (once per type): a wave 2 attribute on a field of a type it cannot draw; the field is drawn normally.
+        private static void CheckFieldType(InspectedType type, string fieldName, MemberSpec? spec, SerializedProperty property)
+        {
+            if (spec == null)
+            {
+                return;
+            }
+
+            var attributes = spec.Attributes;
+            for (var i = 0; i < attributes.Count; i++)
+            {
+                string? needs = null;
+                switch (attributes[i].Kind)
+                {
+                    case AttributeKind.MinMaxSlider when property.propertyType != SerializedPropertyType.Vector2 && property.propertyType != SerializedPropertyType.Vector2Int:
+                        needs = "a Vector2 or Vector2Int field";
+                        break;
+                    case AttributeKind.TypePicker when property.propertyType != SerializedPropertyType.ManagedReference:
+                        needs = "a [SerializeReference] field";
+                        break;
+                    case AttributeKind.AssetsOnly when property.propertyType != SerializedPropertyType.ObjectReference:
+                    case AttributeKind.SceneObjectsOnly when property.propertyType != SerializedPropertyType.ObjectReference:
+                    case AttributeKind.InlineEditor when property.propertyType != SerializedPropertyType.ObjectReference:
+                    case AttributeKind.PreviewField when property.propertyType != SerializedPropertyType.ObjectReference:
+                        needs = "an object reference field";
+                        break;
+                }
+
+                if (needs != null)
+                {
+                    type.Report(new LayoutIssue(InspectorDiagnosticCodes.WrongFieldType,
+                        "[" + attributes[i].KindName + "] on '" + type.Layout.TypeName + "." + fieldName + "' needs " + needs + "; it is ignored. Move it or change the field type."));
+                }
             }
         }
 

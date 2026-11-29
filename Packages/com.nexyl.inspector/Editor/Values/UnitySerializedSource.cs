@@ -71,10 +71,40 @@ namespace Nexyl.Inspector.Editor.Values
 
         public void SetValue(object? value, string undoName)
         {
+            if (Property.propertyType == SerializedPropertyType.ManagedReference && TargetCount > 1)
+            {
+                SetManagedReferences(value, undoName);
+                return;
+            }
+
             _serializedObject.Update();
             Property.boxedValue = value;
             Undo.SetCurrentGroupName(undoName);
             _serializedObject.ApplyModifiedProperties();
+        }
+
+        // A [SerializeReference] instance cannot be shared by several objects: every selected object gets its own new
+        // instance of the same type (the first one gets the value itself). Each object is written through its own
+        // SerializedObject, so Undo and prefab overrides are recorded per object, in one Undo group.
+        private void SetManagedReferences(object? value, string undoName)
+        {
+            _serializedObject.ApplyModifiedProperties();
+            var targets = _serializedObject.targetObjects;
+            for (var i = 0; i < targets.Length; i++)
+            {
+                using var single = new SerializedObject(targets[i]);
+                var property = single.FindProperty(Path);
+                if (property == null)
+                {
+                    continue;
+                }
+
+                property.managedReferenceValue = i == 0 || value == null ? value : Activator.CreateInstance(value.GetType(), nonPublic: true);
+                single.ApplyModifiedProperties();
+            }
+
+            Undo.SetCurrentGroupName(undoName);
+            _serializedObject.Update();
         }
 
         public void Dispose()

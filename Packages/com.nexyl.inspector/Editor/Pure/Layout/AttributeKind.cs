@@ -17,5 +17,14 @@ namespace Nexyl.Inspector.Editor.Layout
         HorizontalGroup,
         Button,
         ShowInInspector,
+        ValueDropdown,
+        TypePicker,
+        ValidateInput,
+        TabGroup,
+        InlineEditor,
+        AssetsOnly,
+        SceneObjectsOnly,
+        MinMaxSlider,
+        PreviewField,
     }
 }

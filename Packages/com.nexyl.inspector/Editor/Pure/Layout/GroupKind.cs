@@ -8,5 +8,11 @@ namespace Nexyl.Inspector.Editor.Layout
         Foldout,
         Box,
         Horizontal,
+
+        /// <summary>A tab group: a toolbar of its tab pages, one page shown at a time (TabGroup).</summary>
+        Tab,
+
+        /// <summary>One page of a tab group.</summary>
+        TabPage,
     }
 }

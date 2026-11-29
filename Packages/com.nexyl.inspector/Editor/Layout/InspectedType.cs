@@ -79,6 +79,14 @@ namespace Nexyl.Inspector.Editor.Layout
                 for (var a = 0; a < member.Attributes.Count; a++)
                 {
                     var spec = member.Attributes[a];
+                    if (spec.Kind == AttributeKind.ValueDropdown && (spec.Arg0 == null || Access.ValuesReader(spec.Arg0) == null))
+                    {
+                        Report(new LayoutIssue(InspectorDiagnosticCodes.ValuesNotFound,
+                            "[ValueDropdown] on '" + typeName + "." + member.Name + "' names '" + (spec.Arg0 ?? string.Empty) +
+                            "', which is not a field, property or parameterless method returning an array or list. Fix the name or the member type."));
+                        continue;
+                    }
+
                     var reference = spec.ReferencedMember;
                     if (reference == null && spec.Kind != AttributeKind.ShowIf && spec.Kind != AttributeKind.HideIf
                         && spec.Kind != AttributeKind.EnableIf && spec.Kind != AttributeKind.DisableIf && spec.Kind != AttributeKind.OnValueChanged)

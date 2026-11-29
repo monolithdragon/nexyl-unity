@@ -108,6 +108,12 @@ namespace Nexyl.Inspector.Editor.Layout
             }
 
             var segments = GroupPath.Split(group.Arg0);
+            var tabPage = group.Kind == AttributeKind.TabGroup && group.Arg1 != null && group.Arg1.Trim().Length > 0;
+            if (tabPage)
+            {
+                segments.Add(group.Arg1!.Trim().Replace('/', ' '));
+            }
+
             var parent = root;
             for (var depth = 1; depth <= segments.Count; depth++)
             {
@@ -115,7 +121,8 @@ namespace Nexyl.Inspector.Editor.Layout
                 if (!groups.TryGetValue(path, out var node))
                 {
                     declared.TryGetValue(path, out var declaring);
-                    node = new GroupLayoutNode(KindOf(declaring), path, segments[depth - 1], declaring);
+                    var kind = tabPage && depth == segments.Count ? GroupKind.TabPage : KindOf(declaring);
+                    node = new GroupLayoutNode(kind, path, segments[depth - 1], tabPage && depth == segments.Count ? group : declaring);
                     groups.Add(path, node);
                     parent.Add(node);
                 }
@@ -138,6 +145,7 @@ namespace Nexyl.Inspector.Editor.Layout
                 case AttributeKind.FoldoutGroup: return GroupKind.Foldout;
                 case AttributeKind.BoxGroup: return GroupKind.Box;
                 case AttributeKind.HorizontalGroup: return GroupKind.Horizontal;
+                case AttributeKind.TabGroup: return GroupKind.Tab;
                 default: return GroupKind.Plain;
             }
         }

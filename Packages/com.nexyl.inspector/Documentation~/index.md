@@ -23,6 +23,14 @@ All attributes are in the `Nexyl.Inspector` namespace and are editor-only (`[Con
 | `[OnValueChanged("Method")]` | field (repeatable) | Calls the parameterless method on every selected object after you change the field in the inspector |
 | `[Button("Label")]` | method | Button that calls the method on every selected object (a static method once). Parameters of type int, long, float, double, bool, string, enum or Unity object get a field each |
 | `[ShowInInspector]` | property or non-serialized field | Shows the member; editable when it has a setter and an editable type (see below) |
+| `[TabGroup("Path", "Tab")]` | field, property or button | The member goes on tab `Tab` of the tab group `Path`; the selected tab is stored per user |
+| `[ValueDropdown("member")]` | field | A dropdown of the values that `member` (field, property or parameterless method returning an array or list) returns when the inspector opens; a value outside the list is shown as its own entry |
+| `[TypePicker]` | `[SerializeReference]` field | A dropdown of "None" and every concrete `[Serializable]` class assignable to the field (with a parameterless constructor); choosing one assigns a new instance. With several objects selected, each gets its own instance |
+| `[ValidateInput("condition", "message")]` | field or property (repeatable) | Error box while `condition` (a bool member or an `@` expression) is false on any selected object |
+| `[InlineEditor(expanded)]` | object reference field | The referenced object's inspector in a foldout below the field (up to 3 levels; an object already shown above is not drawn again) |
+| `[AssetsOnly]` / `[SceneObjectsOnly]` | object reference field | Error box when the reference is a scene object / an asset; `AssetsOnly` also hides scene objects in the picker |
+| `[MinMaxSlider(min, max)]` | `Vector2` or `Vector2Int` field | A range slider (x is the low end, y the high end; `Vector2Int` ends are rounded) |
+| `[PreviewField(height)]` | object reference field | A preview image of the referenced asset below the field |
 | `[FoldoutGroup("Path", expanded)]` | field or button | Foldout; its open state is stored per user |
 | `[BoxGroup("Path", showLabel)]` | field or button | Box with an optional title |
 | `[HorizontalGroup("Path", width)]` | field or button | Side by side; `width` 0 shares the row, 0..1 is a fraction, above 1 is pixels |
@@ -95,7 +103,7 @@ Unity's own attributes (`[Range]`, `[Tooltip]`, `[Header]`, `[TextArea]`, …) a
 
 1. For every type with Nexyl attributes, the Nexyl generator (shipped in the package) adds an editor-only `CustomEditor` to the type's own assembly. It is chosen even when another global inspector package is installed.
 2. A fallback editor covers attributed types the generator did not see. Types without Nexyl attributes keep Unity's default inspector.
-3. When another inspector draws the object (your own `CustomEditor`, another inspector package, an IMGUI editor), the field-level attributes (`ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `ReadOnly`, `Required`, `InfoBox`) still work. Groups, buttons and `OnValueChanged` need the Nexyl inspector.
+3. When another inspector draws the object (your own `CustomEditor`, another inspector package, an IMGUI editor), the field-level attributes (`ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `ReadOnly`, `Required`, `InfoBox`, `ValidateInput`, `AssetsOnly`, `SceneObjectsOnly`) still work. Groups, tabs, buttons, `OnValueChanged`, `[ShowInInspector]` and the custom controls (`ValueDropdown`, `TypePicker`, `MinMaxSlider`, `PreviewField`, `InlineEditor`) need the Nexyl inspector.
 
 Your own `CustomEditor` for a type always wins.
 
@@ -125,6 +133,8 @@ Your own `CustomEditor` for a type always wins.
 | <a id="nxl2007"></a>NXL2007 | Warning | `[Button]` or `[OnValueChanged]` names a method that does not exist or has parameters |
 | <a id="nxl2008"></a>NXL2008 | Warning | An expression has a syntax error or exceeds a limit. The message names the column; fix the expression |
 | <a id="nxl2009"></a>NXL2009 | Warning | An expression names an unknown member or compares incompatible types. Fix the member name or the comparison |
+| <a id="nxl2010"></a>NXL2010 | Warning | `[ValueDropdown]` names a member that is not an array or list. Fix the name or the member type |
+| <a id="nxl2011"></a>NXL2011 | Warning | A wave 2 attribute is on a field of the wrong type (for example `[MinMaxSlider]` on a float); the field is drawn normally |
 | <a id="nxl2101"></a>NXL2101 | Error | `nexyl.inspector.describe`: no such MonoBehaviour or ScriptableObject type. Pass the full type name |
 
 Configuration warnings are reported once per type and editor session.

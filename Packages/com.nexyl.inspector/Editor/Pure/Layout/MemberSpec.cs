@@ -56,7 +56,7 @@ namespace Nexyl.Inspector.Editor.Layout
                     continue;
                 }
 
-                var depth = GroupPath.Depth(a.Arg0);
+                var depth = GroupPath.Depth(a.Arg0) + (a.Kind == AttributeKind.TabGroup ? 1 : 0);
                 if (depth > bestDepth)
                 {
                     best = a;

@@ -39,7 +39,7 @@ namespace Nexyl.Inspector.Generator
         internal const string ShowInInspectorAttribute = "Nexyl.Inspector.ShowInInspectorAttribute";
         internal const string GeneratedNamespace = "Nexyl.Generated";
 
-        private static readonly string[] ConditionKinds = { "ShowIf", "HideIf", "EnableIf", "DisableIf" };
+        private static readonly string[] ConditionKinds = { "ShowIf", "HideIf", "EnableIf", "DisableIf", "ValidateInput" };
 
         /// <inheritdoc />
         public void Initialize(IncrementalGeneratorInitializationContext context)

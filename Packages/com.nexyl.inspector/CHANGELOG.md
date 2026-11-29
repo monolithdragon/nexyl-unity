@@ -13,8 +13,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Wave 1 condition, `ReadOnly`, `InfoBox`, `OnValueChanged` and group attributes can be placed on properties.
 - Nexyl attributes on members of nested `[Serializable]` classes (up to 4 levels): a foldout of the members, conditions and expressions relative to the nested object, Undo, prefab overrides and multi-object editing on the nested paths.
 
+- Wave 2 attributes (FR-INS-08): `TabGroup`, `ValueDropdown`, `TypePicker` (polymorphic `[SerializeReference]` type picker), `ValidateInput`, `InlineEditor`, `AssetsOnly`, `SceneObjectsOnly`, `MinMaxSlider`, `PreviewField`. Diagnostics NXL2010 and NXL2011.
+
 ### Changed
 - NXL2003 is no longer reported.
+- A `[SerializeReference]` value written to several selected objects gives each object its own instance.
 
 ## [0.1.0] - 2026-11-29
 
