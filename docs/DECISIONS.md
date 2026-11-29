@@ -75,6 +75,9 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-059 | 2026-11-29 | Inspector C architektúra az 1. hullám hatókörével: generált típusonkénti editor, generált elrendezés, bővíthető `internal` pipeline | Elfogadva (tulajdonos) |
 | D-060 | 2026-11-29 | Inspector C1 részletszabályai: multi-edit feltétel, OnValueChanged és Undo, vezérlőválasztás, beágyazott mezők, a generátor diagnosztikái, az első kirajzolás definíciója | Javasolt **[FELTÉTELEZÉS]** (6.); az 1. pont Elfogadva (`D-061` 3.) |
 | D-061 | 2026-11-29 | P07 indítás: az indítókérdések válaszai (`file:` telepítés, multi-edit szabály, kifejezésnyelv A szint, a 2. hullám sorrendje) | Elfogadva (tulajdonos: 1–5.) / Javasolt **[FELTÉTELEZÉS]** (1.: a játék útvonala) |
+| D-062 | 2026-11-29 | Inspector-kifejezésnyelv (FR-INS-07): A szintű nyelvtan, biztonsági korlátok, allokációmentes kiértékelés, NXL2008/2009 | Elfogadva (tulajdonos, a P07 tervével) |
+| D-063 | 2026-11-29 | FR-INS-06 hatóköre: minimális `[ShowInInspector]` a P07-ben; statikus tagok csak olvashatóan; a statikus ablak és a listakeresés a P12-ben | Elfogadva (tulajdonos, a P07 tervével) |
+| D-064 | 2026-11-29 | Nem szerializált tag írása Undo-val: rejtett `ScriptableObject`-proxy és `Undo.undoRedoEvent` | Elfogadva (tulajdonos, a P07 tervével); tartalék: csak olvasható |
 
 ## 2. Részletek
 
@@ -549,6 +552,90 @@ Jelölések: lásd `PROJECT_STATE.md`.
   5. **A 2. hullám sorrendje:** ValueDropdown → polimorf típusválasztó → ValidateInput, utána a ROADMAP sorrendje (TabGroup, InlineEditor, AssetsOnly/SceneObjectsOnly, MinMaxSlider, PreviewField).
   6. **Unity 7 Preview:** nem jelent meg (S-44, 2026-11-29). A `Sandbox/Unity7` a 7000.0.0a22-n marad, tájékoztató jelleggel.
 - **Felülvizsgálat:** ha a tulajdonos megadja a játék útvonalát, a T07 azon fut, és az 1. pont lezárul.
+
+### D-062 – Inspector-kifejezésnyelv (FR-INS-07, T4)
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-29, a P07 tervének jóváhagyásakor; a mélység: `D-061` 4.).
+- **Kontextus:** a feltételek (`ShowIf`, `EnableIf`, `InfoBox.VisibleIf`, a P07-ben `ValueDropdown`, `ValidateInput`) a `"@..."` alakkal kifejezést is kaphatnak. A kifejezés a felhasználó kódjában lévő string, tehát adat: nem futhat belőle tetszőleges kód (`D-012`, Asset Store 2.5.g).
+- **Opciók:**
+  | | **A: tagok, literálok, logika, összehasonlítás (választott)** | A + aritmetika | B: metódushívás argumentummal |
+  |---|---|---|---|
+  | Előny | Kicsi, teljesen tesztelhető; nincs kódfuttatás; allokációmentesen kiértékelhető | Rugalmasabb feltételek | Odin-közeli |
+  | Hátrány | Számított feltételhez bool tag kell | Nagyobb parser és több típusszabály | Nagy támadási felület, mellékhatások, boxolás |
+- **Döntés:**
+  1. **Nyelvtan:**
+     ```
+     expr       := or
+     or         := and ( "||" and )*
+     and        := unary ( "&&" unary )*
+     unary      := "!" unary | comparison
+     comparison := primary ( ("==" | "!=" | "<" | "<=" | ">" | ">=") primary )?
+     primary    := literal | path | "(" expr ")"
+     path       := ident ( "." ident )*
+     literal    := "true" | "false" | "null" | number | 'string' | "string"
+     ```
+     A `"@"` előtag után áll; a szóközök tetszőlegesek. Az összehasonlítás nem láncolható (`a < b < c` szintaktikai hiba).
+  2. **Feloldás:**
+     - Az első azonosító a vizsgált objektum mezője, property-je vagy paraméter nélküli metódusa (privát is), ahogy a `MemberAccessor`-nál.
+     - A további szegmensek csak **mezők** lehetnek, beágyazott `[Serializable]` osztályon vagy structon át. `UnityEngine.Object` tagjain a lánc nem megy át, csak a `null`-összevetés megengedett. Így idegen getter nem fut.
+     - **Enum:** a `_mode == Mode.Fast` jobb oldala a bal oldal statikus enum-típusán belül, név szerint oldódik fel (`Enum.GetNames` a már ismert típuson). Típuskeresés stringből nincs.
+     - A beágyazott osztály tagján (T04) a feloldás a tartalmazó objektumra vonatkozik.
+  3. **Típusok:**
+     - bool;
+     - szám (a `double`, `float`, `int`, `long` és a többi egész szám közösen hasonlítható);
+     - enum, string (`==`, `!=`, ordinális);
+     - objektum-referencia (csak `== null` és `!= null`).
+     - A gyökérnek boolnak kell lennie.
+     - A típushibák kötéskor derülnek ki.
+  4. **Biztonsági korlátok:**
+     - nincs:
+       - argumentumos hívás, értékadás, indexelő;
+       - `typeof`, `new`, cast, aritmetika, lambda;
+       - `Type.GetType` és `Assembly.GetType` (a `ForbiddenApiScanTests` is tiltja);
+     - reflection csak a kötéskor és csak a vizsgált típus és a mezőlánc típusain;
+     - kiértékeléskor csak generált hozzáférő vagy egyszer lefordított, típusos delegált fut (K-25);
+     - legfeljebb 256 karakter, 64 AST-csomópont és 16 zárójelmélység.
+     - A korlát túllépése szintaktikai hiba, nem kivétel. A parser és a binder soha nem dob kivételt a felhasználói inputra (fuzz-jellegű L1-teszt).
+  5. **Kiértékelés:**
+     - allokációmentes: a `ExprValue` struct nem boxol, a lefordított csomópont-tömb előre foglalt;
+     - multi-edit: objektumonként kiértékelve, a „minden objektumon igaz” szabállyal (`D-060` 1.);
+     - a kiértékelés közben dobott kivétel (a felhasználó getterében) NXL2006, egyszer naplózva.
+  6. **Diagnosztika:**
+     - `NXL2008`: szintaktikai hiba, pozícióval és a várt tokennel („Expected ')' at column 11 in '@(_a && _b'.”);
+     - `NXL2009`: kötési hiba (ismeretlen tag, típuseltérés, nem bool gyökér);
+     - a `NXL2003` Felváltva: már nem keletkezik, a kód foglalt marad.
+     - A hibás kifejezés semmit nem rejt el és nem tilt le (`D-060` 1.).
+  7. **Hely:**
+     - `Packages/com.nexyl.inspector/Editor/Pure/Expressions/` (Unity-független, L1);
+     - a generátor a kifejezésekben hivatkozott tagokra típusos hozzáférőt emel ki (elrendezésformátum 2);
+     - nem `partial` típusnál a lefordított delegált a tartalék.
+  8. **Lefedettség (ROADMAP P07):** a `Nexyl.Inspector.Editor.Expressions` sorlefedettsége az L1-ben legalább 90%. Mérés: `coverlet.collector` (MIT, rögzített verzió, csak a tesztprojektben, `D-003`) és `tools/verify-coverage.ps1`.
+- **Következmény:** a számított feltételhez a felhasználó bool property-t ír. Ha az aritmetikára háromszor szükség lesz (`D-004`), új döntés bővíti a nyelvtant.
+
+### D-063 – FR-INS-06 hatóköre a P07-ben
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-29, a P07 tervével).
+- **Kontextus:** az FR-INS-06 a property-k és a nem szerializált tagok szerkesztését kéri (`MemberSource`), de a tag megjelenítéséhez jelölő kell. A `ShowInInspector` a REQUIREMENTS-ben az FR-INS-13-ban (P12) szerepel. A „statikus inspector” statikus tagok szerkesztését jelentené, de a statikus érték nem tartozik `UnityEngine.Object`-hez, így a Unity Undo nem tudja rögzíteni.
+- **Döntés:**
+  1. A P07-ben bekerül a `[ShowInInspector]` (`Nexyl.Inspector`, `[Conditional("UNITY_EDITOR")]`). Hatása: a property, a nem szerializált mező, illetve egy szerializált, de rejtett tag megjelenik az inspectorban.
+  2. Az FR-INS-13-ból a P12-ben a listakeresés és a lapozás marad.
+  3. A vizsgált típus **statikus** `[ShowInInspector]` tagja csak olvashatóan jelenik meg. A külön statikus inspectorablak az FR-INS-11-gyel (menüfás ablakok) a P12-ben jön.
+  4. A paraméteres `[Button]` az FR-INS-06 része; paraméter lehet `int`, `long`, `float`, `double`, `bool`, `string`, enum vagy `UnityEngine.Object`.
+- **Következmény:** a `REQUIREMENTS.md` FR-INS-06 és FR-INS-13 sora a P07 zárásakor pontosodik.
+
+### D-064 – Nem szerializált tag írása Undo-val
+- **Státusz:** Elfogadva (tulajdonos, 2026-11-29, a P07 tervével). Ha a T03 bukó tesztje után a megoldás nem stabil, a tartalék az A opció, új döntéssel.
+- **Kontextus:** az `Undo.RecordObjects` csak a szerializált állapotot menti. Egy szerializált mezőt író setter ezért Undo-képes, egy tisztán nem szerializált mező vagy property nem. A ROADMAP P07 feltétele: „a nem szerializált tagok szerkesztése Undo-képes”.
+- **Opciók:**
+  | | A: a tisztán nem szerializált tag csak olvasható | **B: rejtett `ScriptableObject`-proxy (választott)** | C: saját Undo-verem |
+  |---|---|---|---|
+  | Előny | Egyszerű, biztonságos | Valódi Undo/Redo a Unity veremben, publikus API-val | Teljes kontroll |
+  | Hátrány | A feltétel csak részben teljesül | Több mozgó rész (`undoRedoEvent`) | Két verem nem szinkronizálható |
+- **Döntés:**
+  1. Írás előtt `Undo.RecordObjects(célok + proxy)`. A proxy (`MemberUndoState`, `HideFlags.HideAndDontSave`) szerializált mezőjébe kerül a tag azonosítója és az új érték objektumonként. Utána a setter fut minden célon.
+  2. Undo és Redo után az `Undo.undoRedoEvent` a proxy visszaállított állapotából a setteren át újra beírja az értéket.
+  3. Minden írás után `EditorUtility.SetDirty` és `PrefabUtility.RecordPrefabInstancePropertyModifications` fut a célokon. Így a setter által írt szerializált mező prefab override lesz.
+  4. Támogatott értéktípusok: `int`, `long`, `float`, `double`, `bool`, `string`, enum és `UnityEngine.Object`. Minden más tag csak olvasható, és egy Info-szintű tippet kap.
+  5. Reflection-írás csak a `MemberSource`-ban lehet, és előtte `Undo.RecordObjects` áll (az `InspectorWriteRuleScanTests` kikényszeríti).
+- **Következmény:** a szerializált backing field-del rendelkező property-k a Unity saját Undo-jával is helyesek. A proxy csak a tisztán nem szerializált állapotot pótolja.
 
 ## 3. Feltételezések
 
