@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Added
 - Wave 1 attributes (`Nexyl.Inspector`, editor-only): `ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `ReadOnly`, `Required`, `InfoBox`, `OnValueChanged`, `Button`, `FoldoutGroup`, `BoxGroup`, `HorizontalGroup`; base classes `NexylPropertyAttribute`, `ConditionAttribute`, `PropertyGroupAttribute`; `InfoMessageType`.
 - Property tree for one or more objects on Unity serialization; every write goes through `SerializedProperty` (Undo, prefab overrides, multi-object editing). Buttons and change callbacks record Undo and prefab instance modifications.
