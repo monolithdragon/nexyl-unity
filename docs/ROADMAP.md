@@ -173,7 +173,9 @@ A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS 
   4. A saját játék egy éles komponense Nexyl-attribútumokkal működik.
 - **Becslés:** 3–5 hét.
 
-## P07 – Inspector C2 és 2. hullám
+## P07 – Inspector C2 és 2. hullám ✅ (a P06 4. és a P05 4. feltétele nyitott)
+> **Kódja lezárva 2026-11-29.** Bizonyítékok: `docs/phases/phase-07-inspector-c2.md`. A három befejezési feltétel teljesül a 6.6-on és a 7-en is. A saját játék még nem létezik (`D-061` 1.), ezért a P06 4. és a P05 4. feltétele a P08-ba kerül át. Döntések: `D-061`…`D-065`. Hatókör-pontosítás: a `[ShowInInspector]` a P07-ben került be (`D-063`); a beágyazott structok, tömb- és listaelemek a P12-ig a Unity rajzolására maradnak (`D-065`).
+
 - **Benne:** FR-INS-06…08; a kifejezésnyelv nyelvtana és biztonsági korlátai (T4). A P06-ból átvéve (`D-060`): Nexyl-attribútumok beágyazott szerializált osztályok tagjain (4.); a P06 4. és a P05 4. feltételének zárása a saját játékban.
 - **Építkezik:** a P06 fájára, processzorláncára, drawer-láncára és `IValueSource`-ára (`D-059`); az új tagforrásra a három L3-ág (Undo, prefab, multi-edit) kötelező (R-18).
 - **Befejezési feltételek:** a kifejezés-parser az L1-ben ≥ 90%-ban lefedve; a nem szerializált tagok szerkesztése Undo-képes; a 2. hullám attribútumai teszteltek.
@@ -181,7 +183,7 @@ A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS 
 
 ## P08 – Graph Runtime MVP
 - **Cél:** a fizetős zászlóshajó technikai magja.
-- **Benne:** FR-GR-01…03 és 05; GTK-integráció külön Editor assemblyben; allokációmentes executor.
+- **Benne:** FR-GR-01…03 és 05; GTK-integráció külön Editor assemblyben; allokációmentes executor. Átvéve a P07-ből: a P06 4. és a P05 4. feltétele (a saját játék), ha a játékprojekt elkészül.
 - **Nincs benne:** vertikális modul (P09); saját szerializáció (`D-020`).
 - **Befejezési feltételek:** egy minta-gráf szerkeszthető, importálható és futtatható 6.6-on (`D-045`, `D-047`) és a legújabb verzión; a tick 1 000 csomópontnál legfeljebb 0,5 ms és 0 alloc; IL2CPP build zöld; a debug-kiemelés működik.
 - **Kockázatok:** `R-02` (GTK-változások).
@@ -204,7 +206,7 @@ A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS 
 - **Becslés:** 2–3 hét. **Előrehozható**, ha a fájdalomnapló a top 3-ba sorolja.
 
 ## P12 – Inspector C4, publikus drawer API, Projekt-validátor
-- **Benne:** FR-INS-10…13, FR-VAL-01; API-jóváhagyási teszt a publikus drawer API-ra; a minimum Unity-verzió felülvizsgálata (`D-045`; a 6.7 LTS és a Unity 7 helyzete szerint).
+- **Benne:** FR-INS-10…13 (az FR-INS-13-ból a `ShowInInspector` a P07-ben elkészült, `D-063`; marad a listakeresés és -lapozás, valamint a lista- és tömbelemek Nexyl-attribútumai, `D-065`), FR-VAL-01; API-jóváhagyási teszt a publikus drawer API-ra; a minimum Unity-verzió felülvizsgálata (`D-045`; a 6.7 LTS és a Unity 7 helyzete szerint).
 - **Befejezési feltételek:** elemenkénti prefab override tesztelve; a publikus API dokumentált és stabil (1.0); a validátor CLI-ből is fut.
 - **Becslés:** 4–6 hét.
 

@@ -123,7 +123,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 - **Fázis végén:**
   - frissül a `PROJECT_STATE.md`, a `DECISIONS.md` és a `KNOWN_ISSUES.md`; ha a terv változott, a `ROADMAP.md` is
   - létrejön a `docs/phases/phase-NN-<név>.md` (kezdőbarát) és a `docs/handoffs/phase-NN-handoff.md` (a következő fázis indító promptjával)
-- **Új azonosítók folytatólagosan:** döntés `D-061`-től, feltételezés `A-21`-től, kockázat `R-31`-től, forrás `S-44`-től, blokkoló `B-05`-től, ismert csapda `K-26`-tól. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
+- **Új azonosítók folytatólagosan:** döntés `D-066`-tól, feltételezés `A-21`-től, kockázat `R-31`-től, forrás `S-45`-től, blokkoló `B-05`-től, ismert csapda `K-28`-tól. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
 - **Az igazságforrás a git-repó.** Ha hozzáférsz a Claude-projekthez, a dokumentumokat oda is mentsd ugyanarra a `docs/…` útvonalra (ez a fájl ott a `repo-root/CLAUDE.md`). Ha nem férsz hozzá (pl. VS Code-ban), a fázis végén listázd a módosult dokumentumokat, hogy a tulajdonos feltölthesse őket.
 - A gyorsan változó forrásokat (Unity 7, GTK, Pipeline, Asset Store) újra kell ellenőrizni, ha 90 napnál régebbiek (`docs/DATA_SOURCES.md` 8.).
 - **Ezt a fájlt frissítsd**, ha a parancsok, a struktúra vagy egy kötelező szabály változik. Maradjon rövid; a részletek a `docs/` mappába tartoznak.

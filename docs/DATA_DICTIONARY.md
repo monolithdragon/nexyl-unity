@@ -227,7 +227,7 @@ Az editor az 1. és a 2. formátumot is olvassa (`TypeLayout.MinFormatVersion` �
 
 | Sor | Mezők |
 |---|---|
-| tag | `["field", név]` vagy `["method", név]` |
+| tag | `["field", név]`, `["property", név]` (2. formátum, csak `[ShowInInspector]`-ral látszik) vagy `["method", név]` |
 | attribútum | `["attr", tag, fajta, a0, a1, a2]`: a `fajta` az attribútum neve `Attribute` nélkül; `a0`, `a1` a konstruktorargumentumok sorrendben (bool: `true`/`false`, enum: egész, float: `R` invariáns); `a2` az `InfoBox.VisibleIf` |
 
 Az ismeretlen sorfajtát és a nyitott tag nélküli attribútumot az olvasó figyelmen kívül hagyja; így az újabb generátor kimenete is olvasható marad. A formátum változásához új formátumverzió és teszt kell.
@@ -236,7 +236,9 @@ Az ismeretlen sorfajtát és a nyitott tag nélküli attribútumot az olvasó fi
 | Elem | Leírás |
 |---|---|
 | `UserSettings/Nexyl/Inspector.json` | `_schemaVersion` (1), `_enabled` (alap: `true`). Felhasználónkénti, nem verziókezelt (`D-017`). Újabb sémát nem ír felül |
-| EditorPrefs `Nexyl.Inspector.Foldout.<típus>.<útvonal>` | A FoldoutGroup nyitott állapota felhasználónként |
+| EditorPrefs `Nexyl.Inspector.Foldout.<típus>.<útvonal>` | A FoldoutGroup és a beágyazott osztály foldoutjának nyitott állapota felhasználónként |
+| EditorPrefs `Nexyl.Inspector.Tab.<típus>.<útvonal>` | A TabGroup kiválasztott fülének indexe felhasználónként (P07) |
+| `MemberUndoState` (rejtett `ScriptableObject`, `HideAndDontSave`) | A `[ShowInInspector]` tagok Undo-proxyja (`D-064`): bejegyzésenként cél, tagnév, verzió és érték (`long`, `double`, `string`, objektumreferencia). Nem mentődik; kódkiürítéskor törlődik |
 | `nexyl.inspector.describe` → `nexyl.inspector-describe/1` | `type`, `layoutSource` (`generated`/`reflection`), `generatedLayoutClass`, `hasNexylAttributes`, `members[]` (`name`, `kind`, `attributes[]` (`kind`, `arg0..2`)), `issues[]` (`code`, `message`) |
 | `nexyl.inspector.set_enabled` → `nexyl.inspector-enabled/1` | `enabled`, `changed`, `settingsFile` |
 

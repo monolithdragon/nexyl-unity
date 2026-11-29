@@ -116,14 +116,14 @@ A sorrendet a fájdalomnapló véglegesíti (P03 kapu).
 | FR-INS-03 | Prioritásos drawer-lánc és attribútum-processzorok | MVP | C1 / P06 |
 | FR-INS-04 | 1. hullám: ShowIf/HideIf, EnableIf/DisableIf, ReadOnly, Button, FoldoutGroup, BoxGroup, HorizontalGroup, Required, InfoBox, OnValueChanged | MVP | C1 / P06 |
 | FR-INS-05 | Írási szabály: Undo, prefab override és többobjektumos szerkesztés helyes (`ARCHITECTURE.md` 7.1) | MVP | C1 / P06 |
-| FR-INS-06 | `MemberSource`: property-k, paraméteres metódusok, statikus inspector | Később | C2 / P07 |
-| FR-INS-07 | Kifejezések (`"@..."`): saját, korlátozott nyelvtan | Később | C2 / P07 |
-| FR-INS-08 | 2. hullám: TabGroup, ValueDropdown, polimorf típusválasztó, InlineEditor, AssetsOnly/SceneObjectsOnly, MinMaxSlider, PreviewField, ValidateInput | Később | P07 |
+| FR-INS-06 | `MemberSource`: property-k és nem szerializált tagok (`[ShowInInspector]`, Undóval, `D-063`, `D-064`), paraméteres metódusok, statikus tagok csak olvashatóan (a statikus ablak az FR-INS-11-gyel) | ✅ P07 | C2 / P07 |
+| FR-INS-07 | Kifejezések (`"@..."`): saját, korlátozott nyelvtan (`D-062`) | ✅ P07 | C2 / P07 |
+| FR-INS-08 | 2. hullám: TabGroup, ValueDropdown, polimorf típusválasztó (`TypePicker`), InlineEditor, AssetsOnly/SceneObjectsOnly, MinMaxSlider, PreviewField, ValidateInput | ✅ P07 | P07 |
 | FR-INS-09 | `NexylSerializedSource` (saját szerializált adat szerkesztése) | Később | C3 / P10 |
 | FR-INS-10 | Elemenkénti prefab override | Később | C4 / P12 |
 | FR-INS-11 | Menüfás adatszerkesztő ablakok | Később | C4 / P12 |
 | FR-INS-12 | Publikus drawer API | Később | C4 / P12 |
-| FR-INS-13 | 3. hullám: keresés és lapozás listákban, ShowInInspector | Később | P12 |
+| FR-INS-13 | 3. hullám: keresés és lapozás listákban; Nexyl-attribútumok lista- és tömbelemeken (`D-065`). A ShowInInspector a P07-ben elkészült (`D-063`) | Később | P12 |
 
 A Unity saját `[Header]`, `[Tooltip]` és `[Range]` attribútumait nem duplikáljuk.
 
