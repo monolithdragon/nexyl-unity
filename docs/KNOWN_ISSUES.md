@@ -1,13 +1,13 @@
 # Nexyl – Kockázatok, ismeretlenek, blokkolók
 
-Állapot: P05 zárás, 2026-11-28. Minden fázis indításakor és zárásakor felül kell vizsgálni. Jelölések: lásd `PROJECT_STATE.md`.
+Állapot: P06 zárás, 2026-11-29. Minden fázis indításakor és zárásakor felül kell vizsgálni. Jelölések: lásd `PROJECT_STATE.md`.
 Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (magas), **Kr** (kritikus).
 
 ## 1. Blokkolók
 
 | ID | Leírás | Mit blokkol | Állapot |
 |---|---|---|---|
-| – | **A P06-nak nincs blokkolója.** Minden nyitott kérdéshez dokumentált alapértelmezés tartozik (`DECISIONS.md` 3. fejezet). | – | – |
+| – | **A P07-nek nincs blokkolója.** Minden nyitott kérdéshez dokumentált alapértelmezés tartozik (`DECISIONS.md` 3. fejezet). | – | – |
 | B-01 | A csomagnév és a namespace véglegesítése (`D-008`) | Az első nyilvános kiadást | **Lezárva 2026-11-28:** `D-048` (belső `com.nexyl.*`, az Asset Store-on publisher-namespace a P09 előtt) |
 | B-02 | A terjesztési csatorna (`D-025`) | Az első nyilvános kiadást | **Lezárva 2026-11-28:** `D-049` |
 | B-03 | A csomagok licence (`D-027`) | Az első nyilvános kiadást (P09) | Nyitott, határidő: az első nyilvános kiadás előtt (`D-046`, `D-049`) |
@@ -34,7 +34,7 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | R-15 | A source generator nehezen debugolható; IDE-támogatás | K | K | L2 snapshot-tesztek dotnetben; kis, inkrementális generátor | A generátor hibája csak Unityben jön elő |
 | R-16 | A statikus konstruktorok időzítése eltér CoreCLR alatt | A | K | Nincs mellékhatásos statikus konstruktor (`D-012`) | – |
 | R-17 | Teljesítményromlás nagy projekteken (reflection-heavy inspector). **P06-T06 (2026-11-29):** 200 mezőn az első kirajzolás meleg mediánja 12 ms, az újrarajzolás 0,02 ms, tétlenül 0 bájt a 6.6-on és a 7-en (L7, blokkoló). A processz legelső inspector-kirajzolása 111–127 ms (JIT, stílusbetöltés) | K | K | Generált elrendezés és hozzáférők (`D-059`), konkrét vezérlők (`D-058` 7.), lefordított reflection-delegáltak (K-25), L7 `-Graphics`-szel, `ProfilerMarker` (`Nexyl.Inspector.Build`, `.BuildTree`, `.Refresh`). Listavirtualizáció a P12-ben (FR-INS-13) | Az L7 meleg mediánja 50 ms fölé megy, vagy a hideg első kirajzolás észrevehető lesz a saját játékban |
-| R-18 | Undo-, prefab- vagy multi-edit-hibák az inspectorban | M | M | Írási szabály (`ARCHITECTURE.md` 7.1), L3 tesztek minden attribútumra | Elveszett prefab override |
+| R-18 | Undo-, prefab- vagy multi-edit-hibák az inspectorban. **P06 (2026-11-29):** mind a 12 attribútumra három L3-ág (36 eset) zöld a 6.6-on és a 7-en; az L1-audit tiltja a reflection-írást | K | M | Írási szabály (`ARCHITECTURE.md` 7.1), `AttributeWriteRuleTests`, `InspectorWriteRuleScanTests`; a P07 új tagforrásaira ugyanez a három ág kötelező | Elveszett prefab override, vagy egy Undo, amely csak a mezőt állítja vissza, a callback hatását nem |
 | R-19 | Védjegy- vagy névütközés („Nexyl”, „Unity” a nevekben). **P03:** a „Nexyl” domainjei foglaltak, a név más termékeken is fut (S-39) → `D-048`: nem nyilvános márka | K | K | `A-20` ellenőrzés a P03-ban; nincs „Unity” a nevekben (Package Guidelines, 2.5.a) | Létező „Nexyl” termék vagy védjegy |
 | R-20 | Az Asset Store-review elutasít (pl. konzolfigyelmeztetés, AI-közzététel hiánya) | K | K | Kiadási checklist (`ARCHITECTURE.md` 10.4); `D-030` | – |
 | R-21 | Egy fő kiesése vagy kapacitáscsökkenése | K | M | Minden állapot dokumentálva; kis fázisok; folytatható handoffok | – |
@@ -52,7 +52,7 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 
 | ID | Kérdés | Alapértelmezés addig | Kitől vagy honnan | Mikorra |
 |---|---|---|---|---|
-| U-01 | A saját játék: műfaj, Unity-verzió, csapatméret, a három legnagyobb időrabló az editorban | A ROADMAP sorrendje (FR-WF-01 → 03, `D-053` 2.); naplósablon: `docs/phases/phase-05-setup-workflow.md` | Tulajdonos | **Nyitott:** a P05-T09 két hete alatt (a P06 handoffjában zárul) |
+| U-01 | A saját játék: műfaj, Unity-verzió, csapatméret, a három legnagyobb időrabló az editorban | A ROADMAP sorrendje (FR-WF-01 → 03, `D-053` 2.); naplósablon: `docs/phases/phase-05-setup-workflow.md` | Tulajdonos | **Nyitott (P06 zárás, 2026-11-29):** a játék útvonala nem ismert (`D-057` 1.), napló nincs. A P07 alatt kell zárni (P05-T09, P06-T07) |
 | U-02 | A fejlesztői gép OS-e és a heti időkeret | Platformfüggetlen szkriptek; 1 FTE (`A-01`, `A-02`) | Tulajdonos | **Lezárva 2026-11-28:** Windows 11; 1 FTE (alapértelmezés) |
 | U-03 | Unity-licenc típusa | Personal (`A-04`), `D-026` A | Tulajdonos | **Lezárva 2026-11-28:** Personal (felmérés) |
 | U-04 | A globális Nexyl-inspector mechanizmusa publikus API-val | Opt-in tartalék | P06 spike | **Lezárva 2026-11-29 (P06-T01):** generált, típusonkénti editor, fallback editor (`isFallback`), `PropertyDrawer`-tartalék (`D-058`, `Spikes/p06-inspector`) |
@@ -104,6 +104,7 @@ Skála: valószínűség és hatás **A** (alacsony), **K** (közepes), **M** (m
 | 2026-11-28 | P02 indítás | Új: R-23…R-26 (környezeti felmérés, `D-036`) |
 | 2026-11-28 | P02 zárás | Új: R-27, K-06, K-07, K-08. Az R-23 és az R-26 kezelve, az R-25 nem következett be. Az U-02 és az U-03 lezárva. Az R-24 a P03-ban zárul |
 | 2026-11-28 | P03 zárás | Új: R-28, R-29, K-09…K-14. Az R-11 bekövetkezett (`D-046`); az R-24 és az R-25 lezárva (`D-045`); az R-02, R-08, R-09, R-19 frissítve. A B-01, B-02, B-04 lezárva; a B-03 határideje az első nyilvános kiadás. Az U-06…U-09, U-12, U-13 lezárva; az U-10 és az U-11 részben |
+| 2026-11-29 | P06 zárás | Az R-06 (A/K), R-17 (K/K), R-18 frissítve; az U-04 lezárva; az U-01 nyitva marad (P07). Új: K-21…K-25 |
 | 2026-11-29 | P06-T03…T06 | Új: K-24, K-25. Az R-17 frissítve (mérés, hatás K) |
 | 2026-11-29 | P06-T01 | Új: K-21…K-23. Az U-04 lezárva (`D-058`), az R-06 kezelve (valószínűség A) |
 | 2026-11-28 | P05 zárás | Új: R-30, K-15…K-20. A K-09 javítva (`D-052`), a K-10 kezelve, a K-11 javítva (P05-T02). Az U-05 lezárva (`D-054`); az U-01 nyitva (fájdalomnapló, P05-T09) |

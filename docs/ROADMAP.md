@@ -1,6 +1,6 @@
 # Nexyl – Roadmap
 
-Állapot: P05 zárás, 2026-11-28 (bizonyítékok: `docs/phases/phase-05-setup-workflow.md`; a 4. befejezési feltétel nyitott). A becslések 1 FTE-re vonatkoznak **[FELTÉTELEZÉS]** `A-01`; részmunkaidőnél arányosan nőnek. Jelölések: lásd `PROJECT_STATE.md`.
+Állapot: P06 zárás, 2026-11-29 (bizonyítékok: `docs/phases/phase-06-inspector-c1.md`; a P06 4. és a P05 4. befejezési feltétele nyitott, a saját játék útvonala nem ismert). A becslések 1 FTE-re vonatkoznak **[FELTÉTELEZÉS]** `A-01`; részmunkaidőnél arányosan nőnek. Jelölések: lásd `PROJECT_STATE.md`.
 
 ## 1. Áttekintés
 
@@ -11,7 +11,7 @@
 | P03 | Technikai spike-ok és döntési kapu | A legnagyobb ismeretlenek felszámolása | 1–2 hét munka (+ várakozás a Unity 7 Preview-ra) | P02 | Kapu-memó, döntések ✅ |
 | P04 | ~~Reload Doctor MVP és első nyilvános kiadás~~ | **Kimarad** (P03 kapu: no-go, `D-046`) | – | – | – |
 | P05 | Setup és Workflow alapcsomag | A saját játékfejlesztés első mérhető gyorsítása; előtte a Unity 7-megfelelés (`D-052`) és a minimum 6000.6 (`D-045`) | 3–4 hét (a parancsréteggel együtt) | P02, P03 | Belső 0.x kiadás ✅ (a 2 hetes saját használat nyitott) |
-| P06 | Inspector C1 | Property tree, Unity-forrás, drawer-lánc, 1. hullám | 3–5 hét | P02 | Belső 0.x kiadás |
+| P06 | Inspector C1 | Property tree, Unity-forrás, drawer-lánc, 1. hullám (C architektúra, `D-059`) | 3–5 hét | P02 | Belső 0.x kiadás ✅ (a saját játékbeli használat nyitott) |
 | P07 | Inspector C2 és 2. hullám | Property-k, metódusok, kifejezések, 2. hullám attribútumai | 3–4 hét | P06 | Belső 0.x kiadás |
 | P08 | Graph Runtime MVP | GTK-gráf → runtime executor → debug | 5–8 hét | P03 (GTK go), P02 | Előzetes kiadás |
 | P09 | Első vertikális modul és kereskedelmi kiadás | Fizetős termék az Asset Store-on; **az első nyilvános kiadás** (`D-049`) | 4–6 hét | P08 | Kereskedelmi 1.0 |
@@ -40,7 +40,7 @@ A folytonos nyíl technikai függőség, a szaggatott csak a kapacitás miatti s
 | P03 | ✅ 2026-11-28 (a vártnál korábban zárult) |
 | P04 | kimarad (`D-046`) |
 | P05 | ✅ kód: 2026-11-28; a 2 hetes saját használat a P06 alatt |
-| P06 | 2027-01-11 – 02-12 |
+| P06 | ✅ kód: 2026-11-29; a saját játékbeli használat a P07 alatt |
 | P07 | 2027-02-15 – 03-12 |
 | P08 | 2027-03-15 – 05-07 |
 | P09 | 2027-05-10 – 06-18 |
@@ -160,7 +160,9 @@ A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS 
   4. A saját játékban legalább 2 hétig használva; a fájdalomnapló-tételek újramérve.
 - **Becslés:** 3–4 hét. A 0. lépés (UAL-megfelelés, minimum, Unity 7-sandbox) kb. 2–3 nap; a parancsréteg kb. 1 hét (a P04-ből átvéve, `D-046`).
 
-## P06 – Inspector C1
+## P06 – Inspector C1 ✅ (a 4. feltétel nyitott)
+> **Kódja lezárva 2026-11-29.** Bizonyítékok: `docs/phases/phase-06-inspector-c1.md`. Az 1–3. befejezési feltétel teljesül, a 6.6-on és a 7-en is. A 4. (a saját játék egy éles komponense) nyitott: a játék útvonala nem ismert (`D-057` 1.); a helyettesítő Sandbox-demó (`EnemySpawner`) kész. Döntések: `D-057`…`D-060`. Architektúra: C, az 1. hullám hatókörével (`D-059`).
+
 - **Cél:** az inspector alapja Unity-szerializációra, helyes Undo, prefab és multi-edit kezeléssel.
 - **Benne:** spike az `U-04`-ről (első 2–3 nap), FR-INS-01…05, teljesítménytesztek (L7 innentől blokkoló).
 - **Nincs benne:** property-k és metódusok (C2), saját szerializáció (C3).
@@ -172,7 +174,8 @@ A minimum a P03 kapu óta 6000.6 (`D-045`, felváltja a `D-005`-öt). A 6.7 LTS 
 - **Becslés:** 3–5 hét.
 
 ## P07 – Inspector C2 és 2. hullám
-- **Benne:** FR-INS-06…08; a kifejezésnyelv nyelvtana és biztonsági korlátai (T4).
+- **Benne:** FR-INS-06…08; a kifejezésnyelv nyelvtana és biztonsági korlátai (T4). A P06-ból átvéve (`D-060`): Nexyl-attribútumok beágyazott szerializált osztályok tagjain (4.); a P06 4. és a P05 4. feltételének zárása a saját játékban.
+- **Építkezik:** a P06 fájára, processzorláncára, drawer-láncára és `IValueSource`-ára (`D-059`); az új tagforrásra a három L3-ág (Undo, prefab, multi-edit) kötelező (R-18).
 - **Befejezési feltételek:** a kifejezés-parser az L1-ben ≥ 90%-ban lefedve; a nem szerializált tagok szerkesztése Undo-képes; a 2. hullám attribútumai teszteltek.
 - **Becslés:** 3–4 hét.
 

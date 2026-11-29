@@ -53,7 +53,9 @@
 | **Csomópont (PropertyNode)** | A fa egy eleme (mező, property, metódus vagy csoport). |
 | **Értékforrás (`IValueSource`)** | Absztrakció egy csomópont értékének olvasására és írására. Megvalósítások: `UnitySerializedSource`, `MemberSource`, `NexylSerializedSource`. |
 | **Drawer / drawer-lánc** | Egy csomópont kirajzolója; a lánc prioritás szerint választ közülük, és egymásba is fűzheti őket. |
-| **Attribútum-processzor** | Szabály, amely futás közben hozzáad, elvesz vagy átír attribútumokat egy csomóponton. |
+| **Attribútum-processzor** | Szabály, amely egy attribútumból a csomópont állapotát (látható, szerkeszthető, üzenetek) számolja ki minden frissítéskor (C1, P06). A C2–C4-ben attribútumokat is hozzáadhat vagy átírhat. |
+| **Elrendezés (`TypeLayout`)** | Egy típus Nexyl-attribútumos tagjai és attribútumai sorformátumban (3.11). Forrása a generátor vagy a reflection; mindkettő ugyanazt adja (`D-058` 2.). |
+| **Kirajzolási szintek** | 1. generált, típusonkénti editor; 2. fallback editor; 3. mező szintű `PropertyDrawer` (`D-058`). |
 | **Kifejezés** | `"@..."` előtagú, korlátozott nyelvtanú kifejezés attribútum-paraméterben (pl. feltétel). |
 | **Payload** | A Nexyl Serialization szöveges adatrésze (Unity-szerializált string). |
 | **Típusazonosító (`NexylTypeId`)** | Stabil, ember által olvasható típusnév a payloadban, a .NET-típusnév helyett. |
@@ -89,7 +91,7 @@
 |---|---|
 | NXL0001–0999 | core |
 | NXL1000–1999 | serialization |
-| NXL2000–2999 | inspector |
+| NXL2000–2999 | inspector (2001–2099: inspector-futás, 2101–2199: parancsok) |
 | NXL3000–3999 | hierarchy |
 | NXL4000–4999 | setup |
 | NXL5000–5999 | workflow |
@@ -208,6 +210,32 @@ Tokenek: `{{PROJECT_NAME}}`, `{{PROJECT_NAMESPACE}}` (csak tokencsere, kódfutta
 | `unityVersion`, `packageVersion` | Érvénytelenítési kulcs része |
 | `inputHash` | Stabil hash a bemenetekről |
 | `createdUtc` | – |
+
+### 3.11 Inspector-elrendezés (generált sorformátum, format 1, `D-058`)
+A `Nexyl.Inspector.Generator` minden Nexyl-attribútumos, nem generikus, nem absztrakt `MonoBehaviour`- és `ScriptableObject`-típushoz `#if UNITY_EDITOR` mögött ezt generálja:
+- `Nexyl.Generated.<Típus>_NexylEditor`: `[CustomEditor(typeof(T))]`, amely a `NexylEditorHook.CreateInspector`-t hívja;
+- egy layout-osztályt `[NexylGeneratedLayout(typeof(T), 1)]` jelöléssel. `partial` típusnál beágyazva (`T.__NexylInspectorLayout`), különben `Nexyl.Generated.<Típus>_NexylLayout`. Statikus mezője nincs, csak három metódusa:
+
+| Metódus | Tartalom |
+|---|---|
+| `string[][] GetRows()` | Sorok, deklaráló típusonként az ősosztálytól: előbb a mezők, utána a metódusok |
+| `bool TryGetBool(object target, string member, out bool value)` | A hivatkozott bool feltételek, switch-csel |
+| `bool TryInvoke(object target, string method)` | A `[Button]`- és `[OnValueChanged]`-metódusok |
+
+| Sor | Mezők |
+|---|---|
+| tag | `["field", név]` vagy `["method", név]` |
+| attribútum | `["attr", tag, fajta, a0, a1, a2]`: a `fajta` az attribútum neve `Attribute` nélkül; `a0`, `a1` a konstruktorargumentumok sorrendben (bool: `true`/`false`, enum: egész, float: `R` invariáns); `a2` az `InfoBox.VisibleIf` |
+
+Az ismeretlen sorfajtát és a nyitott tag nélküli attribútumot az olvasó figyelmen kívül hagyja; így az újabb generátor kimenete is olvasható marad. A formátum változásához új formátumverzió és teszt kell.
+
+### 3.12 Inspector-beállítás és -parancsok
+| Elem | Leírás |
+|---|---|
+| `UserSettings/Nexyl/Inspector.json` | `_schemaVersion` (1), `_enabled` (alap: `true`). Felhasználónkénti, nem verziókezelt (`D-017`). Újabb sémát nem ír felül |
+| EditorPrefs `Nexyl.Inspector.Foldout.<típus>.<útvonal>` | A FoldoutGroup nyitott állapota felhasználónként |
+| `nexyl.inspector.describe` → `nexyl.inspector-describe/1` | `type`, `layoutSource` (`generated`/`reflection`), `generatedLayoutClass`, `hasNexylAttributes`, `members[]` (`name`, `kind`, `attributes[]` (`kind`, `arg0..2`)), `issues[]` (`code`, `message`) |
+| `nexyl.inspector.set_enabled` → `nexyl.inspector-enabled/1` | `enabled`, `changed`, `settingsFile` |
 
 ## 4. Felsorolt típusok
 | Enum | Értékek |

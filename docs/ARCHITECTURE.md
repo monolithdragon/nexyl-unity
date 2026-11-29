@@ -96,8 +96,8 @@ A csomag csak akkor jön létre, amikor a fázisa elindul (YAGNI). A P02-ben csa
 | `Nexyl.Serialization` | serialization | Minden | Nexyl.Core | A generátor DLL ennek a mappájában van, ezért csak a rá hivatkozó assemblykre fut |
 | `Nexyl.Serialization.Editor` | serialization | Editor | Nexyl.Serialization, Nexyl.Core.Editor | – |
 | `Nexyl.Serialization.Editor.Inspector` | serialization | Editor | + Nexyl.Inspector.Editor | `NexylSerializedSource`; csak ha az inspector telepítve van (`NEXYL_HAS_INSPECTOR`) |
-| `Nexyl.Inspector` | inspector | Minden | Nexyl.Core | Csak attribútumok, `[Conditional("UNITY_EDITOR")]` (`D-013`) |
-| `Nexyl.Inspector.Editor` | inspector | Editor | Nexyl.Inspector, Nexyl.Core.Editor | Property tree, drawerek |
+| `Nexyl.Inspector` | inspector | Minden | Nexyl.Core | Attribútumok `[Conditional("UNITY_EDITOR")]`-dal (`D-013`); a generált kód infrastruktúrája (`NexylGeneratedLayoutAttribute`, `#if UNITY_EDITOR` `NexylEditorHook`); a `Runtime/Analyzers/Nexyl.Inspector.Generator.dll` (`D-041`, `D-058`) |
+| `Nexyl.Inspector.Editor` | inspector | Editor | Nexyl.Inspector, Nexyl.Core, Nexyl.Core.Editor | Property tree, értékforrás, processzorok, drawer-lánc, fallback editorok, mező szintű drawer, parancsok (P06) |
 | ~~`Nexyl.ReloadDoctor.Editor`~~ | reload-doctor (nem készül, `D-046`) | Editor | Nexyl.Core.Editor | – |
 | `Nexyl.Setup.Editor` | setup | Editor | Nexyl.Core.Editor | – |
 | `Nexyl.Workflow.Editor` | workflow | Editor | Nexyl.Core, Nexyl.Core.Editor | A P05-ben csak editor assembly kellett; a runtime `Nexyl.Workflow` akkor jön létre, ha runtime-kódja lesz |
@@ -359,9 +359,12 @@ nexyl/
 │  │  ├─ Documentation~/  Samples~/
 │  ├─ com.nexyl.serialization/
 │  │  ├─ Runtime/ (Nexyl.Serialization.asmdef, Analyzers/: generátor-DLL + .meta, RoslynAnalyzer label; D-041)  Editor/  Tests/
+│  ├─ com.nexyl.inspector/        # P06: Runtime/ (attribútumok, Analyzers/: Nexyl.Inspector.Generator.dll), Editor/ (Pure/), Tests/
+│  ├─ com.nexyl.setup/  com.nexyl.workflow/   # P05
 │  └─ com.nexyl.<további>/        # a saját fázisában jön létre
 ├─ src/                           # csak dotnet-projektek (Unity nem látja)
 │  ├─ Nexyl.Serialization.Generator/   # netstandard2.0, Microsoft.CodeAnalysis.CSharp 4.3
+│  ├─ Nexyl.Inspector.Generator/       # ugyanígy (P06, D-058)
 │  ├─ Nexyl.Pure/                       # a Packages/**/Pure/** forrásait linkeli (netstandard2.1, C# 9)
 │  └─ tests/ (Nexyl.Pure.Tests, Nexyl.Generator.Tests)
 ├─ Sandbox/

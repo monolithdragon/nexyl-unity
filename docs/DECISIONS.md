@@ -73,6 +73,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
 | D-057 | 2026-11-29 | P06 indítás: az indítókérdések válaszai és alapértelmezései | Elfogadva (tulajdonos: 2., 3.) / Javasolt **[FELTÉTELEZÉS]** (1.) |
 | D-058 | 2026-11-29 | Inspector-mechanizmus publikus API-val (U-04): generált típusonkénti editor, fallback editor, `PropertyDrawer`-tartalék; konkrét vezérlők a `PropertyField` helyett | Javasolt (P06-T01 spike, bizonyítékkal) |
 | D-059 | 2026-11-29 | Inspector C architektúra az 1. hullám hatókörével: generált típusonkénti editor, generált elrendezés, bővíthető `internal` pipeline | Elfogadva (tulajdonos) |
+| D-060 | 2026-11-29 | Inspector C1 részletszabályai: multi-edit feltétel, OnValueChanged és Undo, vezérlőválasztás, beágyazott mezők, a generátor diagnosztikái, az első kirajzolás definíciója | Javasolt **[FELTÉTELEZÉS]** (1., 6.) |
 
 ## 2. Részletek
 
@@ -297,6 +298,7 @@ Jelölések: lásd `PROJECT_STATE.md`.
   2. **Önellenőrzés:** a generátor csak akkor generál kódot, ha a fordítás hivatkozik a `Nexyl.Serialization`-re, és magába a `Nexyl.Serialization`-be sem generál. Ez az `Assets/` alóli telepítésnél (`D-028`) is véd.
   3. **A `.meta` kézzel készül és rögzített:** GUID `c5d4a94873d84ddc887643ef92adf2d7`, `RoslynAnalyzer` label, minden platform kikapcsolva. A DLL-t csak a `tools/build-generators.ps1` írja felül.
   4. **Reprodukálhatóság:** Deterministic, `PathMap`, `DebugType=none` és `IncludeSourceRevisionInInformationalVersion=false` (K-08) mellett a DLL tiszta buildből, commitfüggetlenül is bájtra azonos. A `-Verify` ezt a CI-ben is ellenőrzi, blokkolóan. A build-szkript elutasítja, ha gépi útvonal került a DLL-be.
+- **Kiegészítés (2026-11-29, P06-T02, `D-059`):** a második generátor, a `Nexyl.Inspector.Generator` ugyanezt a mintát követi. Helye: `Packages/com.nexyl.inspector/Runtime/Analyzers/`. Rögzített GUID: `4a49bfaab0714d8893a6bf4baaf62b0d`, `RoslynAnalyzer` label. Önellenőrzés: csak a `Nexyl.Inspector`-ra hivatkozó assemblykben fut, magában a `Nexyl.Inspector`-ban nem. A `tools/build-generators.ps1` mindkét DLL-t építi és `-Verify`-jal ellenőrzi.
 - **Bizonyíték (2026-11-28, 6000.6.11f1):**
   - A Bee-fordítási paraméterek szerint csak a `Nexyl.Serialization`, a `Nexyl.Serialization.Editor.Tests` és a `Nexyl.Sandbox.GeneratorSmoke` kapja meg az analyzert.
   - A pozitív és negatív L3-teszt zöld, és az IL2CPP playerben fut a generált kód.
@@ -521,6 +523,18 @@ Jelölések: lásd `PROJECT_STATE.md`.
   | Kockázat | Alacsony | Közepes (R-06) | Közepes (R-15), a reflection-tartalék csökkenti |
 - **Döntés:** C, a funkciók köre nem bővül (a 2. hullám a P07-ben, a publikus API a P12-ben marad). A drawer-, processzor- és értékforrás-interfészek `internal`-ok, de stabil szerződésként épülnek. A generátor-DLL a `D-041` mintáját követi.
 - **Következmény:** a `tools/build-generators.ps1` két DLL-t épít és ellenőriz. A konkrét kirajzolási szinteket a `D-058` rögzíti.
+
+### D-060 – Inspector C1 részletszabályai
+- **Státusz:** Javasolt (P06-T03…T06, 2026-11-29). Az 1. és a 6. pont **[FELTÉTELEZÉS]**: a tulajdonos felülbírálhatja.
+- **Döntés:**
+  1. **Multi-edit feltétel:** a `ShowIf`, `HideIf`, `EnableIf`, `DisableIf` és az `InfoBox.VisibleIf` feltétele csak akkor igaz, ha minden kijelölt objektumon igaz. Az ismeretlen vagy hibás feltétel nem rejt el és nem tilt le semmit; jelzése NXL2002 vagy NXL2003, így egy elírás nem tüntet el adatot.
+  2. **`OnValueChanged` és Undo:** csak a felhasználó inspectorbeli módosítására fut. Az Undo-lépése egyesül a módosításéval (`Undo.CollapseUndoOperations`). Undo/Redo-ra nem fut, mert ott egy újabb rögzítés elvágná a Redo-láncot. Eltérés az attribútum első tervezetétől; a dokumentáció ennek megfelelően javítva.
+  3. **Vezérlőválasztás:** az `int`, `long`, `float`, `double`, `bool` és `string` mező konkrét UI Toolkit-vezérlőt kap (`D-058` 7.). Minden más, továbbá minden olyan mező, amelyen Unity-`PropertyAttribute` van (`Range`, `Tooltip`, `Header`, `TextArea` stb.), `PropertyField`-et kap, így a Unity saját attribútumai és a felhasználói drawerek változatlanul működnek (REQUIREMENTS 5.5).
+  4. **Beágyazott szerializált osztályok mezői:** a C1-ben a Unity rajzolja őket. Rajtuk csak a tag nélküli attribútumok (`ReadOnly`, `Required`, `InfoBox` `VisibleIf` nélkül) hatnak, a 3. szinten. A teljes támogatás a P07 része (FR-INS-06).
+  5. **A generátor nem ad fordítási diagnosztikát** (eltérés a P06 tervétől, amely L2-diagnosztikát írt). A konfigurációs hibákat (NXL2002…2007) a futás jelzi, típusonként egyszer. Ok: a `-warnaserror+` mellett egy generátor-figyelmeztetés a felhasználó buildjét törné, és a tesztassemblyk szándékosan hibás attribútumai miatt `-nowarn` kellene. Újragondolandó a P12 publikus API-jával.
+  6. **Az NFR-04 „első kirajzolás” definíciója:** egy új inspector-példány felépítése és panelre csatolása meleg editorban, 10 minta mediánja. A processz legelső kirajzolását (JIT, stílusbetöltés: 111–127 ms) a teszt jelenti, de nem kapu (A-11).
+  7. **Reflection a forró úton:** a reflection-tartalék egyszer lefordított, típusos delegáltakkal olvas (K-25); a frissítés minden úton allokációmentes.
+- **Következmény:** a P07 a 4. pontot (beágyazott tagok), a kifejezéseket (FR-INS-07) és a `MemberSource`-t (FR-INS-06) ugyanerre a fára és processzorláncra építi.
 
 ## 3. Feltételezések
 

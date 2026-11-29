@@ -1,6 +1,6 @@
 # Nexyl – Kódolási szabványok
 
-Állapot: P05, 2026-11-28. Kötelező minden Nexyl-kódra (`Packages/`, `src/`, `tools/`), emberre és AI-ügynökre egyaránt. Ellentmondás esetén a `DECISIONS.md` és az `ARCHITECTURE.md` az irányadó; ilyenkor ezt a fájlt javítani kell.
+Állapot: P06, 2026-11-29. Kötelező minden Nexyl-kódra (`Packages/`, `src/`, `tools/`), emberre és AI-ügynökre egyaránt. Ellentmondás esetén a `DECISIONS.md` és az `ARCHITECTURE.md` az irányadó; ilyenkor ezt a fájlt javítani kell.
 A szabályok mellett zárójelben a forrásuk áll. A ✅ a helyes, a ❌ a tiltott mintát jelöli.
 
 ---
@@ -27,7 +27,8 @@ public sealed class Options
 }
 ```
 
-- **A Unity BCL-je nem nullable-annotált** (K-16): a `string.IsNullOrEmpty` után a Unity-fordító nem tudja, hogy a változó nem null. Ha az érték saját, annotált paraméterbe kerül, explicit `x == null || x.Length == 0` ellenőrzés kell. A dotnet-build ezt nem fogja meg.
+- **A Unity 6.6 BCL-je nem nullable-annotált** (K-16): a `string.IsNullOrEmpty` után a Unity-fordító nem tudja, hogy a változó nem null. Ha az érték saját, annotált paraméterbe kerül, explicit `x == null || x.Length == 0` ellenőrzés kell. A dotnet-build ezt nem fogja meg.
+- **A Unity 7 (CoreCLR) BCL-je viszont annotált** (K-24): a reflection-hívások `object?`-t, illetve `MethodInfo?`-t adnak. A `(bool)f.GetValue(x)` vagy a `p.GetMethod.IsStatic` a 7-en hiba. Null-biztos minta kell (`is bool b && b`, explicit null-ellenőrzés), és minden változás után a 7-es Sandbox tesztje.
 - **Nullable** minden Nexyl-assemblyben be van kapcsolva (dotnet: `<Nullable>enable</Nullable>`; Unity: `-nullable:enable` a `csc.rsp`-ben). A `!` (null-forgiving) csak indoklással, egy sorban kommentelve használható.
 - **Kódolás:** UTF-8 BOM nélkül, LF sorvég (`.editorconfig`, `.gitattributes`).
 
@@ -141,7 +142,8 @@ NexylLog.Info(Category, $"Loaded {count} items");
 ```
 
 - Minden fő művelet `ProfilerMarker`-t kap `Nexyl.` előtaggal. A marker `static readonly` mező (ez megengedett statikus állapot, mert immutábilis).
-- A forró úton lévő gyűjtemények előre foglaltak és újrahasznosítottak.
+- A forró úton lévő gyűjtemények előre foglaltak és újrahasznosítottak. `IReadOnlyList<T>`-n `foreach` helyett index-ciklus kell (az interfész-enumerátor allokál).
+- **Reflection a forró úton tilos** (K-25): a CoreCLR minden `GetValue`/`Invoke` hívásnál boxol. Editorban egyszer lefordított, típusos delegált kell (`System.Linq.Expressions`), vagy generált kód (`D-032`).
 
 ## 9. Naplózás és diagnosztika (`D-015`, `ARCHITECTURE.md` 8.1–8.2)
 
@@ -189,7 +191,8 @@ public void Fnv1a64_EmptyString_ReturnsOffsetBasis() { … }
 
 - Arrange, Act, Assert szerkezet; tesztenként egy viselkedés. A teszt nem függ a futási sorrendtől, és nem hagy maga után fájlt.
 - **Hibajavításnál** előbb egy bukó teszt készül, utána a javítás.
-- A lassú tesztek `[Category("Performance")]` jelölést kapnak, és alapból kimaradnak.
+- A lassú tesztek `[Category("Performance")]` jelölést kapnak, és alapból kimaradnak. Ha panelt (`EditorWindow`) igényelnek, `-Graphics`-szel futnak, és grafikus eszköz nélkül `Assert.Ignore`-ral jeleznek (K-22).
+- A teszt adatforrása (`TestCaseSource`) statikus metódus legyen, ne statikus mező: a statikus mező a `D-052` szerint statikus állapot.
 - **Unity-tesztcsapdák:** jelenetbe tett tesztkomponens a runtime tesztassemblyben legyen, publikus típusként, saját fájlban (K-18). `EditorWindow` UI-ját egy `Build()` metódusban kell felépíteni, és a teszt `CreateInstance` és `Build()` hívással, megjelenítés nélkül fut (batchmode, K-17). A teszt csak a `Temp/` alá vagy egy saját, a `TearDown`-ban törölt `Assets/` almappába írhat.
 - **Parancsok** (`INexylCommand`): azonosító `<namespace>.<csoport>.<ige>`; minden projektmódosító parancs `Destructive`, és `context.IsDryRun` esetén nem ír; a várható hiba diagnosztika (`context.Report`), nem kivétel; a terv adatai `IPlanSummary`-t valósítanak meg, ha embernek is szólnak.
 

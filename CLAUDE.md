@@ -63,13 +63,13 @@
 | Parancsazonosító | `nexyl.<csoport>.<ige>` (snake_case) |
 | Git-tag | `<csomagnév>/v<semver>` |
 
-## 7. Repó-struktúra (a P02-ben létrejött)
+## 7. Repó-struktúra (a P02-ben létrejött, a P06-ig bővítve)
 ```
 docs/        tervek, állapot, döntések, fázisleírások, handoffok
-Packages/    com.nexyl.core, .serialization, .setup, .workflow (Runtime/ Editor/ Tests/ Documentation~/; Pure/ = Unity-független)
-src/         csak dotnet: source generator, Nexyl.Pure, tests/
+Packages/    com.nexyl.core, .serialization, .setup, .workflow, .inspector (Runtime/ Editor/ Tests/ Documentation~/; Pure/ = Unity-független)
+src/         csak dotnet: source generatorok (Serialization, Inspector), Nexyl.Pure, tests/
 Sandbox/     UnityLatest/ (6000.6.11f1, P02); Unity7/ (7000.0.0a22, P05, tájékoztató; Assets/ = a UnityLatest másolata, D-055); Unity63LTS nem készül (D-045); domain reload mindig KI
-Spikes/      eldobható kísérletek (P03: p03-unity7, -statics, -pipeline, -gtk, -hierarchy); csomag soha nem hivatkozik rájuk
+Spikes/      eldobható kísérletek (P03: p03-unity7, -statics, -pipeline, -gtk, -hierarchy; P06: p06-inspector); csomag soha nem hivatkozik rájuk
 tools/       build-, teszt- és ellenőrző szkriptek (Windows PowerShell 5.1 és PowerShell 7, D-037)
 ```
 
@@ -80,7 +80,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 | Mit | Parancs (a `tools/` szkriptek a fenti előtaggal) | Állapot |
 |---|---|---|
 | dotnet build és tesztek (L1, L2) | `dotnet test src/Nexyl.sln` | ✅ P02 |
-| Generátor build | `tools/build-generators.ps1` (`-Verify`: csak összehasonlítja a commitolt DLL-lel) | ✅ P02 |
+| Generátor build (mindkét generátor) | `tools/build-generators.ps1` (`-Verify`: csak összehasonlítja a commitolt DLL-ekkel) | ✅ P02, P06 |
 | Unity EditMode/PlayMode tesztek | `tools/run-unity-tests.ps1 -Project Sandbox/UnityLatest -Platform All` | ✅ P02 |
 | Teljesítmény-referencia és L7 (az inspector-mérés grafikus eszközt kér: `-Graphics`, K-22) | `tools/run-unity-tests.ps1 -Platform EditMode -Category Performance -Graphics -ArtifactsDir artifacts/perf` | ✅ P02, P06 |
 | Tiszta import (friss klón, 0 hiba és 0 figyelmeztetés) | `tools/verify-clean-import.ps1` | ✅ P02 |
@@ -122,7 +122,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 - **Fázis végén:**
   - frissül a `PROJECT_STATE.md`, a `DECISIONS.md` és a `KNOWN_ISSUES.md`; ha a terv változott, a `ROADMAP.md` is
   - létrejön a `docs/phases/phase-NN-<név>.md` (kezdőbarát) és a `docs/handoffs/phase-NN-handoff.md` (a következő fázis indító promptjával)
-- **Új azonosítók folytatólagosan:** döntés `D-057`-től, feltételezés `A-21`-től, kockázat `R-31`-től, forrás `S-42`-től, blokkoló `B-05`-től, ismert csapda `K-21`-től. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
+- **Új azonosítók folytatólagosan:** döntés `D-061`-től, feltételezés `A-21`-től, kockázat `R-31`-től, forrás `S-44`-től, blokkoló `B-05`-től, ismert csapda `K-26`-tól. Törölni nem szabad; a régi bejegyzés „Felváltva” státuszt kap.
 - **Az igazságforrás a git-repó.** Ha hozzáférsz a Claude-projekthez, a dokumentumokat oda is mentsd ugyanarra a `docs/…` útvonalra (ez a fájl ott a `repo-root/CLAUDE.md`). Ha nem férsz hozzá (pl. VS Code-ban), a fázis végén listázd a módosult dokumentumokat, hogy a tulajdonos feltölthesse őket.
 - A gyorsan változó forrásokat (Unity 7, GTK, Pipeline, Asset Store) újra kell ellenőrizni, ha 90 napnál régebbiek (`docs/DATA_SOURCES.md` 8.).
 - **Ezt a fájlt frissítsd**, ha a parancsok, a struktúra vagy egy kötelező szabály változik. Maradjon rövid; a részletek a `docs/` mappába tartoznak.
