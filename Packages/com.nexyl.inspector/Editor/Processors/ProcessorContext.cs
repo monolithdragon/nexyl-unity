@@ -19,14 +19,26 @@ namespace Nexyl.Inspector.Editor.Processors
         public void SetTargets(Object[] targets) => Targets = targets;
 
         /// <summary>
-        /// True when the bool member is true on every inspected object (multi-edit rule, P06 [FELTÉTELEZÉS]).
-        /// <paramref name="known"/> is false when the member cannot be read (already reported as NXL2002/NXL2003);
-        /// callers then keep the default state, so a typo never hides data.
+        /// True when the condition (a bool member name or a "@..." expression) is true on every inspected object
+        /// (multi-edit rule, D-060 1., D-061 3.). <paramref name="known"/> is false when the condition cannot be read
+        /// (already reported as NXL2002, NXL2008 or NXL2009) or an expression's result is unknown on an object; callers
+        /// then keep the default state, so a typo never hides data.
         /// </summary>
         public bool AllTrue(string? member, out bool known)
         {
             known = false;
-            if (member == null || ConditionText.Classify(member) != ConditionText.Kind.Member)
+            if (member == null)
+            {
+                return false;
+            }
+
+            var kind = ConditionText.Classify(member);
+            if (kind == ConditionText.Kind.Expression)
+            {
+                return AllTrueExpression(member, out known);
+            }
+
+            if (kind != ConditionText.Kind.Member)
             {
                 return false;
             }
@@ -47,6 +59,31 @@ namespace Nexyl.Inspector.Editor.Processors
             }
 
             return known;
+        }
+
+        private bool AllTrueExpression(string text, out bool known)
+        {
+            known = false;
+            var expression = Type.Expression(text);
+            if (expression == null)
+            {
+                return false;
+            }
+
+            var all = true;
+            for (var i = 0; i < Targets.Length; i++)
+            {
+                var target = Targets[i];
+                if (target == null || !expression.TryEvaluate(target, Type.Access, out var value))
+                {
+                    return false;
+                }
+
+                all &= value;
+            }
+
+            known = Targets.Length > 0;
+            return all && known;
         }
     }
 }

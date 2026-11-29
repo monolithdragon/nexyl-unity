@@ -23,12 +23,22 @@ namespace Game
         [OnValueChanged(nameof(Recalculate)), HorizontalGroup(""Movement/Row"", 0.5f)] public int lives;
         [FoldoutGroup(""Advanced"", true), Required] public Object prefab;
         public int recalculateCount;
+        public Mode mode;
+        private string title;
+        [ShowIf(""@lives > 0 && mode == Mode.Fast && target != null && title != 'x' && isMoving && stats.armor > 1 && Level >= 2"")] public int combo;
+        public Stats stats;
 
         private bool HasNoTarget() => target == null;
+        private int Level() => lives + (title == null ? 0 : 1);
         private void Recalculate() { recalculateCount++; }
         [Button(""Reset all"")] private void ResetAll() { lives = 3; }
         [Button] public static void Ping() { }
     }
+
+    public enum Mode { Slow, Fast }
+
+    [System.Serializable]
+    public class Stats { public int armor; }
 
     public class Enemy : MonoBehaviour
     {
@@ -97,6 +107,57 @@ namespace Game
             Assert.That(enemy, Does.Not.Contain("case \"hidden\""), "private member of a non-partial type");
             Assert.That(enemy, Does.Contain("case \"Taunt\": ((global::Game.Enemy)target).Taunt(); return true;"));
             Assert.That(enemy, Does.Not.Contain("case \"Secret\""));
+        }
+
+        [Test]
+        public void Generate_ExpressionMembers_GetTypedReaders()
+        {
+            var result = InspectorGeneratorHarness.Run(InspectorGeneratorHarness.CompileUser("Game.Runtime", GameSource), out _);
+            var player = InspectorGeneratorHarness.Source(result, "Game_Player.NexylInspector.g.cs");
+
+            Assert.That(player, Does.Contain("[global::Nexyl.Inspector.NexylGeneratedLayout(typeof(global::Game.Player), 2)]"));
+            Assert.That(player, Does.Contain("case \"lives\": value = (double)(((global::Game.Player)target).lives); return true;"));
+            Assert.That(player, Does.Contain("case \"Level\": value = (double)(((global::Game.Player)target).Level()); return true;"));
+            Assert.That(player, Does.Contain("case \"mode\": value = (long)(((global::Game.Player)target).mode); return true;"));
+            Assert.That(player, Does.Contain("case \"title\": value = (((global::Game.Player)target).title); return true;"));
+            Assert.That(player, Does.Contain("case \"target\": value = (((global::Game.Player)target).target) != null; return true;"));
+            Assert.That(player, Does.Contain("case \"stats\": value = (((global::Game.Player)target).stats) != null; return true;"));
+            Assert.That(player, Does.Not.Contain("case \"Mode\""), "an enum type name is not a member");
+            Assert.That(player, Does.Not.Contain("case \"armor\""), "only first-level members get readers");
+        }
+
+        [Test]
+        public void GeneratedReaders_ReadExpressionMembers()
+        {
+            InspectorGeneratorHarness.Run(InspectorGeneratorHarness.CompileUser("Game.Runtime", GameSource), out var output);
+            var assembly = InspectorGeneratorHarness.Load(output, out var context);
+            try
+            {
+                var playerType = assembly.GetType("Game.Player", true)!;
+                var layout = playerType.GetNestedType("__NexylInspectorLayout", BindingFlags.NonPublic)!;
+                var player = Activator.CreateInstance(playerType)!;
+                playerType.GetField("lives")!.SetValue(player, 4);
+                playerType.GetField("mode")!.SetValue(player, Enum.ToObject(assembly.GetType("Game.Mode", true)!, 1));
+                playerType.GetField("title", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, "Hero");
+
+                var number = new object?[] { player, "Level", 0d };
+                Assert.That(layout.GetMethod("TryGetNumber")!.Invoke(null, number), Is.True);
+                Assert.That(number[2], Is.EqualTo(5d));
+                var enumValue = new object?[] { player, "mode", 0L };
+                Assert.That(layout.GetMethod("TryGetEnum")!.Invoke(null, enumValue), Is.True);
+                Assert.That(enumValue[2], Is.EqualTo(1L));
+                var text = new object?[] { player, "title", null };
+                Assert.That(layout.GetMethod("TryGetString")!.Invoke(null, text), Is.True);
+                Assert.That(text[2], Is.EqualTo("Hero"));
+                var obj = new object?[] { player, "stats", true };
+                Assert.That(layout.GetMethod("TryGetObject")!.Invoke(null, obj), Is.True);
+                Assert.That(obj[2], Is.False);
+                Assert.That(layout.GetMethod("TryGetNumber")!.Invoke(null, new object?[] { player, "missing", 0d }), Is.False);
+            }
+            finally
+            {
+                context.Unload();
+            }
         }
 
         [Test]

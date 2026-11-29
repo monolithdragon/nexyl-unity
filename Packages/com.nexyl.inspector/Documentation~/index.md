@@ -26,7 +26,24 @@ All attributes are in the `Nexyl.Inspector` namespace and are editor-only (`[Con
 | `[BoxGroup("Path", showLabel)]` | field or button | Box with an optional title |
 | `[HorizontalGroup("Path", width)]` | field or button | Side by side; `width` 0 shares the row, 0..1 is a fraction, above 1 is pixels |
 
-A condition `member` is the name of a bool field, property or parameterless method of the same object (private is fine). Use `nameof(...)` to keep it refactoring-safe. Expressions (`"@..."`) are not supported yet.
+A condition `member` is the name of a bool field, property or parameterless method of the same object (private is fine). Use `nameof(...)` to keep it refactoring-safe. A condition can also be an expression that starts with `@` (see below).
+
+## Expressions
+
+`[ShowIf("@_health > 0 && _mode == Mode.Fast")]` - every condition (`ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `InfoBox.VisibleIf`) accepts an expression.
+
+| Part | Examples |
+|---|---|
+| Members of the same object: fields, properties, parameterless methods (private is fine; a method is named without `()`) | `_health`, `IsReady`, `Level` |
+| Fields of nested serializable classes or structs | `_stats.armor` |
+| Literals | `true`, `false`, `null`, `42`, `-1.5`, `1e3`, `'text'`, `"text"` |
+| Enum values, named with their enum type | `Mode.Fast`, `Enemy.Mode.Fast` |
+| Logic | `!`, `&&`, `||`, parentheses |
+| Comparisons | `==`, `!=` on bools, numbers, enums, strings; `<`, `<=`, `>`, `>=` on numbers; objects only with `== null` / `!= null` (Unity's null check: a destroyed object is null) |
+
+What expressions cannot do, on purpose: no method calls with arguments, no assignments, no arithmetic, no indexers, no type names except enum values, no members of Unity objects (`_target.name`). Expressions are limited to 256 characters, 64 parts and 16 levels of nesting. They are compiled once per type and evaluated without allocations and without reflection on the hot path.
+
+With several objects selected, an expression is true only when it is true on every object. An invalid expression hides and disables nothing; it is reported once per type (NXL2008, NXL2009) with the column of the problem. When a value cannot be read (for example a null class in the middle of `_stats.armor`), the condition is ignored for that refresh.
 
 Group paths nest with `/`: `[BoxGroup("Movement")]` and `[HorizontalGroup("Movement/Speed")]` put a row inside the box. A group appears where its first member is. Buttons come after the fields unless they are in a group.
 
@@ -84,11 +101,13 @@ Your own `CustomEditor` for a type always wins.
 |---|---|---|
 | <a id="nxl2001"></a>NXL2001 | Error | A drawer failed; the member is drawn by Unity instead. Fix or remove the drawer |
 | <a id="nxl2002"></a>NXL2002 | Warning | A condition names a member that is not a bool field, property or parameterless method. Fix the name or the member type |
-| <a id="nxl2003"></a>NXL2003 | Warning | A condition uses an expression (`"@..."`). Use a member name |
+| <a id="nxl2003"></a>NXL2003 | - | No longer reported (0.1 only: expressions were not supported) |
 | <a id="nxl2004"></a>NXL2004 | Warning | The same group path is declared with two group kinds. Use one group attribute per path |
 | <a id="nxl2005"></a>NXL2005 | Warning | A Nexyl attribute is on a field Unity does not serialize. Make it public or add `[SerializeField]` |
 | <a id="nxl2006"></a>NXL2006 | Error | A button, change callback or condition method threw. Fix the method |
 | <a id="nxl2007"></a>NXL2007 | Warning | `[Button]` or `[OnValueChanged]` names a method that does not exist or has parameters |
+| <a id="nxl2008"></a>NXL2008 | Warning | An expression has a syntax error or exceeds a limit. The message names the column; fix the expression |
+| <a id="nxl2009"></a>NXL2009 | Warning | An expression names an unknown member or compares incompatible types. Fix the member name or the comparison |
 | <a id="nxl2101"></a>NXL2101 | Error | `nexyl.inspector.describe`: no such MonoBehaviour or ScriptableObject type. Pass the full type name |
 
 Configuration warnings are reported once per type and editor session.
@@ -96,4 +115,4 @@ Configuration warnings are reported once per type and editor session.
 ## Limitations (0.1)
 
 - Members of nested serializable classes are drawn by Unity; on them only `ReadOnly`, `Required` and `InfoBox` without `VisibleIf` apply.
-- No expressions, no properties or non-serialized members as editable members, no public drawer API yet.
+- No properties or non-serialized members as editable members, no public drawer API yet.

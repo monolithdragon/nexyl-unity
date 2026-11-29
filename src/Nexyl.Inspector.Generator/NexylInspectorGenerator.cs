@@ -17,7 +17,8 @@ namespace Nexyl.Inspector.Generator
     /// <list type="bullet">
     /// <item>a per-type <c>[CustomEditor(typeof(T))]</c> editor that asks <c>NexylEditorHook</c> for its UI (level 1);</item>
     /// <item>a layout class (format <see cref="FormatVersion"/>): rows describing the attributed members, and switch-based
-    /// accessors for bool conditions and parameterless methods, without reflection.</item>
+    /// accessors for bool conditions and parameterless methods, and (format 2) typed readers for the first-level
+    /// members of "@..." expressions (D-062 7.), without reflection.</item>
     /// </list>
     /// </summary>
     /// <remarks>
@@ -30,7 +31,7 @@ namespace Nexyl.Inspector.Generator
     [Generator(LanguageNames.CSharp)]
     public sealed class NexylInspectorGenerator : IIncrementalGenerator
     {
-        internal const int FormatVersion = 1;
+        internal const int FormatVersion = 2;
         internal const string RuntimeAssemblyName = "Nexyl.Inspector";
         internal const string AttributeNamespace = "Nexyl.Inspector";
         internal const string PropertyAttributeBase = "Nexyl.Inspector.NexylPropertyAttribute";
@@ -215,6 +216,11 @@ namespace Nexyl.Inspector.Generator
 
             sb.Append(i3).Append("value = false;\n").Append(i3).Append("return false;\n").Append(i2).Append("}\n\n");
 
+            RenderReader(sb, i2, "TryGetNumber", "double", "0d", model.Numbers);
+            RenderReader(sb, i2, "TryGetEnum", "long", "0L", model.Enums);
+            RenderReader(sb, i2, "TryGetString", "string", "null", model.Strings);
+            RenderReader(sb, i2, "TryGetObject", "bool", "false", model.Objects);
+
             sb.Append(i2).Append("public static bool TryInvoke(object target, string method)\n").Append(i2).Append("{\n");
             if (model.Invokers.Count > 0)
             {
@@ -229,6 +235,26 @@ namespace Nexyl.Inspector.Generator
 
             sb.Append(i3).Append("return false;\n").Append(i2).Append("}\n");
             sb.Append(indent).Append("}\n");
+        }
+
+        private static void RenderReader(StringBuilder sb, string indent, string name, string valueType, string defaultValue, List<KeyValuePair<string, string>> cases)
+        {
+            var i3 = indent + "    ";
+            var i4 = i3 + "    ";
+            sb.Append(indent).Append("public static bool ").Append(name).Append("(object target, string member, out ").Append(valueType).Append(" value)\n")
+                .Append(indent).Append("{\n");
+            if (cases.Count > 0)
+            {
+                sb.Append(i3).Append("switch (member)\n").Append(i3).Append("{\n");
+                foreach (var c in cases)
+                {
+                    sb.Append(i4).Append("case ").Append(SymbolDisplay.FormatLiteral(c.Key, true)).Append(": value = ").Append(c.Value).Append("; return true;\n");
+                }
+
+                sb.Append(i3).Append("}\n");
+            }
+
+            sb.Append(i3).Append("value = ").Append(defaultValue).Append(";\n").Append(i3).Append("return false;\n").Append(indent).Append("}\n\n");
         }
 
         /// <summary>Everything the generator emits for one inspected type.</summary>
@@ -258,6 +284,14 @@ namespace Nexyl.Inspector.Generator
 
             public List<KeyValuePair<string, string>> Invokers { get; } = new List<KeyValuePair<string, string>>();
 
+            public List<KeyValuePair<string, string>> Numbers { get; } = new List<KeyValuePair<string, string>>();
+
+            public List<KeyValuePair<string, string>> Enums { get; } = new List<KeyValuePair<string, string>>();
+
+            public List<KeyValuePair<string, string>> Strings { get; } = new List<KeyValuePair<string, string>>();
+
+            public List<KeyValuePair<string, string>> Objects { get; } = new List<KeyValuePair<string, string>>();
+
             public static TypeModel? TryCreate(Compilation compilation, INamedTypeSymbol type)
             {
                 if (type.IsAbstract || type.IsGenericType || type.IsStatic || !IsInspectable(type) || !IsReachable(type))
@@ -274,6 +308,7 @@ namespace Nexyl.Inspector.Generator
                 var model = new TypeModel(type) { NestLayout = AllPartial(type) };
                 var conditionNames = new List<string>();
                 var invokeNames = new List<string>();
+                var expressionNames = new List<string>();
                 foreach (var declaring in hierarchy)
                 {
                     // Fields first, then methods, each in declaration order: the editor's reflection reader produces the
@@ -298,7 +333,7 @@ namespace Nexyl.Inspector.Generator
                         {
                             var row = AttributeRow(member.Name, attribute);
                             model.Rows.Add(row);
-                            CollectReferences(row, conditionNames, invokeNames);
+                            CollectReferences(row, conditionNames, invokeNames, expressionNames);
                         }
 
                         if (member is IMethodSymbol && attributes.Any(a => a.AttributeClass!.ToDisplayString() == ButtonAttribute))
@@ -321,6 +356,11 @@ namespace Nexyl.Inspector.Generator
                     {
                         model.Conditions.Add(new KeyValuePair<string, string>(name, access));
                     }
+                }
+
+                foreach (var name in expressionNames)
+                {
+                    AddExpressionReader(model, compilation, type, name, within);
                 }
 
                 foreach (var name in invokeNames)
@@ -474,9 +514,14 @@ namespace Nexyl.Inspector.Generator
                 }
             }
 
-            private static void CollectReferences(string?[] row, List<string> conditions, List<string> invokes)
+            private static void CollectReferences(string?[] row, List<string> conditions, List<string> invokes, List<string> expressions)
             {
                 var kind = row[2];
+                for (var i = 3; i < row.Length; i++)
+                {
+                    CollectExpressionNames(row[i], expressions);
+                }
+
                 if (Array.IndexOf(ConditionKinds, kind) >= 0 && IsMemberName(row[3]))
                 {
                     AddUnique(conditions, row[3]!);
@@ -489,6 +534,114 @@ namespace Nexyl.Inspector.Generator
                 {
                     AddUnique(invokes, row[3]!);
                 }
+            }
+
+            // The first identifier of every member path in a "@..." text ("a" in "a.b"); the editor resolves the rest.
+            // Only a hint: the editor's own parser decides what is valid (D-062 7.).
+            private static void CollectExpressionNames(string? text, List<string> names)
+            {
+                if (text == null || text.Length < 2 || text[0] != '@')
+                {
+                    return;
+                }
+
+                var previous = default(SyntaxToken);
+                foreach (var token in SyntaxFactory.ParseTokens(text.Substring(1)))
+                {
+                    if (token.IsKind(SyntaxKind.IdentifierToken) && !previous.IsKind(SyntaxKind.DotToken))
+                    {
+                        AddUnique(names, token.ValueText);
+                    }
+
+                    previous = token;
+                }
+            }
+
+            private static void AddExpressionReader(TypeModel model, Compilation compilation, INamedTypeSymbol type, string name, ISymbol within)
+            {
+                var access = ValueAccess(compilation, type, name, within, out var valueType);
+                if (access == null || valueType == null || valueType.TypeKind == TypeKind.TypeParameter)
+                {
+                    return;
+                }
+
+                if (valueType.SpecialType == SpecialType.System_Boolean)
+                {
+                    if (!model.Conditions.Any(c => c.Key == name))
+                    {
+                        model.Conditions.Add(new KeyValuePair<string, string>(name, access));
+                    }
+                }
+                else if (valueType.TypeKind == TypeKind.Enum)
+                {
+                    model.Enums.Add(new KeyValuePair<string, string>(name, "(long)" + access));
+                }
+                else if (IsNumber(valueType.SpecialType))
+                {
+                    model.Numbers.Add(new KeyValuePair<string, string>(name, "(double)" + access));
+                }
+                else if (valueType.SpecialType == SpecialType.System_String)
+                {
+                    model.Strings.Add(new KeyValuePair<string, string>(name, access));
+                }
+                else if (valueType.IsReferenceType)
+                {
+                    // The declared type's own == operator: Unity's null check for Unity objects.
+                    model.Objects.Add(new KeyValuePair<string, string>(name, access + " != null"));
+                }
+            }
+
+            private static bool IsNumber(SpecialType type)
+            {
+                switch (type)
+                {
+                    case SpecialType.System_SByte:
+                    case SpecialType.System_Byte:
+                    case SpecialType.System_Int16:
+                    case SpecialType.System_UInt16:
+                    case SpecialType.System_Int32:
+                    case SpecialType.System_UInt32:
+                    case SpecialType.System_Int64:
+                    case SpecialType.System_UInt64:
+                    case SpecialType.System_Single:
+                    case SpecialType.System_Double:
+                    case SpecialType.System_Decimal:
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+
+            private static string? ValueAccess(Compilation compilation, INamedTypeSymbol type, string name, ISymbol within, out ITypeSymbol? valueType)
+            {
+                valueType = null;
+                for (var t = type; t != null && !IsUnityBase(t); t = t.BaseType)
+                {
+                    foreach (var member in t.GetMembers(name))
+                    {
+                        if (!compilation.IsSymbolAccessibleWithin(member, within, member.IsStatic ? null : type))
+                        {
+                            continue;
+                        }
+
+                        var receiver = member.IsStatic ? TypeRefOf(t) : "((" + TypeRefOf(type) + ")target)";
+                        switch (member)
+                        {
+                            case IFieldSymbol f:
+                                valueType = f.Type;
+                                return "(" + receiver + "." + name + ")";
+                            case IPropertySymbol p when p.GetMethod != null && p.Parameters.Length == 0
+                                                       && compilation.IsSymbolAccessibleWithin(p.GetMethod, within, p.IsStatic ? null : type):
+                                valueType = p.Type;
+                                return "(" + receiver + "." + name + ")";
+                            case IMethodSymbol m when !m.ReturnsVoid && m.Parameters.Length == 0 && !m.IsGenericMethod && m.MethodKind == MethodKind.Ordinary:
+                                valueType = m.ReturnType;
+                                return "(" + receiver + "." + name + "())";
+                        }
+                    }
+                }
+
+                return null;
             }
 
             private static bool IsMemberName(string? text)

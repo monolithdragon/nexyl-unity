@@ -3,7 +3,8 @@ using System.Collections.Generic;
 namespace Nexyl.Inspector.Editor.Layout
 {
     /// <summary>
-    /// The Nexyl attributes of one inspected type, parsed from layout rows (format 1). Generated and reflected layouts
+    /// The Nexyl attributes of one inspected type, parsed from layout rows (formats 1 and 2 share the rows; format 2
+    /// adds typed expression readers to the generated class, D-062 7.). Generated and reflected layouts
     /// produce the same rows, so one parser serves both (D-058 2.):
     /// <list type="bullet">
     /// <item><c>["field", name]</c> or <c>["method", name]</c> opens a member;</item>
@@ -13,7 +14,11 @@ namespace Nexyl.Inspector.Editor.Layout
     /// </summary>
     internal sealed class TypeLayout
     {
-        public const int FormatVersion = 1;
+        /// <summary>The newest generated layout format this editor reads.</summary>
+        public const int FormatVersion = 2;
+
+        /// <summary>The oldest generated layout format this editor still reads.</summary>
+        public const int MinFormatVersion = 1;
 
         private readonly List<MemberSpec> _members = new List<MemberSpec>();
         private readonly Dictionary<string, MemberSpec> _byName = new Dictionary<string, MemberSpec>();

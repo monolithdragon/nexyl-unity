@@ -211,16 +211,19 @@ Tokenek: `{{PROJECT_NAME}}`, `{{PROJECT_NAMESPACE}}` (csak tokencsere, kódfutta
 | `inputHash` | Stabil hash a bemenetekről |
 | `createdUtc` | – |
 
-### 3.11 Inspector-elrendezés (generált sorformátum, format 1, `D-058`)
+### 3.11 Inspector-elrendezés (generált sorformátum, format 2, `D-058`, `D-062`)
 A `Nexyl.Inspector.Generator` minden Nexyl-attribútumos, nem generikus, nem absztrakt `MonoBehaviour`- és `ScriptableObject`-típushoz `#if UNITY_EDITOR` mögött ezt generálja:
 - `Nexyl.Generated.<Típus>_NexylEditor`: `[CustomEditor(typeof(T))]`, amely a `NexylEditorHook.CreateInspector`-t hívja;
-- egy layout-osztályt `[NexylGeneratedLayout(typeof(T), 1)]` jelöléssel. `partial` típusnál beágyazva (`T.__NexylInspectorLayout`), különben `Nexyl.Generated.<Típus>_NexylLayout`. Statikus mezője nincs, csak három metódusa:
+- egy layout-osztályt `[NexylGeneratedLayout(typeof(T), 2)]` jelöléssel. `partial` típusnál beágyazva (`T.__NexylInspectorLayout`), különben `Nexyl.Generated.<Típus>_NexylLayout`. Statikus mezője nincs, csak metódusai vannak:
 
-| Metódus | Tartalom |
-|---|---|
-| `string[][] GetRows()` | Sorok, deklaráló típusonként az ősosztálytól: előbb a mezők, utána a metódusok |
-| `bool TryGetBool(object target, string member, out bool value)` | A hivatkozott bool feltételek, switch-csel |
-| `bool TryInvoke(object target, string method)` | A `[Button]`- és `[OnValueChanged]`-metódusok |
+| Metódus | Tartalom | Formátum |
+|---|---|---|
+| `string[][] GetRows()` | Sorok, deklaráló típusonként az ősosztálytól: előbb a mezők, utána a metódusok | 1 |
+| `bool TryGetBool(object target, string member, out bool value)` | A hivatkozott bool feltételek és a kifejezések bool tagjai, switch-csel | 1 |
+| `bool TryInvoke(object target, string method)` | A `[Button]`- és `[OnValueChanged]`-metódusok | 1 |
+| `bool TryGetNumber(…, out double value)`, `TryGetEnum(…, out long value)`, `TryGetString(…, out string value)`, `TryGetObject(…, out bool value)` | A `"@..."` kifejezések első szintű tagjai típus szerint (az objektumnál: nem null-e, a deklarált típus `!=` operátorával, így a Unity null-ellenőrzésével). A többszintű útvonalat (`a.b`) az editor lefordított delegáltja olvassa | 2 |
+
+Az editor az 1. és a 2. formátumot is olvassa (`TypeLayout.MinFormatVersion` … `FormatVersion`); a 2. formátum metódusai opcionálisak.
 
 | Sor | Mezők |
 |---|---|

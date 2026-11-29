@@ -80,6 +80,7 @@ Windowson: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/<szkript>.
 | Mit | Parancs (a `tools/` szkriptek a fenti előtaggal) | Állapot |
 |---|---|---|
 | dotnet build és tesztek (L1, L2) | `dotnet test src/Nexyl.sln` | ✅ P02 |
+| L1-sorlefedettség kapuja (alap: a kifejezés-parser ≥ 90%, `D-062`) | `tools/verify-coverage.ps1` (`-Include <névtér-előtag>`, `-Minimum <százalék>`; JSON: `artifacts/coverage/summary.json`) | ✅ P07 |
 | Generátor build (mindkét generátor) | `tools/build-generators.ps1` (`-Verify`: csak összehasonlítja a commitolt DLL-ekkel) | ✅ P02, P06 |
 | Unity EditMode/PlayMode tesztek | `tools/run-unity-tests.ps1 -Project Sandbox/UnityLatest -Platform All` | ✅ P02 |
 | Teljesítmény-referencia és L7 (az inspector-mérés grafikus eszközt kér: `-Graphics`, K-22) | `tools/run-unity-tests.ps1 -Platform EditMode -Category Performance -Graphics -ArtifactsDir artifacts/perf` | ✅ P02, P06 |

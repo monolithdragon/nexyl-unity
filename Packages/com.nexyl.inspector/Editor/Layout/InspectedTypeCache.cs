@@ -45,7 +45,7 @@ namespace Nexyl.Inspector.Editor.Layout
             return inspected;
         }
 
-        /// <summary>Generated layout classes by inspected type (format 1 only).</summary>
+        /// <summary>Generated layout classes by inspected type (formats <see cref="TypeLayout.MinFormatVersion"/> to <see cref="TypeLayout.FormatVersion"/>).</summary>
         public static IReadOnlyDictionary<Type, Type> GeneratedLayoutClasses()
         {
             if (_generated != null)
@@ -58,7 +58,8 @@ namespace Nexyl.Inspector.Editor.Layout
             {
                 var attributes = layoutClass.GetCustomAttributes(typeof(NexylGeneratedLayoutAttribute), false);
                 if (attributes.Length == 1 && attributes[0] is NexylGeneratedLayoutAttribute marker
-                    && marker.FormatVersion == TypeLayout.FormatVersion && !map.ContainsKey(marker.Target))
+                    && marker.FormatVersion >= TypeLayout.MinFormatVersion && marker.FormatVersion <= TypeLayout.FormatVersion
+                    && !map.ContainsKey(marker.Target))
                 {
                     map.Add(marker.Target, layoutClass);
                 }

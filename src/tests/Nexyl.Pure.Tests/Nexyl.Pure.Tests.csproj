@@ -14,6 +14,8 @@
     <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
     <!-- Source scans that need preprocessor-aware parsing (StaticsCleanupAttributeScanTests). -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.1" />
+    <!-- Line coverage for the expression parser (D-062 8., tools/verify-coverage.ps1); MIT, test project only. -->
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Nexyl.Pure/Nexyl.Pure.csproj" />

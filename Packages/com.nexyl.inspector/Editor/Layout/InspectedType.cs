@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Nexyl.Core.Logging;
 using Nexyl.Inspector.Editor.Diagnostics;
+using Nexyl.Inspector.Editor.Expressions;
 
 namespace Nexyl.Inspector.Editor.Layout
 {
@@ -14,6 +15,8 @@ namespace Nexyl.Inspector.Editor.Layout
     {
         private readonly HashSet<string> _reported = new HashSet<string>();
         private readonly List<LayoutIssue> _issues = new List<LayoutIssue>();
+        private readonly Dictionary<string, CompiledExpression?> _expressions = new Dictionary<string, CompiledExpression?>();
+        private readonly Dictionary<string, ExprError> _expressionErrors = new Dictionary<string, ExprError>();
 
         public InspectedType(Type type, TypeLayout layout, MemberAccessor access)
         {
@@ -33,6 +36,27 @@ namespace Nexyl.Inspector.Editor.Layout
         public bool HasNexylAttributes => Layout.Members.Count > 0;
 
         public IReadOnlyList<LayoutIssue> Issues => _issues;
+
+        /// <summary>
+        /// The compiled expression for a "@..." text, compiled once per type (D-062); null when it is invalid (the error
+        /// is reported as NXL2008/NXL2009 by the reference check). The lookup does not allocate.
+        /// </summary>
+        public CompiledExpression? Expression(string text)
+        {
+            if (_expressions.TryGetValue(text, out var cached))
+            {
+                return cached;
+            }
+
+            var compiled = ExprBinder.Compile(text, Access, out var error);
+            _expressions.Add(text, compiled);
+            if (error != null)
+            {
+                _expressionErrors.Add(text, error);
+            }
+
+            return compiled;
+        }
 
         /// <summary>Records and logs an issue once (by message).</summary>
         public void Report(LayoutIssue issue)
@@ -65,9 +89,17 @@ namespace Nexyl.Inspector.Editor.Layout
                     var where = "[" + spec.KindName + "] on '" + typeName + "." + member.Name + "'";
                     switch (ConditionText.Classify(reference))
                     {
+                        case ConditionText.Kind.Expression when spec.Kind == AttributeKind.OnValueChanged:
+                            Report(new LayoutIssue(InspectorDiagnosticCodes.MethodNotFound,
+                                where + " names the expression '" + reference + "'; it needs the name of a parameterless method."));
+                            break;
                         case ConditionText.Kind.Expression:
-                            Report(new LayoutIssue(InspectorDiagnosticCodes.ExpressionNotSupported,
-                                where + " uses the expression '" + reference + "'. Expressions are not supported yet; use the name of a bool field, property or parameterless method."));
+                            if (Expression(reference!) == null && _expressionErrors.TryGetValue(reference!, out var error))
+                            {
+                                Report(new LayoutIssue(error.IsSyntax ? InspectorDiagnosticCodes.ExpressionSyntax : InspectorDiagnosticCodes.ExpressionBinding,
+                                    where + " has an invalid expression: " + error.Message + " Fix the expression."));
+                            }
+
                             break;
                         case ConditionText.Kind.Member:
                             if (spec.Kind == AttributeKind.OnValueChanged)

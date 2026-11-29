@@ -9,7 +9,7 @@ namespace Nexyl.Inspector.Editor.Diagnostics
         /// <summary>A condition member does not exist or is not a bool field, property or parameterless method (Warning).</summary>
         public const string ConditionNotFound = "NXL2002";
 
-        /// <summary>An expression ("@...") was used; expressions come with P07 (Warning).</summary>
+        /// <summary>Superseded (D-062): expressions are supported since 0.2.0; the code is reserved and no longer emitted.</summary>
         public const string ExpressionNotSupported = "NXL2003";
 
         /// <summary>Two attributes declare the same group path with different group kinds; the first wins (Warning).</summary>
@@ -23,5 +23,11 @@ namespace Nexyl.Inspector.Editor.Diagnostics
 
         /// <summary>A method named by Button or OnValueChanged does not exist or has parameters (Warning).</summary>
         public const string MethodNotFound = "NXL2007";
+
+        /// <summary>An expression ("@...") has a syntax error or exceeds a limit (Warning, D-062 6.).</summary>
+        public const string ExpressionSyntax = "NXL2008";
+
+        /// <summary>An expression names an unknown member or compares incompatible types (Warning, D-062 6.).</summary>
+        public const string ExpressionBinding = "NXL2009";
     }
 }
