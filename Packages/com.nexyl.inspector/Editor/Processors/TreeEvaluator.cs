@@ -36,46 +36,53 @@ namespace Nexyl.Inspector.Editor.Processors
                 var nodes = _tree.Nodes;
                 for (var i = 0; i < nodes.Count; i++)
                 {
-                    var node = nodes[i];
-                    var state = node.State;
-                    state.Reset();
-                    if (node is PropertyNode property && property.IsScriptField)
-                    {
-                        state.Enabled = false;
-                    }
-
-                    var attributes = node.Attributes;
-                    for (var a = 0; a < attributes.Count; a++)
-                    {
-                        var attribute = attributes[a];
-                        var processors = ProcessorRegistry.For(attribute.Kind);
-                        for (var p = 0; p < processors.Length; p++)
-                        {
-                            try
-                            {
-                                processors[p].Process(node, attribute, _context);
-                            }
-                            catch (Exception e)
-                            {
-                                ReportOnce(node, attribute.KindName, e);
-                            }
-                        }
-                    }
-
-                    state.Commit();
+                    Evaluate(nodes[i], _context, _reported);
                 }
             }
         }
 
-        private void ReportOnce(InspectorNode node, string kind, Exception e)
+        /// <summary>
+        /// Evaluates one node; also used by the field-level drawer (D-058 4.) for a node outside a tree.
+        /// <paramref name="reported"/> deduplicates the error log of a throwing processor or condition.
+        /// </summary>
+        internal static void Evaluate(InspectorNode node, ProcessorContext context, HashSet<string> reported)
         {
-            var key = node.Name + "|" + kind;
-            if (!_reported.Add(key))
+            var state = node.State;
+            state.Reset();
+            if (node is PropertyNode property && property.IsScriptField)
+            {
+                state.Enabled = false;
+            }
+
+            var attributes = node.Attributes;
+            for (var a = 0; a < attributes.Count; a++)
+            {
+                var attribute = attributes[a];
+                var processors = ProcessorRegistry.For(attribute.Kind);
+                for (var p = 0; p < processors.Length; p++)
+                {
+                    try
+                    {
+                        processors[p].Process(node, attribute, context);
+                    }
+                    catch (Exception e)
+                    {
+                        ReportOnce(node, attribute.KindName, e, context, reported);
+                    }
+                }
+            }
+
+            state.Commit();
+        }
+
+        private static void ReportOnce(InspectorNode node, string kind, Exception e, ProcessorContext context, HashSet<string> reported)
+        {
+            if (!reported.Add(node.Name + "|" + kind))
             {
                 return;
             }
 
-            NexylLog.Error(InspectorLog.Category, e, InspectorDiagnosticCodes.MethodCallFailed + " [" + kind + "] on '" + _tree.Type.Layout.TypeName + "." + node.Name +
+            NexylLog.Error(InspectorLog.Category, e, InspectorDiagnosticCodes.MethodCallFailed + " [" + kind + "] on '" + context.Type.Layout.TypeName + "." + node.Name +
                 "' threw " + e.GetType().Name + ": " + e.Message + " Fix the condition member so that it does not throw.");
         }
     }

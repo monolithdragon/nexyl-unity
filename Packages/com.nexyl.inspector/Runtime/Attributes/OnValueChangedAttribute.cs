@@ -4,8 +4,10 @@ using System.Diagnostics;
 namespace Nexyl.Inspector
 {
     /// <summary>
-    /// Calls a parameterless method on every inspected object after the field was changed in the Nexyl inspector
-    /// (also after Undo and Redo of that change). The call is recorded for Undo.
+    /// Calls a parameterless method on every inspected object (a static method once) after the user changed the
+    /// field in the Nexyl inspector. The call is merged into the Undo step of the change, so one Undo reverts both.
+    /// It is not called for Undo and Redo themselves (that would break the Redo chain); keep data that must follow
+    /// Undo in serialized fields, or derive it in OnValidate.
     /// </summary>
     [Conditional("UNITY_EDITOR")]
     [AttributeUsage(AttributeTargets.Field, AllowMultiple = true, Inherited = true)]

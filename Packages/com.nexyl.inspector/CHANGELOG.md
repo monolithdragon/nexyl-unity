@@ -4,3 +4,12 @@ All notable changes to this package are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this package uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+- Wave 1 attributes (`Nexyl.Inspector`, editor-only): `ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `ReadOnly`, `Required`, `InfoBox`, `OnValueChanged`, `Button`, `FoldoutGroup`, `BoxGroup`, `HorizontalGroup`; base classes `NexylPropertyAttribute`, `ConditionAttribute`, `PropertyGroupAttribute`; `InfoMessageType`.
+- Property tree for one or more objects on Unity serialization; every write goes through `SerializedProperty` (Undo, prefab overrides, multi-object editing). Buttons and change callbacks record Undo and prefab instance modifications.
+- Prioritized drawer chain with drawer isolation: a failing drawer falls back to Unity's `PropertyField` and is reported once (NXL2001).
+- `Nexyl.Inspector.Generator` (Roslyn source generator, editor-only output): a per-type `CustomEditor` and a reflection-free layout for every attributed type. A fallback editor and a field-level property drawer cover the other cases.
+- Commands `nexyl.inspector.describe` and `nexyl.inspector.set_enabled`; menu **Tools > Nexyl > Inspector > Enable Nexyl Inspector**.
+- Diagnostics NXL2001-NXL2007, NXL2101.
+- Infrastructure for generated code (do not use directly): `NexylGeneratedLayoutAttribute`, `NexylEditorHook`.

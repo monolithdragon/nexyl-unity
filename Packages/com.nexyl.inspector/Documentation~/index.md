@@ -1,6 +1,99 @@
 # Nexyl Inspector
 
+Attribute-driven inspector on Unity serialization. Add attributes to the fields and methods of a `MonoBehaviour` or `ScriptableObject`; nothing else is needed.
+
 ## Requirements
 
 - Unity 6.6 (6000.6) or newer, `com.nexyl.core`.
 - UI Toolkit. No third-party dependencies, no network access.
+
+## Attributes
+
+All attributes are in the `Nexyl.Inspector` namespace and are editor-only (`[Conditional("UNITY_EDITOR")]`): they are not in your player build.
+
+| Attribute | Target | Effect |
+|---|---|---|
+| `[ShowIf("member")]` | field | Shown only while `member` is true on every selected object |
+| `[HideIf("member")]` | field | Hidden while `member` is true on every selected object |
+| `[EnableIf("member")]` | field | Editable only while `member` is true on every selected object |
+| `[DisableIf("member")]` | field | Read-only while `member` is true on every selected object |
+| `[ReadOnly]` | field | Shown, never editable |
+| `[Required("message")]` | object reference field | Error box while the reference is empty on any selected object (default message: "&lt;Field&gt; is required.") |
+| `[InfoBox("text", InfoMessageType.Warning, VisibleIf = "member")]` | field (repeatable) | Message box above the field, optionally only while `member` is true |
+| `[OnValueChanged("Method")]` | field (repeatable) | Calls the parameterless method on every selected object after you change the field in the inspector |
+| `[Button("Label")]` | parameterless method | Button that calls the method on every selected object (a static method once) |
+| `[FoldoutGroup("Path", expanded)]` | field or button | Foldout; its open state is stored per user |
+| `[BoxGroup("Path", showLabel)]` | field or button | Box with an optional title |
+| `[HorizontalGroup("Path", width)]` | field or button | Side by side; `width` 0 shares the row, 0..1 is a fraction, above 1 is pixels |
+
+A condition `member` is the name of a bool field, property or parameterless method of the same object (private is fine). Use `nameof(...)` to keep it refactoring-safe. Expressions (`"@..."`) are not supported yet.
+
+Group paths nest with `/`: `[BoxGroup("Movement")]` and `[HorizontalGroup("Movement/Speed")]` put a row inside the box. A group appears where its first member is. Buttons come after the fields unless they are in a group.
+
+```csharp
+using Nexyl.Inspector;
+using UnityEngine;
+
+public partial class Enemy : MonoBehaviour
+{
+    [SerializeField] private bool _isBoss;
+    [ShowIf(nameof(_isBoss)), BoxGroup("Boss")] [SerializeField] private float _rageThreshold = 0.5f;
+    [Required] [SerializeField] private GameObject _prefab;
+    [OnValueChanged(nameof(Recalculate))] [SerializeField] private int _level = 1;
+    [SerializeField, ReadOnly] private int _health;
+
+    private void Recalculate() => _health = _level * 100;
+
+    [Button("Reset health")]
+    private void ResetHealth() => _health = _level * 100;
+}
+```
+
+Unity's own attributes (`[Range]`, `[Tooltip]`, `[Header]`, `[TextArea]`, …) and your custom property drawers keep working on the same fields.
+
+## Undo, prefabs and multi-object editing
+
+- Every edit goes through Unity's `SerializedProperty`: Undo, prefab overrides (whole field) and multi-object editing behave as in Unity's default inspector.
+- `[Button]` and `[OnValueChanged]` record every selected object for Undo before the call; changes on prefab instances are recorded as overrides. An `[OnValueChanged]` call is part of the Undo step of the change. It is not called for Undo and Redo themselves; keep derived data in serialized fields or recompute it in `OnValidate`.
+- With several objects selected, a condition is true only when it is true on every object.
+
+## How the inspector is chosen
+
+1. For every type with Nexyl attributes, the Nexyl generator (shipped in the package) adds an editor-only `CustomEditor` to the type's own assembly. It is chosen even when another global inspector package is installed.
+2. A fallback editor covers attributed types the generator did not see. Types without Nexyl attributes keep Unity's default inspector.
+3. When another inspector draws the object (your own `CustomEditor`, another inspector package, an IMGUI editor), the field-level attributes (`ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `ReadOnly`, `Required`, `InfoBox`) still work. Groups, buttons and `OnValueChanged` need the Nexyl inspector.
+
+Your own `CustomEditor` for a type always wins.
+
+**Tip:** declare the type `partial`. The generator can then read private condition members and call private methods without reflection. Without `partial`, private members are read with cached reflection; it works the same, only slower.
+
+## Turning it off
+
+**Tools > Nexyl > Inspector > Enable Nexyl Inspector** turns the Nexyl inspector off or on for you (stored in `UserSettings/Nexyl/Inspector.json`, not version controlled). When it is off, every type gets Unity's default inspector; only the field-level attributes stay.
+
+## Commands
+
+| Command | Kind | Arguments |
+|---|---|---|
+| `nexyl.inspector.describe` | ReadOnly | `type` (full type name): layout source, attributed members, configuration issues |
+| `nexyl.inspector.set_enabled` | Destructive | `enabled` (default `true`); `confirm=true` to save |
+
+## Diagnostics
+
+| Code | Severity | Meaning and fix |
+|---|---|---|
+| <a id="nxl2001"></a>NXL2001 | Error | A drawer failed; the member is drawn by Unity instead. Fix or remove the drawer |
+| <a id="nxl2002"></a>NXL2002 | Warning | A condition names a member that is not a bool field, property or parameterless method. Fix the name or the member type |
+| <a id="nxl2003"></a>NXL2003 | Warning | A condition uses an expression (`"@..."`). Use a member name |
+| <a id="nxl2004"></a>NXL2004 | Warning | The same group path is declared with two group kinds. Use one group attribute per path |
+| <a id="nxl2005"></a>NXL2005 | Warning | A Nexyl attribute is on a field Unity does not serialize. Make it public or add `[SerializeField]` |
+| <a id="nxl2006"></a>NXL2006 | Error | A button, change callback or condition method threw. Fix the method |
+| <a id="nxl2007"></a>NXL2007 | Warning | `[Button]` or `[OnValueChanged]` names a method that does not exist or has parameters |
+| <a id="nxl2101"></a>NXL2101 | Error | `nexyl.inspector.describe`: no such MonoBehaviour or ScriptableObject type. Pass the full type name |
+
+Configuration warnings are reported once per type and editor session.
+
+## Limitations (0.1)
+
+- Members of nested serializable classes are drawn by Unity; on them only `ReadOnly`, `Required` and `InfoBox` without `VisibleIf` apply.
+- No expressions, no properties or non-serialized members as editable members, no public drawer API yet.
