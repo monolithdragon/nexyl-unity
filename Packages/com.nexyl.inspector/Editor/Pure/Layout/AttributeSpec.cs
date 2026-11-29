@@ -51,6 +51,12 @@ namespace Nexyl.Inspector.Editor.Layout
 
         public bool IsGroup => Kind == AttributeKind.FoldoutGroup || Kind == AttributeKind.BoxGroup || Kind == AttributeKind.HorizontalGroup;
 
+        /// <summary>
+        /// Display text computed once by the UI (for example the default Required message), so a refresh does not
+        /// build strings (NFR-04). The layout is per type, and so is this text.
+        /// </summary>
+        public string? CachedText { get; set; }
+
         public bool Arg1AsBool(bool defaultValue)
         {
             if (Arg1 == null)

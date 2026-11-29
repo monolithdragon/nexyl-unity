@@ -91,14 +91,13 @@ namespace Nexyl.Inspector.Editor.Tree
             return null;
         }
 
+        /// <summary>Releases the per-object reads of multi-edit sources; the tree stays usable (they are recreated lazily).</summary>
         public void Dispose()
         {
             for (var i = 0; i < _sources.Count; i++)
             {
                 _sources[i].Dispose();
             }
-
-            _sources.Clear();
         }
 
         private void AddChildren(InspectorNode parent, LayoutNode layout)

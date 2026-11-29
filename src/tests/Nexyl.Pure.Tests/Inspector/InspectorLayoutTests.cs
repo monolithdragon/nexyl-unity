@@ -187,3 +187,19 @@ namespace Nexyl.Pure.Tests.Inspector
         }
     }
 }
+
+namespace Nexyl.Pure.Tests.Inspector
+{
+    internal sealed class PriorityOrderTests
+    {
+        [Test]
+        public void Sort_HigherPriorityFirst_TiesByKey()
+        {
+            var items = new[] { ("b", 0), ("a", 0), ("top", 10), ("fallback", -1000) };
+
+            var sorted = Nexyl.Inspector.Editor.Drawing.PriorityOrder.Sort(items, i => i.Item2, i => i.Item1);
+
+            Assert.That(sorted.Select(i => i.Item1), Is.EqualTo(new[] { "top", "a", "b", "fallback" }));
+        }
+    }
+}

@@ -28,6 +28,9 @@ namespace Nexyl.Inspector.Editor.Layout
 
         public bool HasMethod(string name) => ResolveMethod(name) != null;
 
+        /// <summary>True when the parameterless method is static (it is then called once, not per object).</summary>
+        public bool IsStaticMethod(string name) => ResolveMethod(name)?.IsStatic == true;
+
         /// <summary>Reads a bool member on <paramref name="target"/>; false when it does not exist.</summary>
         public bool TryGetBool(object target, string name, out bool value)
         {
