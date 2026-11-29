@@ -8,7 +8,7 @@ namespace Nexyl.Inspector.Editor.Layout
 {
     /// <summary>
     /// Reads the layout rows of a type with reflection (the fallback when no generated layout exists, D-058 2.).
-    /// Produces exactly the rows Nexyl.Inspector.Generator emits: base type first, per type fields then methods in
+    /// Produces exactly the rows Nexyl.Inspector.Generator emits: base type first, per type fields, properties, then methods in
     /// declaration order, attributes as <c>["attr", member, kind, arg0, arg1, arg2]</c>.
     /// </summary>
     internal static class ReflectionLayoutReader
@@ -32,6 +32,11 @@ namespace Nexyl.Inspector.Editor.Layout
                     {
                         AddMember(rows, field, "field");
                     }
+                }
+
+                foreach (var property in declaring.GetProperties(Declared))
+                {
+                    AddMember(rows, property, "property");
                 }
 
                 foreach (var method in declaring.GetMethods(Declared))
@@ -95,6 +100,8 @@ namespace Nexyl.Inspector.Editor.Layout
                     return Row(member, attribute, h.GroupPath, h.Width.ToString("R", CultureInfo.InvariantCulture), null);
                 case ButtonAttribute button:
                     return Row(member, attribute, button.Label, null, null);
+                case ShowInInspectorAttribute _:
+                    return Row(member, attribute, null, null, null);
                 default:
                     return null;
             }

@@ -36,6 +36,7 @@ namespace Nexyl.Inspector.Generator
         internal const string AttributeNamespace = "Nexyl.Inspector";
         internal const string PropertyAttributeBase = "Nexyl.Inspector.NexylPropertyAttribute";
         internal const string ButtonAttribute = "Nexyl.Inspector.ButtonAttribute";
+        internal const string ShowInInspectorAttribute = "Nexyl.Inspector.ShowInInspectorAttribute";
         internal const string GeneratedNamespace = "Nexyl.Generated";
 
         private static readonly string[] ConditionKinds = { "ShowIf", "HideIf", "EnableIf", "DisableIf" };
@@ -314,6 +315,7 @@ namespace Nexyl.Inspector.Generator
                     // Fields first, then methods, each in declaration order: the editor's reflection reader produces the
                     // same order, so generated and reflected layouts are comparable row by row.
                     var ordered = declaring.GetMembers().Where(m => m is IFieldSymbol)
+                        .Concat(declaring.GetMembers().Where(m => m is IPropertySymbol))
                         .Concat(declaring.GetMembers().Where(m => m is IMethodSymbol));
                     foreach (var member in ordered)
                     {
@@ -328,7 +330,7 @@ namespace Nexyl.Inspector.Generator
                             continue;
                         }
 
-                        model.Rows.Add(new string?[] { member is IMethodSymbol ? "method" : "field", member.Name });
+                        model.Rows.Add(new string?[] { member is IMethodSymbol ? "method" : member is IPropertySymbol ? "property" : "field", member.Name });
                         foreach (var attribute in attributes)
                         {
                             var row = AttributeRow(member.Name, attribute);
@@ -432,7 +434,7 @@ namespace Nexyl.Inspector.Generator
             private static List<AttributeData> NexylAttributes(ISymbol member)
             {
                 var result = new List<AttributeData>();
-                if (!(member is IFieldSymbol) && !(member is IMethodSymbol))
+                if (!(member is IFieldSymbol) && !(member is IMethodSymbol) && !(member is IPropertySymbol))
                 {
                     return result;
                 }
@@ -445,7 +447,7 @@ namespace Nexyl.Inspector.Generator
                         continue;
                     }
 
-                    if (cls.ToDisplayString() == ButtonAttribute || DerivesFrom(cls, PropertyAttributeBase))
+                    if (cls.ToDisplayString() == ButtonAttribute || cls.ToDisplayString() == ShowInInspectorAttribute || DerivesFrom(cls, PropertyAttributeBase))
                     {
                         result.Add(attribute);
                     }

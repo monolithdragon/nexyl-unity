@@ -94,7 +94,7 @@ namespace Nexyl.Inspector.Editor.Commands
                 {
                     writer.WriteStartObject();
                     writer.WriteString("name", members[i].Name);
-                    writer.WriteString("kind", members[i].IsMethod ? "method" : "field");
+                    writer.WriteString("kind", members[i].IsMethod ? "method" : members[i].IsProperty ? "property" : "field");
                     writer.WritePropertyName("attributes");
                     writer.WriteStartArray();
                     foreach (var attribute in members[i].Attributes)

@@ -21,7 +21,8 @@ All attributes are in the `Nexyl.Inspector` namespace and are editor-only (`[Con
 | `[Required("message")]` | object reference field | Error box while the reference is empty on any selected object (default message: "&lt;Field&gt; is required.") |
 | `[InfoBox("text", InfoMessageType.Warning, VisibleIf = "member")]` | field (repeatable) | Message box above the field, optionally only while `member` is true |
 | `[OnValueChanged("Method")]` | field (repeatable) | Calls the parameterless method on every selected object after you change the field in the inspector |
-| `[Button("Label")]` | parameterless method | Button that calls the method on every selected object (a static method once) |
+| `[Button("Label")]` | method | Button that calls the method on every selected object (a static method once). Parameters of type int, long, float, double, bool, string, enum or Unity object get a field each |
+| `[ShowInInspector]` | property or non-serialized field | Shows the member; editable when it has a setter and an editable type (see below) |
 | `[FoldoutGroup("Path", expanded)]` | field or button | Foldout; its open state is stored per user |
 | `[BoxGroup("Path", showLabel)]` | field or button | Box with an optional title |
 | `[HorizontalGroup("Path", width)]` | field or button | Side by side; `width` 0 shares the row, 0..1 is a fraction, above 1 is pixels |
@@ -67,6 +68,22 @@ public partial class Enemy : MonoBehaviour
 ```
 
 Unity's own attributes (`[Range]`, `[Tooltip]`, `[Header]`, `[TextArea]`, …) and your custom property drawers keep working on the same fields.
+
+## Properties and non-serialized fields
+
+`[ShowInInspector]` shows a property or a field Unity does not serialize, after the serialized fields. Other Nexyl attributes (`ReadOnly`, `ShowIf`, `InfoBox`, groups, `OnValueChanged`) work on it too.
+
+```csharp
+[SerializeField] private int _level = 1;
+[ShowInInspector] public int Level { get => _level; set => _level = Mathf.Max(1, value); }
+[ShowInInspector, ReadOnly] public float Dps => _level * 2.5f;
+[System.NonSerialized, ShowInInspector] public int debugCounter;
+```
+
+- Editable value types: int, long, float, double, bool, string, enums and Unity object references. Other types, members without a setter, and static members are shown read-only.
+- Every edit is one Undo step, also for state Unity does not serialize: Nexyl stores the value in a hidden Undo record and writes it back through the setter on Undo and Redo. A setter that writes a serialized field also records the prefab override of that field.
+- Non-serialized values are not saved with the scene or prefab, as in Unity.
+- The values are refreshed every 100 ms while the inspector is open.
 
 ## Undo, prefabs and multi-object editing
 
@@ -115,4 +132,4 @@ Configuration warnings are reported once per type and editor session.
 ## Limitations (0.1)
 
 - Members of nested serializable classes are drawn by Unity; on them only `ReadOnly`, `Required` and `InfoBox` without `VisibleIf` apply.
-- No properties or non-serialized members as editable members, no public drawer API yet.
+- No public drawer API yet; no separate static inspector window (static members are shown read-only on the type's inspector).

@@ -27,6 +27,8 @@ namespace Game
         private string title;
         [ShowIf(""@lives > 0 && mode == Mode.Fast && target != null && title != 'x' && isMoving && stats.armor > 1 && Level >= 2"")] public int combo;
         public Stats stats;
+        [ShowInInspector, ReadOnly] public int Score { get => lives * 10; set => lives = value / 10; }
+        [ShowInInspector] private float cache;
 
         private bool HasNoTarget() => target == null;
         private int Level() => lives + (title == null ? 0 : 1);
@@ -124,6 +126,21 @@ namespace Game
             Assert.That(player, Does.Contain("case \"stats\": value = (((global::Game.Player)target).stats) != null; return true;"));
             Assert.That(player, Does.Not.Contain("case \"Mode\""), "an enum type name is not a member");
             Assert.That(player, Does.Not.Contain("case \"armor\""), "only first-level members get readers");
+        }
+
+        [Test]
+        public void Generate_ShownMembers_EmitPropertyAndFieldRowsInOrder()
+        {
+            var result = InspectorGeneratorHarness.Run(InspectorGeneratorHarness.CompileUser("Game.Runtime", GameSource), out _);
+            var player = InspectorGeneratorHarness.Source(result, "Game_Player.NexylInspector.g.cs");
+
+            Assert.That(player, Does.Contain("new string[] { \"property\", \"Score\" },"));
+            Assert.That(player, Does.Contain("new string[] { \"attr\", \"Score\", \"ShowInInspector\", null, null, null },"));
+            Assert.That(player, Does.Contain("new string[] { \"field\", \"cache\" },"));
+            Assert.That(player.IndexOf("\"field\", \"cache\"", StringComparison.Ordinal), Is.LessThan(player.IndexOf("\"property\", \"Score\"", StringComparison.Ordinal)),
+                "fields before properties");
+            Assert.That(player.IndexOf("\"property\", \"Score\"", StringComparison.Ordinal), Is.LessThan(player.IndexOf("\"method\", \"ResetAll\"", StringComparison.Ordinal)),
+                "properties before methods");
         }
 
         [Test]

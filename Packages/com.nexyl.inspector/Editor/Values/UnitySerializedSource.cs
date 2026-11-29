@@ -35,6 +35,8 @@ namespace Nexyl.Inspector.Editor.Values
 
         public int TargetCount => _serializedObject.targetObjects.Length;
 
+        public bool IsReadOnly => false;
+
         public bool HasMixedValue
         {
             get

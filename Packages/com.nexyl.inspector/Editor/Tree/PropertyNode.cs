@@ -3,7 +3,7 @@ using Nexyl.Inspector.Editor.Values;
 
 namespace Nexyl.Inspector.Editor.Tree
 {
-    /// <summary>A serialized member with its value source.</summary>
+    /// <summary>A serialized member or a [ShowInInspector] member, with its value source.</summary>
     internal sealed class PropertyNode : InspectorNode
     {
         public PropertyNode(string name, string label, MemberSpec? spec, IValueSource source)

@@ -5,7 +5,7 @@ namespace Nexyl.Inspector
 {
     /// <summary>Draws the members of the group in a box, optionally with a title.</summary>
     [Conditional("UNITY_EDITOR")]
-    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
     public sealed class BoxGroupAttribute : PropertyGroupAttribute
     {
         /// <summary>Creates the attribute.</summary>

@@ -98,6 +98,7 @@ namespace Nexyl.Inspector.Editor.Layout
                 case "BoxGroup": return AttributeKind.BoxGroup;
                 case "HorizontalGroup": return AttributeKind.HorizontalGroup;
                 case "Button": return AttributeKind.Button;
+                case "ShowInInspector": return AttributeKind.ShowInInspector;
                 default: return AttributeKind.Unknown;
             }
         }

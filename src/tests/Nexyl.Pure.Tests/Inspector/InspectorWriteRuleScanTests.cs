@@ -73,6 +73,49 @@ namespace Nexyl.Pure.Tests.Inspector
             Assert.That(prefab, Is.GreaterThan(0), "prefab instance modifications are recorded");
         }
 
+        [Test]
+        public void MemberSetters_AreCalledOnlyByTheMemberSourceAndTheUndoProxy()
+        {
+            var allowed = new[] { "Values/MemberSource.cs", "Values/MemberUndoState.cs", "Layout/MemberAccess.cs" };
+            var violations = new List<string>();
+            foreach (var (path, root) in EditorSources())
+            {
+                if (allowed.Any(a => path.EndsWith(a, StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+
+                foreach (var access in root.DescendantNodes().OfType<MemberAccessExpressionSyntax>())
+                {
+                    var name = access.Name is GenericNameSyntax generic ? generic.Identifier.Text : access.Name.Identifier.Text;
+                    if (name == "SetBoxed" || name == "Setter" || (name == "Set" && access.Name is GenericNameSyntax))
+                    {
+                        violations.Add(path + ": " + access);
+                    }
+                }
+            }
+
+            Assert.That(violations, Is.Empty, string.Join("\n", violations));
+        }
+
+        [Test]
+        public void MemberSource_RecordsUndoOnTargetsAndProxyBeforeTheSetter()
+        {
+            var source = EditorSources().Single(s => s.Path.EndsWith("Values/MemberSource.cs", StringComparison.Ordinal)).Root.ToString();
+
+            var capture = source.IndexOf("proxy.Capture(targets", StringComparison.Ordinal);
+            var record = source.IndexOf("Undo.RecordObjects(recorded", StringComparison.Ordinal);
+            var proxyRecorded = source.IndexOf("recorded[targets.Length] = proxy", StringComparison.Ordinal);
+            var call = source.IndexOf("setter(target, value)", StringComparison.Ordinal);
+            var prefab = source.IndexOf("InspectorActions.RecordModifications(target)", StringComparison.Ordinal);
+
+            Assert.That(capture, Is.GreaterThan(0), "old values are captured before the Undo record");
+            Assert.That(proxyRecorded, Is.GreaterThan(capture));
+            Assert.That(record, Is.GreaterThan(proxyRecorded), "the proxy is part of the Undo record");
+            Assert.That(call, Is.GreaterThan(record), "Undo.RecordObjects runs before the setter");
+            Assert.That(prefab, Is.GreaterThan(call), "prefab instance modifications are recorded after the write");
+        }
+
         [TestCase("field.SetValue(target, 1);")]
         [TestCase("info.SetValueDirect(r, 1);")]
         [TestCase("Undo.RecordObject(target, \"x\");")]

@@ -16,5 +16,6 @@ namespace Nexyl.Inspector.Editor.Layout
         BoxGroup,
         HorizontalGroup,
         Button,
+        ShowInInspector,
     }
 }

@@ -5,7 +5,7 @@ namespace Nexyl.Inspector.Editor.Values
 {
     /// <summary>
     /// Where a member's value lives (FR-INS-02). C1 has <see cref="UnitySerializedSource"/>; the C2 member source
-    /// (properties, FR-INS-06) and the C3 Nexyl-serialized source (FR-INS-09) implement the same contract.
+    /// (<see cref="MemberSource"/>, FR-INS-06) and the C3 Nexyl-serialized source (FR-INS-09) implement the same contract.
     /// Every write goes through Unity so that Undo, prefab overrides and multi-object editing stay correct (FR-INS-05).
     /// </summary>
     internal interface IValueSource
@@ -19,6 +19,9 @@ namespace Nexyl.Inspector.Editor.Values
         int TargetCount { get; }
 
         Object GetTarget(int index);
+
+        /// <summary>True when the member cannot be edited (no setter, static, or an unsupported value type, D-063, D-064).</summary>
+        bool IsReadOnly { get; }
 
         /// <summary>True when the inspected objects hold different values.</summary>
         bool HasMixedValue { get; }

@@ -124,10 +124,10 @@ namespace Nexyl.Inspector.Editor.Layout
                     }
                 }
 
-                if (member.IsMethod && member.IsButton && !Access.HasMethod(member.Name))
+                if (member.IsMethod && member.IsButton && !Access.HasButtonMethod(member.Name))
                 {
                     Report(new LayoutIssue(InspectorDiagnosticCodes.MethodNotFound,
-                        "[Button] on '" + typeName + "." + member.Name + "' needs a parameterless method. Remove the parameters or the attribute."));
+                        "[Button] on '" + typeName + "." + member.Name + "' has a parameter that cannot be edited. Use int, long, float, double, bool, string, enum or Unity object parameters."));
                 }
             }
         }

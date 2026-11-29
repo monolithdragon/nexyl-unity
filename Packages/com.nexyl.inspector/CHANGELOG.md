@@ -7,7 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - Expressions in conditions (`"@..."`, D-062): members, nested field paths, literals, enum values, `! && ||`, comparisons; compiled once per type, allocation-free, no reflection on the hot path. Diagnostics NXL2008 (syntax) and NXL2009 (binding).
-- Generated layout format 2: typed readers for expression members (formats 1 and 2 are read).
+- Generated layout format 2: typed readers for expression members and `property` rows (formats 1 and 2 are read).
+- `[ShowInInspector]` (FR-INS-06): properties and non-serialized fields in the inspector, editable with Undo also for non-serialized state (hidden Undo record, D-064), prefab overrides for serialized fields a setter writes, multi-object editing. Static members, getter-only members and unsupported types are read-only.
+- `[Button]` methods with parameters (int, long, float, double, bool, string, enum, Unity object).
+- Wave 1 condition, `ReadOnly`, `InfoBox`, `OnValueChanged` and group attributes can be placed on properties.
 
 ### Changed
 - NXL2003 is no longer reported.

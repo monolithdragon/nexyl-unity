@@ -10,7 +10,7 @@ namespace Nexyl.Inspector
     /// Undo in serialized fields, or derive it in OnValidate.
     /// </summary>
     [Conditional("UNITY_EDITOR")]
-    [AttributeUsage(AttributeTargets.Field, AllowMultiple = true, Inherited = true)]
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property, AllowMultiple = true, Inherited = true)]
     public sealed class OnValueChangedAttribute : NexylPropertyAttribute
     {
         /// <summary>Creates the attribute.</summary>

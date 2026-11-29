@@ -5,7 +5,7 @@ namespace Nexyl.Inspector
 {
     /// <summary>Shows a message box above the field. Use <see cref="VisibleIf"/> to show it only under a condition.</summary>
     [Conditional("UNITY_EDITOR")]
-    [AttributeUsage(AttributeTargets.Field, AllowMultiple = true, Inherited = true)]
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property, AllowMultiple = true, Inherited = true)]
     public sealed class InfoBoxAttribute : NexylPropertyAttribute
     {
         /// <summary>Creates the attribute.</summary>

@@ -25,6 +25,7 @@ namespace Nexyl.Inspector.Editor.Ui
         private static readonly ProfilerMarker BuildMarker = new ProfilerMarker("Nexyl.Inspector.Build");
 
         private readonly List<NodeView> _views = new List<NodeView>();
+        private readonly List<Action> _refreshers = new List<Action>();
         private readonly DrawerChain _chain;
         private readonly DrawContext _context;
         private IVisualElementScheduledItem? _poll;
@@ -37,7 +38,7 @@ namespace Nexyl.Inspector.Editor.Ui
                 _chain = chain ?? DrawerChain.Default;
                 Tree = InspectorTree.Build(serializedObject);
                 Evaluator = new TreeEvaluator(Tree);
-                _context = new DrawContext(Tree, DrawNode, OnValueChanged, OnButton);
+                _context = new DrawContext(Tree, DrawNode, OnValueChanged, OnButton, _refreshers.Add);
                 Evaluator.Refresh();
                 for (var i = 0; i < Tree.Root.Children.Count; i++)
                 {
@@ -88,6 +89,11 @@ namespace Nexyl.Inspector.Editor.Ui
 
         private void ApplyStates()
         {
+            for (var i = 0; i < _refreshers.Count; i++)
+            {
+                _refreshers[i]();
+            }
+
             for (var i = 0; i < _views.Count; i++)
             {
                 _views[i].Apply();
@@ -108,7 +114,7 @@ namespace Nexyl.Inspector.Editor.Ui
 
         private void StartPolling()
         {
-            if (_poll == null && NeedsPolling(Tree.Type))
+            if (_poll == null && (_refreshers.Count > 0 || NeedsPolling(Tree.Type)))
             {
                 _poll = schedule.Execute(Refresh).Every(PollIntervalMs);
             }
@@ -121,7 +127,7 @@ namespace Nexyl.Inspector.Editor.Ui
             Tree.Dispose(); // Per-object SerializedObjects of multi-edit reads; recreated lazily when attached again.
         }
 
-        // A condition may read a property, a method or a non-serialized field, which change without a serialized change
+        // A condition or a [ShowInInspector] member may read a property, a method or a non-serialized field, which change without a serialized change
         // (TrackSerializedObjectValue would miss them). Any type with conditions is therefore polled; the poll is cheap
         // and allocation-free.
         private static bool NeedsPolling(InspectedType type)

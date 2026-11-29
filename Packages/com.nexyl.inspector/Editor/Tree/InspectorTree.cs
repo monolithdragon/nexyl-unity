@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace Nexyl.Inspector.Editor.Tree
 {
     /// <summary>
-    /// The property tree of one or more inspected objects of the same type (FR-INS-01). Built from Unity's serialized
+    /// The property tree of one or more inspected objects of the same type (FR-INS-01, FR-INS-06). Built from Unity's serialized
     /// properties (the truth of what is serialized, in Unity's order) and the type layout (D-058 2.).
     /// </summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -116,8 +116,19 @@ namespace Nexyl.Inspector.Editor.Tree
                     if (member.IsMethod)
                     {
                         var label = member.Spec?.Find(AttributeKind.Button)?.Arg0;
+                        var parameters = Type.Access.ButtonMethod(member.Name)?.GetParameters();
                         // Method nodes are created only for [Button] members of the layout, so Spec is never null here.
-                        node = new ButtonNode(member.Name, label ?? ObjectNames.NicifyVariableName(member.Name), member.Spec!);
+                        node = new ButtonNode(member.Name, label ?? ObjectNames.NicifyVariableName(member.Name), member.Spec!, parameters);
+                    }
+                    else if (member.IsShownMember)
+                    {
+                        var access = Type.Access.Member(member.Name);
+                        if (access == null)
+                        {
+                            continue; // the layout names a member that no longer exists; nothing to show
+                        }
+
+                        node = new PropertyNode(member.Name, ObjectNames.NicifyVariableName(member.Name), member.Spec, new MemberSource(SerializedObject, access));
                     }
                     else
                     {

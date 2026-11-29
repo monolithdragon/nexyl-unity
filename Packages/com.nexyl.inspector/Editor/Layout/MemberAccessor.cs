@@ -119,6 +119,55 @@ namespace Nexyl.Inspector.Editor.Layout
             return true;
         }
 
+        /// <summary>
+        /// Calls a [Button] method with arguments (a click, not the hot path: reflection is allowed here). A static
+        /// method ignores <paramref name="target"/>. Throws what the method throws.
+        /// </summary>
+        public bool TryInvoke(object target, string name, object?[]? arguments)
+        {
+            if (arguments == null || arguments.Length == 0)
+            {
+                return TryInvoke(target, name);
+            }
+
+            var method = ButtonMethod(name);
+            if (method == null || method.GetParameters().Length != arguments.Length)
+            {
+                return false;
+            }
+
+            try
+            {
+                method.Invoke(method.IsStatic ? null : target, arguments);
+            }
+            catch (TargetInvocationException e) when (e.InnerException != null)
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+            }
+
+            return true;
+        }
+
+        /// <summary>True when every parameter of the [Button] method can be edited in the inspector (D-063 4.).</summary>
+        public bool HasButtonMethod(string name)
+        {
+            var method = ButtonMethod(name);
+            if (method == null)
+            {
+                return false;
+            }
+
+            foreach (var parameter in method.GetParameters())
+            {
+                if (parameter.IsOut || parameter.ParameterType.IsByRef || MemberAccess.KindOf(parameter.ParameterType) == MemberValueKind.Unsupported)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private MemberInfo? ResolveBool(string name)
         {
             if (_bools.TryGetValue(name, out var cached))
@@ -167,6 +216,52 @@ namespace Nexyl.Inspector.Editor.Layout
 
             _methods.Add(name, found);
             return found;
+        }
+
+        // ---- [ShowInInspector] members (FR-INS-06) ----
+
+        private readonly Dictionary<string, MemberAccess?> _members = new Dictionary<string, MemberAccess?>();
+
+        /// <summary>Typed access to a field or property of the inspected type (private included), compiled once; null when absent.</summary>
+        public MemberAccess? Member(string name)
+        {
+            if (_members.TryGetValue(name, out var cached))
+            {
+                return cached;
+            }
+
+            MemberAccess? found = null;
+            for (var t = _type; t != null && found == null && !ReflectionLayoutReader.IsUnityOrSystemType(t); t = t.BaseType)
+            {
+                foreach (var member in t.GetMember(name, MemberTypes.Field | MemberTypes.Property, AnyMember))
+                {
+                    found = MemberAccess.Create(member);
+                    if (found != null)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            _members.Add(name, found);
+            return found;
+        }
+
+        /// <summary>The parameterless or parameterized [Button] method; null when absent.</summary>
+        public MethodInfo? ButtonMethod(string name)
+        {
+            for (var t = _type; t != null && !ReflectionLayoutReader.IsUnityOrSystemType(t); t = t.BaseType)
+            {
+                foreach (var member in t.GetMember(name, MemberTypes.Method, AnyMember))
+                {
+                    if (member is MethodInfo m && !m.IsGenericMethodDefinition)
+                    {
+                        return m;
+                    }
+                }
+            }
+
+            return null;
         }
 
         // ---- expressions (D-062) ----

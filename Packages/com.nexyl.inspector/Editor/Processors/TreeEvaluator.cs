@@ -49,7 +49,7 @@ namespace Nexyl.Inspector.Editor.Processors
         {
             var state = node.State;
             state.Reset();
-            if (node is PropertyNode property && property.IsScriptField)
+            if (node is PropertyNode property && (property.IsScriptField || property.Source.IsReadOnly))
             {
                 state.Enabled = false;
             }

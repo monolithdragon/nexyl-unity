@@ -4,7 +4,7 @@ using Nexyl.Inspector.Editor.Diagnostics;
 namespace Nexyl.Inspector.Editor.Layout
 {
     /// <summary>
-    /// Builds the layout tree of one inspected type (FR-INS-01): the serialized fields in Unity's order, then the
+    /// Builds the layout tree of one inspected type (FR-INS-01): the serialized fields in Unity's order, the [ShowInInspector] members, then the
     /// buttons, each placed into its innermost group. A group appears where its first member is. Group kinds come from
     /// the first attribute that declares the path; an undeclared intermediate segment is a plain container; a second,
     /// different kind for the same path is reported (NXL2004) and ignored.
@@ -27,21 +27,34 @@ namespace Nexyl.Inspector.Editor.Layout
                 parent.Add(new MemberLayoutNode(name, false, spec));
             }
 
+            // [ShowInInspector] members (properties, non-serialized fields) after the serialized fields, in declaration order.
             for (var i = 0; i < layout.Members.Count; i++)
             {
                 var member = layout.Members[i];
-                if (member.IsMethod)
+                if (member.IsMethod || serialized.Contains(member.Name))
                 {
-                    if (member.IsButton)
-                    {
-                        ParentFor(member, root, groups, declared).Add(new MemberLayoutNode(member.Name, true, member));
-                    }
+                    continue;
                 }
-                else if (!serialized.Contains(member.Name))
+
+                if (member.IsShownMember)
                 {
+                    ParentFor(member, root, groups, declared).Add(new MemberLayoutNode(member.Name, false, member, isShownMember: true));
+                }
+                else
+                {
+                    var what = member.IsProperty ? "Property '" : "Field '";
                     issues.Add(new LayoutIssue(InspectorDiagnosticCodes.MemberNotSerialized,
-                        "Field '" + typeName + "." + member.Name + "' has Nexyl inspector attributes but Unity does not serialize it, so they are ignored. " +
-                        "Make the field public or add [SerializeField]."));
+                        what + typeName + "." + member.Name + "' has Nexyl inspector attributes but is not shown, so they are ignored. " +
+                        (member.IsProperty ? "Add [ShowInInspector]." : "Make the field public, add [SerializeField], or add [ShowInInspector].")));
+                }
+            }
+
+            for (var i = 0; i < layout.Members.Count; i++)
+            {
+                var member = layout.Members[i];
+                if (member.IsMethod && member.IsButton)
+                {
+                    ParentFor(member, root, groups, declared).Add(new MemberLayoutNode(member.Name, true, member));
                 }
             }
 

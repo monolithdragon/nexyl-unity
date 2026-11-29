@@ -7,7 +7,7 @@ namespace Nexyl.Inspector.Editor.Layout
     /// adds typed expression readers to the generated class, D-062 7.). Generated and reflected layouts
     /// produce the same rows, so one parser serves both (D-058 2.):
     /// <list type="bullet">
-    /// <item><c>["field", name]</c> or <c>["method", name]</c> opens a member;</item>
+    /// <item><c>["field", name]</c>, <c>["property", name]</c> (format 2) or <c>["method", name]</c> opens a member;</item>
     /// <item><c>["attr", member, kind, arg0, arg1, arg2]</c> adds an attribute to an opened member.</item>
     /// </list>
     /// Unknown row kinds and attributes of unopened members are ignored, so newer generators stay readable.
@@ -33,7 +33,7 @@ namespace Nexyl.Inspector.Editor.Layout
 
         public LayoutSource Source { get; }
 
-        /// <summary>Attributed members: fields first, then methods, base type first (the generator's order).</summary>
+        /// <summary>Attributed members: fields, then properties, then methods, base type first (the generator's order).</summary>
         public IReadOnlyList<MemberSpec> Members => _members;
 
         public static TypeLayout FromRows(string typeName, LayoutSource source, IReadOnlyList<string?[]> rows)
@@ -49,11 +49,11 @@ namespace Nexyl.Inspector.Editor.Layout
 
                 var kind = row[0]!;
                 var name = row[1]!;
-                if (kind == "field" || kind == "method")
+                if (kind == "field" || kind == "method" || kind == "property")
                 {
                     if (!layout._byName.ContainsKey(name))
                     {
-                        var member = new MemberSpec(name, kind == "method");
+                        var member = new MemberSpec(name, kind == "method", kind == "property");
                         layout._members.Add(member);
                         layout._byName.Add(name, member);
                     }

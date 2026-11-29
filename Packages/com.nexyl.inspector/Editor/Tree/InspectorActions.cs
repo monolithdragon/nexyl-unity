@@ -18,7 +18,7 @@ namespace Nexyl.Inspector.Editor.Tree
         /// <summary>Runs a [Button] method as one Undo step. Returns the number of successful calls.</summary>
         public static int InvokeButton(InspectorTree tree, ButtonNode node)
         {
-            return Invoke(tree, node.Method, "Nexyl: " + node.Label, collapseIntoCurrentGroup: false);
+            return Invoke(tree, node.Method, "Nexyl: " + node.Label, collapseIntoCurrentGroup: false, node.HasParameters ? node.Arguments : null);
         }
 
         /// <summary>
@@ -34,17 +34,17 @@ namespace Nexyl.Inspector.Editor.Tree
                 var method = attributes[i].Arg0;
                 if (attributes[i].Kind == AttributeKind.OnValueChanged && method != null)
                 {
-                    calls += Invoke(tree, method, "Nexyl: " + node.Label, collapseIntoCurrentGroup: true);
+                    calls += Invoke(tree, method, "Nexyl: " + node.Label, collapseIntoCurrentGroup: true, null);
                 }
             }
 
             return calls;
         }
 
-        private static int Invoke(InspectorTree tree, string method, string undoName, bool collapseIntoCurrentGroup)
+        private static int Invoke(InspectorTree tree, string method, string undoName, bool collapseIntoCurrentGroup, object?[]? arguments)
         {
             var access = tree.Type.Access;
-            if (!access.HasMethod(method))
+            if (arguments == null ? !access.HasMethod(method) : !access.HasButtonMethod(method))
             {
                 return 0; // NXL2007 was reported when the type was first inspected.
             }
@@ -54,7 +54,7 @@ namespace Nexyl.Inspector.Editor.Tree
             var group = Undo.GetCurrentGroup();
             var targets = tree.Targets;
             Undo.RecordObjects(targets, undoName);
-            var isStatic = access.IsStaticMethod(method);
+            var isStatic = arguments == null ? access.IsStaticMethod(method) : access.ButtonMethod(method)?.IsStatic == true;
             var calls = 0;
             for (var i = 0; i < targets.Length; i++)
             {
@@ -66,7 +66,7 @@ namespace Nexyl.Inspector.Editor.Tree
 
                 try
                 {
-                    if (access.TryInvoke(target, method))
+                    if (access.TryInvoke(target, method, arguments))
                     {
                         calls++;
                     }
@@ -97,7 +97,8 @@ namespace Nexyl.Inspector.Editor.Tree
             return calls;
         }
 
-        private static void RecordModifications(Object target)
+        /// <summary>Records prefab instance modifications and marks the object dirty (after a method call or a member write).</summary>
+        internal static void RecordModifications(Object target)
         {
             if (PrefabUtility.IsPartOfPrefabInstance(target))
             {
