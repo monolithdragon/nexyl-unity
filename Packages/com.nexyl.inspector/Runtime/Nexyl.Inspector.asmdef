@@ -1,0 +1,16 @@
+{
+  "name": "Nexyl.Inspector",
+  "rootNamespace": "Nexyl.Inspector",
+  "references": [
+    "Nexyl.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

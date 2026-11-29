@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexyl.Serialization.Generat
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexyl.Generator.Tests", "tests\Nexyl.Generator.Tests\Nexyl.Generator.Tests.csproj", "{E1698941-6681-4B2C-A3E2-892F0F71DCA7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nexyl.Inspector.Generator", "Nexyl.Inspector.Generator\Nexyl.Inspector.Generator.csproj", "{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -71,6 +73,18 @@ Global
 		{E1698941-6681-4B2C-A3E2-892F0F71DCA7}.Release|x64.Build.0 = Release|Any CPU
 		{E1698941-6681-4B2C-A3E2-892F0F71DCA7}.Release|x86.ActiveCfg = Release|Any CPU
 		{E1698941-6681-4B2C-A3E2-892F0F71DCA7}.Release|x86.Build.0 = Release|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Debug|x64.Build.0 = Debug|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Debug|x86.Build.0 = Debug|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Release|x64.ActiveCfg = Release|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Release|x64.Build.0 = Release|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Release|x86.ActiveCfg = Release|Any CPU
+		{4339B5DA-E23B-4AD0-8A04-9F3051E3ECFE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

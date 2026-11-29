@@ -1,0 +1,20 @@
+{
+  "name": "Nexyl.Inspector.Editor",
+  "rootNamespace": "Nexyl.Inspector.Editor",
+  "references": [
+    "Nexyl.Inspector",
+    "Nexyl.Core",
+    "Nexyl.Core.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

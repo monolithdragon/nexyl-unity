@@ -6,6 +6,14 @@
       "source": "local",
       "dependencies": {}
     },
+    "com.nexyl.inspector": {
+      "version": "file:../../../Packages/com.nexyl.inspector",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.nexyl.core": "0.2.0"
+      }
+    },
     "com.nexyl.serialization": {
       "version": "file:../../../Packages/com.nexyl.serialization",
       "depth": 0,

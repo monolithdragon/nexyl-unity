@@ -1,0 +1,19 @@
+{
+  "name": "com.nexyl.inspector",
+  "displayName": "Nexyl Inspector",
+  "version": "0.1.0",
+  "unity": "6000.6",
+  "description": "Attribute-driven inspector on Unity serialization: conditional visibility and enabling, read-only fields, buttons, foldout, box and horizontal groups, required references, info boxes and change callbacks. Correct Undo, prefab overrides and multi-object editing. UI Toolkit, no third-party dependencies.",
+  "keywords": [
+    "nexyl",
+    "inspector",
+    "attributes",
+    "editor"
+  ],
+  "author": {
+    "name": "Nexyl"
+  },
+  "dependencies": {
+    "com.nexyl.core": "0.2.0"
+  }
+}
